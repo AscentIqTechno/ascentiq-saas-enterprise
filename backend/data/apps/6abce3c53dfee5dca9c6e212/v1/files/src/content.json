@@ -1,0 +1,162 @@
+{
+  "brand": {
+    "name": "Velvet Bean",
+    "tagline": "Artisanal Coffee & Fresh Bakes"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#5C3D2E",
+      "secondary": "#B85C38",
+      "background": "#FAF6F0",
+      "text": "#2C1D11",
+      "textMuted": "#7A6858",
+      "border": "#E6D7C3"
+    },
+    "fonts": {
+      "heading": "Playfair Display",
+      "body": "Poppins"
+    },
+    "radius": "12px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Crafted Coffee, Everyday Comfort",
+        "subtitle": "Savor ethically sourced single-origin roasts, signature lattes, and fresh house-baked pastries in a warm, welcoming atmosphere.",
+        "ctaLabel": "Explore Our Menu",
+        "ctaHref": "#menu"
+      }
+    },
+    {
+      "key": "about",
+      "data": {
+        "tagline": "Our Story",
+        "title": "Passion in Every Pour",
+        "paragraphs": [
+          "Founded in 2018, Velvet Bean Coffee Roasters began with a simple mission: to bring world-class, sustainably sourced coffee to our neighborhood.",
+          "Every morning, our roasters and baristas craft each drink with precision, pairing rich espresso flavors with fresh, locally baked goods."
+        ],
+        "highlights": [
+          "Single-Origin Beans",
+          "House-Baked Pastries",
+          "Oat & Almond Milk Options",
+          "Free High-Speed Wi-Fi"
+        ]
+      }
+    },
+    {
+      "key": "menu",
+      "data": {
+        "title": "Our Signature Menu",
+        "categories": [
+          {
+            "name": "Coffee & Espresso",
+            "items": [
+              {
+                "name": "Espresso Reserve",
+                "price": "$3.50",
+                "description": "Double shot of our seasonal single-origin espresso with chocolate notes."
+              },
+              {
+                "name": "Oat Milk Cappuccino",
+                "price": "$4.75",
+                "description": "Smooth espresso blended with silky steamed oat milk and dusting of cocoa."
+              },
+              {
+                "name": "Caramel Sea Salt Latte",
+                "price": "$5.50",
+                "description": "House-made caramel syrup, espresso, steamed milk, topped with smoked sea salt."
+              },
+              {
+                "name": "Slow-Steeped Cold Brew",
+                "price": "$4.50",
+                "description": "Steeped for 20 hours for an exceptionally smooth and bold flavor profile."
+              }
+            ]
+          },
+          {
+            "name": "Fresh Bakery",
+            "items": [
+              {
+                "name": "Almond Croissant",
+                "price": "$4.25",
+                "description": "Flaky butter pastry filled with sweet almond cream and toasted almond flakes."
+              },
+              {
+                "name": "Avocado Sourdough Toast",
+                "price": "$8.50",
+                "description": "Smashing fresh avocado, chili flakes, sea salt, and microgreens on toasted sourdough."
+              },
+              {
+                "name": "Blueberry Lemon Scone",
+                "price": "$3.75",
+                "description": "Baked fresh daily with organic blueberries and a bright lemon glaze."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "hours",
+      "data": {
+        "title": "Opening Hours",
+        "items": [
+          {
+            "day": "Monday - Friday",
+            "hours": "6:30 AM - 7:00 PM"
+          },
+          {
+            "day": "Saturday",
+            "hours": "7:00 AM - 8:00 PM"
+          },
+          {
+            "day": "Sunday",
+            "hours": "7:30 AM - 6:00 PM"
+          }
+        ]
+      }
+    },
+    {
+      "key": "testimonials",
+      "data": {
+        "title": "Love From Our Regulars",
+        "items": [
+          {
+            "text": "The Caramel Sea Salt Latte is hands down the best coffee in town. Velvet Bean is my favorite morning spot!",
+            "author": "Sarah Miller",
+            "role": "Neighborhood Resident",
+            "initials": "SM"
+          },
+          {
+            "text": "Incredible ambiance, fast Wi-Fi, and baristas who remember your name and order. Couldn't ask for a better local cafe.",
+            "author": "David Chen",
+            "role": "Remote Designer",
+            "initials": "DC"
+          },
+          {
+            "text": "The almond croissants pair perfectly with their cold brew. A cozy haven for reading and catching up with friends.",
+            "author": "Elena Rostova",
+            "role": "Food Blogger",
+            "initials": "ER"
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Visit Us Today",
+        "ctaText": "We'd love to pour you a fresh cup! Stop by our cafe or drop us a message.",
+        "details": {
+          "email": "hello@velvetbeancoffee.com",
+          "phone": "(555) 234-5678",
+          "address": "452 Maple Street, Historic District, Cityville"
+        }
+      }
+    }
+  ]
+}

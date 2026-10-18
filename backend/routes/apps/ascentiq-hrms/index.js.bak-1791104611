@@ -1,0 +1,310 @@
+import { Router } from 'express';
+import hrmsAuthRoutes from './auth.routes.js';
+import { verifyAuth } from '../../../middleware/auth.js';
+import { resolveTenant } from '../../../middleware/tenantResolver.js';
+import { requireTenantRole } from '../../../middleware/requireTenantRole.js';
+import { enforceSubscription } from '../../../middleware/enforceSubscription.js';
+
+import {
+  listEmployees, getEmployee, createEmployee, updateEmployee, deleteEmployee,
+  getNextEmployeeId, getEmployeeStats,
+} from '../../../controllers/apps/ascentiq-hrms/employeeController.js';
+import {
+  listDepartments, getDepartment, createDepartment, updateDepartment, deleteDepartment,
+} from '../../../controllers/apps/ascentiq-hrms/departmentController.js';
+import {
+  listAttendance, getAttendance, markAttendance, bulkMarkAttendance,
+  updateAttendance, deleteAttendance, getEmployeeMonth,
+} from '../../../controllers/apps/ascentiq-hrms/attendanceController.js';
+import {
+  listLeaves, createLeave, approveLeave, rejectLeave, deleteLeave,
+} from '../../../controllers/apps/ascentiq-hrms/leaveController.js';
+import {
+  listPayrolls, getPayroll, createPayroll, processPayroll, approvePayroll, deletePayroll,
+} from '../../../controllers/apps/ascentiq-hrms/payrollController.js';
+import {
+  listSlips, getSlip, markPaid, deleteSlip,
+} from '../../../controllers/apps/ascentiq-hrms/salarySlipController.js';
+import {
+  getSettings, updateSettings,
+} from '../../../controllers/apps/ascentiq-hrms/settingController.js';
+import { getDashboardStats } from '../../../controllers/apps/ascentiq-hrms/dashboardController.js';
+
+const router = Router();
+
+// ═══ HRMS Auth (public — no verifyAuth) ═══
+router.use('/auth', hrmsAuthRoutes);
+
+// ═══ Protected routes ═══
+router.use(verifyAuth);
+router.use(resolveTenant);
+router.use(enforceSubscription('ascentiq-hrms'));
+
+// ═══ DASHBOARD ═══
+router.get('/dashboard',
+  /* #swagger.tags = ['HRMS - Dashboard'] */
+  /* #swagger.summary = 'HRMS dashboard stats' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getDashboardStats
+);
+
+// ═══ EMPLOYEES ═══
+router.get('/employees',
+  /* #swagger.tags = ['HRMS - Employees'] */
+  /* #swagger.summary = 'List employees' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  listEmployees
+);
+
+router.get('/employees/stats',
+  /* #swagger.tags = ['HRMS - Employees'] */
+  /* #swagger.summary = 'Employee status counts' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getEmployeeStats
+);
+
+router.get('/employees/next-id',
+  /* #swagger.tags = ['HRMS - Employees'] */
+  /* #swagger.summary = 'Get next employee ID' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getNextEmployeeId
+);
+
+router.get('/employees/:id',
+  /* #swagger.tags = ['HRMS - Employees'] */
+  /* #swagger.summary = 'Get employee details' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getEmployee
+);
+
+router.post('/employees',
+  /* #swagger.tags = ['HRMS - Employees'] */
+  /* #swagger.summary = 'Create employee' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), createEmployee
+);
+
+router.patch('/employees/:id',
+  /* #swagger.tags = ['HRMS - Employees'] */
+  /* #swagger.summary = 'Update employee' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), updateEmployee
+);
+
+router.delete('/employees/:id',
+  /* #swagger.tags = ['HRMS - Employees'] */
+  /* #swagger.summary = 'Delete employee' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), deleteEmployee
+);
+
+// ═══ DEPARTMENTS ═══
+router.get('/departments',
+  /* #swagger.tags = ['HRMS - Departments'] */
+  /* #swagger.summary = 'List departments' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  listDepartments
+);
+
+router.get('/departments/:id',
+  /* #swagger.tags = ['HRMS - Departments'] */
+  /* #swagger.summary = 'Get department' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getDepartment
+);
+
+router.post('/departments',
+  /* #swagger.tags = ['HRMS - Departments'] */
+  /* #swagger.summary = 'Create department' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), createDepartment
+);
+
+router.patch('/departments/:id',
+  /* #swagger.tags = ['HRMS - Departments'] */
+  /* #swagger.summary = 'Update department' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), updateDepartment
+);
+
+router.delete('/departments/:id',
+  /* #swagger.tags = ['HRMS - Departments'] */
+  /* #swagger.summary = 'Delete department' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), deleteDepartment
+);
+
+// ═══ ATTENDANCE ═══
+router.get('/attendance',
+  /* #swagger.tags = ['HRMS - Attendance'] */
+  /* #swagger.summary = 'List attendance records' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  listAttendance
+);
+
+router.get('/attendance/employee/:employeeId/month/:month',
+  /* #swagger.tags = ['HRMS - Attendance'] */
+  /* #swagger.summary = 'Employee monthly attendance' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getEmployeeMonth
+);
+
+router.get('/attendance/:id',
+  /* #swagger.tags = ['HRMS - Attendance'] */
+  /* #swagger.summary = 'Get attendance record' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getAttendance
+);
+
+router.post('/attendance',
+  /* #swagger.tags = ['HRMS - Attendance'] */
+  /* #swagger.summary = 'Mark attendance' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  markAttendance
+);
+
+router.post('/attendance/bulk',
+  /* #swagger.tags = ['HRMS - Attendance'] */
+  /* #swagger.summary = 'Bulk mark attendance' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  bulkMarkAttendance
+);
+
+router.patch('/attendance/:id',
+  /* #swagger.tags = ['HRMS - Attendance'] */
+  /* #swagger.summary = 'Update attendance' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  updateAttendance
+);
+
+router.delete('/attendance/:id',
+  /* #swagger.tags = ['HRMS - Attendance'] */
+  /* #swagger.summary = 'Delete attendance' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), deleteAttendance
+);
+
+// ═══ LEAVES ═══
+router.get('/leaves',
+  /* #swagger.tags = ['HRMS - Leaves'] */
+  /* #swagger.summary = 'List leave requests' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  listLeaves
+);
+
+router.post('/leaves',
+  /* #swagger.tags = ['HRMS - Leaves'] */
+  /* #swagger.summary = 'Submit leave request' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  createLeave
+);
+
+router.patch('/leaves/:id/approve',
+  /* #swagger.tags = ['HRMS - Leaves'] */
+  /* #swagger.summary = 'Approve leave' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), approveLeave
+);
+
+router.patch('/leaves/:id/reject',
+  /* #swagger.tags = ['HRMS - Leaves'] */
+  /* #swagger.summary = 'Reject leave' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), rejectLeave
+);
+
+router.delete('/leaves/:id',
+  /* #swagger.tags = ['HRMS - Leaves'] */
+  /* #swagger.summary = 'Delete leave request' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), deleteLeave
+);
+
+// ═══ PAYROLL ═══
+router.get('/payrolls',
+  /* #swagger.tags = ['HRMS - Payroll'] */
+  /* #swagger.summary = 'List payrolls' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  listPayrolls
+);
+
+router.get('/payrolls/:id',
+  /* #swagger.tags = ['HRMS - Payroll'] */
+  /* #swagger.summary = 'Get payroll with slips' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getPayroll
+);
+
+router.post('/payrolls',
+  /* #swagger.tags = ['HRMS - Payroll'] */
+  /* #swagger.summary = 'Create payroll draft' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), createPayroll
+);
+
+router.post('/payrolls/:id/process',
+  /* #swagger.tags = ['HRMS - Payroll'] */
+  /* #swagger.summary = 'Process payroll (auto-generate slips)' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), processPayroll
+);
+
+router.post('/payrolls/:id/approve',
+  /* #swagger.tags = ['HRMS - Payroll'] */
+  /* #swagger.summary = 'Approve payroll' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), approvePayroll
+);
+
+router.delete('/payrolls/:id',
+  /* #swagger.tags = ['HRMS - Payroll'] */
+  /* #swagger.summary = 'Delete payroll' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), deletePayroll
+);
+
+// ═══ SALARY SLIPS ═══
+router.get('/salary-slips',
+  /* #swagger.tags = ['HRMS - Salary Slips'] */
+  /* #swagger.summary = 'List salary slips' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  listSlips
+);
+
+router.get('/salary-slips/:id',
+  /* #swagger.tags = ['HRMS - Salary Slips'] */
+  /* #swagger.summary = 'Get salary slip' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getSlip
+);
+
+router.patch('/salary-slips/:id/paid',
+  /* #swagger.tags = ['HRMS - Salary Slips'] */
+  /* #swagger.summary = 'Mark slip as paid' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), markPaid
+);
+
+router.delete('/salary-slips/:id',
+  /* #swagger.tags = ['HRMS - Salary Slips'] */
+  /* #swagger.summary = 'Delete salary slip' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), deleteSlip
+);
+
+// ═══ SETTINGS ═══
+router.get('/settings',
+  /* #swagger.tags = ['HRMS - Settings'] */
+  /* #swagger.summary = 'Get HRMS settings' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  getSettings
+);
+
+router.patch('/settings',
+  /* #swagger.tags = ['HRMS - Settings'] */
+  /* #swagger.summary = 'Update HRMS settings' */
+  /* #swagger.security = [{ bearerAuth: [] }] */
+  requireTenantRole('tenant_admin'), updateSettings
+);
+
+export default router;

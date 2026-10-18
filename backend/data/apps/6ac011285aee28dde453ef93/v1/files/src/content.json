@@ -1,0 +1,188 @@
+{
+  "brand": {
+    "name": "Flowbase",
+    "tagline": "Modern Project Management"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#4F46E5",
+      "secondary": "#6366F1",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "textMuted": "#64748B",
+      "border": "#E2E8F0"
+    },
+    "fonts": {
+      "heading": "Poppins",
+      "body": "Inter"
+    },
+    "radius": "12px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Streamline Your Workflow with Flowbase",
+        "subtitle": "The all-in-one project management platform designed for modern product and engineering teams to plan, track, and deliver fast.",
+        "ctaLabel": "Start 14-Day Free Trial",
+        "ctaHref": "#pricing"
+      }
+    },
+    {
+      "key": "features",
+      "data": {
+        "title": "Everything You Need to Scale Output",
+        "subtitle": "Powerful tools engineered to keep your team aligned, transparent, and focused on momentum.",
+        "items": [
+          {
+            "icon": "⚡",
+            "title": "Real-time Collaboration",
+            "description": "Sub-second sync across boards, docs, and tasks so everyone stays on the exact same page."
+          },
+          {
+            "icon": "📊",
+            "title": "Interactive Gantt & Kanban",
+            "description": "Visualize project timelines and track progress with flexible, drag-and-drop views built for speed."
+          },
+          {
+            "icon": "🤖",
+            "title": "Automated Workflows",
+            "description": "Automate repetitive status updates, handoffs, and GitHub or Slack integrations effortlessly."
+          },
+          {
+            "icon": "📈",
+            "title": "Advanced Team Analytics",
+            "description": "Gain real-time insights into team velocity, bottlenecks, and workload distribution with custom reports."
+          }
+        ]
+      }
+    },
+    {
+      "key": "pricing",
+      "data": {
+        "tagline": "Flexible Pricing",
+        "title": "Plans Built for Every Stage of Growth",
+        "plans": [
+          {
+            "name": "Free",
+            "price": "$0",
+            "period": "forever",
+            "description": "Essential features for small teams getting started.",
+            "features": [
+              "Up to 5 team members",
+              "3 active projects",
+              "Standard Kanban boards",
+              "1 GB file storage",
+              "Community support"
+            ],
+            "popular": false
+          },
+          {
+            "name": "Pro",
+            "price": "$19",
+            "period": "per user / month",
+            "description": "Advanced tools for growing teams that need power and speed.",
+            "features": [
+              "Unlimited team members",
+              "Unlimited active projects",
+              "Interactive Gantt & Timeline views",
+              "Automated workflow rules (1,000/mo)",
+              "100 GB storage",
+              "Priority email support"
+            ],
+            "popular": true
+          },
+          {
+            "name": "Business",
+            "price": "$49",
+            "period": "per user / month",
+            "description": "Complete control, security, and dedicated support for organizations.",
+            "features": [
+              "Everything in Pro",
+              "SAML SSO & Enforced 2FA",
+              "Unlimited workflow automations",
+              "Custom fields & report builder",
+              "Dedicated Customer Success Manager",
+              "99.9% Uptime SLA"
+            ],
+            "popular": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "testimonials",
+      "data": {
+        "title": "Loved by High-Growth Product Teams",
+        "items": [
+          {
+            "text": "Flowbase transformed how our engineering team ships code. We cut cycle time by 35% in our first two months.",
+            "author": "Sarah Chen",
+            "role": "VP of Engineering, TechFlow",
+            "initials": "SC"
+          },
+          {
+            "text": "The cleanest and most intuitive project management UI we've ever used. Onboarding our 40-person team took under 15 minutes.",
+            "author": "Marcus Vance",
+            "role": "Product Lead, Apex Software",
+            "initials": "MV"
+          },
+          {
+            "text": "The automation rules alone save our ops team at least 15 hours every single week. An absolute game changer.",
+            "author": "Elena Rostova",
+            "role": "Operations Director, SaaSify",
+            "initials": "ER"
+          }
+        ]
+      }
+    },
+    {
+      "key": "faq",
+      "data": {
+        "tagline": "Got Questions?",
+        "title": "Frequently Asked Questions",
+        "items": [
+          {
+            "q": "Can I upgrade or downgrade my plan at any time?",
+            "a": "Yes! You can switch plans or adjust team member seats at any time directly from your organization settings."
+          },
+          {
+            "q": "Is there a free trial for paid plans?",
+            "a": "Absolutely. Both Pro and Business plans include a full-featured 14-day free trial. No credit card required to start."
+          },
+          {
+            "q": "How secure is our company data?",
+            "a": "We prioritize security with bank-grade AES-256 encryption at rest, TLS 1.3 in transit, and SOC2 Type II compliance."
+          },
+          {
+            "q": "Do you offer discounts for non-profits or educational institutions?",
+            "a": "Yes! We offer a 50% discount for non-profit organizations and accredited educational institutions. Contact sales for details."
+          }
+        ]
+      }
+    },
+    {
+      "key": "cta",
+      "data": {
+        "title": "Ready to Supercharge Your Team's Velocity?",
+        "subtitle": "Join thousands of modern teams delivering better projects faster with Flowbase.",
+        "ctaLabel": "Get Started Free",
+        "ctaHref": "#pricing"
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Get in Touch",
+        "ctaText": "Have questions about custom enterprise deployments or need a personalized demo? Our team is available 24/7.",
+        "details": {
+          "email": "hello@flowbase.io",
+          "phone": "+1 (800) 555-FLOW",
+          "address": "548 Market Street, Suite 300, San Francisco, CA 94104"
+        }
+      }
+    }
+  ]
+}

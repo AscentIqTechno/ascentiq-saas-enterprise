@@ -1,0 +1,35 @@
+import { Router } from 'express';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { ok, fail } from '../../utils/apiResponse.js';
+import { Plan } from '../../models/core/Plan.js';
+
+const router = Router();
+
+/**
+ * GET /api/plans
+ * Public endpoint — returns all active plans.
+ * Query: ?productSlug=ascentiq-hrms&interval=month
+ */
+router.get('/', asyncHandler(async (req, res) => {
+  const filter = { isActive: true };
+  if (req.query.productSlug) filter.productSlug = req.query.productSlug;
+  if (req.query.interval) filter.interval = req.query.interval;
+
+  const plans = await Plan.find(filter)
+    .select('slug productSlug name description price currency interval features limits trialDays isPopular sortOrder')
+    .sort({ productSlug: 1, interval: 1, sortOrder: 1 })
+    .lean();
+
+  return ok(res, { plans });
+}));
+
+/**
+ * GET /api/plans/:slug
+ */
+router.get('/:slug', asyncHandler(async (req, res) => {
+  const plan = await Plan.findOne({ slug: req.params.slug, isActive: true }).lean();
+  if (!plan) return fail(res, 'Plan not found', 404);
+  return ok(res, { plan });
+}));
+
+export default router;

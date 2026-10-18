@@ -1,0 +1,199 @@
+import { Link } from 'react-router-dom';
+import { ExternalLink, Lock, Clock } from 'lucide-react';
+import { useSubscription } from '../../hooks/useSubscription.js';
+import Spinner from '../../components/shared/Spinner.jsx';
+
+const toRupees = (paise) => Math.round((paise || 0) / 100);
+
+export default function UserApps() {
+  const { apps, subscriptions, loading, error } = useSubscription();
+
+  if (loading) return <div className="py-20 flex justify-center"><Spinner size="lg" /></div>;
+
+  const enriched = apps.map((a) => {
+    const matches = subscriptions.filter((s) => s.productSlug === a.appSlug);
+    const sub =
+      matches.find((s) => s.status === 'active') ||
+      matches.find((s) => s.status === 'trialing') ||
+      matches[0] || null;
+
+    const status = sub?.status || 'inactive';
+    const trialEnd = sub?.trialEnd ? new Date(sub.trialEnd) : null;
+    const daysLeft = trialEnd
+      ? Math.max(0, Math.ceil((trialEnd - new Date()) / 86400000))
+      : null;
+
+    return {
+      ...a,
+      subStatus: status,
+      isActive: status === 'active',
+      isTrialing: status === 'trialing',
+      isExpired: status === 'expired',
+      daysLeft,
+      price: toRupees(sub?.priceSnapshot?.price || 0),
+      openPath: (() => {
+        const MAP = {
+          'ascentiq-hrms':   '/apps/hrms/dashboard',
+          'builder':         '/dashboard/builder',
+          'ascentiq-jira':   '/dashboard/apps',
+          'ascentiq-follow': '/dashboard/apps',
+        };
+        return MAP[a.appSlug] || '/dashboard/apps';
+      })(),
+    };
+  });
+
+  const rank = { trialing: 3, active: 2, expired: 1, inactive: 0 };
+  enriched.sort((a, b) => (rank[b.subStatus] || 0) - (rank[a.subStatus] || 0));
+
+  const trialingCount = enriched.filter((a) => a.isTrialing).length;
+  const activeCount = enriched.filter((a) => a.isActive).length;
+  const expiredCount = enriched.filter((a) => a.isExpired).length;
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6">
+      <div className="flex items-start justify-between flex-wrap gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-theme-text mb-1">My Apps</h1>
+          <p className="text-sm text-theme-muted">
+            {activeCount} active
+            {trialingCount > 0 && ` · ${trialingCount} in trial`}
+            {expiredCount > 0 && ` · ${expiredCount} expired`}
+          </p>
+        </div>
+        <Link
+          to="/dashboard/billing"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-lg transition"
+        >
+          Add more apps
+        </Link>
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {enriched.length === 0 ? (
+        <div className="bg-background rounded-2xl border border-theme-border shadow-sm p-12 text-center">
+          <h3 className="text-lg font-bold text-theme-text mb-2">No apps yet</h3>
+          <p className="text-sm text-theme-muted mb-6 max-w-sm mx-auto">
+            Subscribe to apps to start using them in your workspace.
+          </p>
+          <Link
+            to="/dashboard/billing"
+            className="inline-block px-5 py-2.5 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-lg transition"
+          >
+            Browse apps
+          </Link>
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {enriched.map((a) => {
+            const name = a.product?.name || a.appSlug;
+            const tagline = a.product?.tagline || a.product?.description || '';
+            const color = a.product?.color || '#22C79A';
+            const icon = a.product?.icon;
+
+            return (
+              <div
+                key={a.appSlug}
+                className={`group bg-background rounded-2xl border transition-all overflow-hidden ${
+                  a.isActive
+                    ? 'border-theme-border hover:border-theme-border hover:shadow-lg'
+                    : a.isTrialing
+                      ? 'border-amber-200 hover:shadow-lg'
+                      : 'border-red-200'
+                }`}
+              >
+                <div className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div
+                      className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl"
+                      style={{ backgroundColor: `${color}15` }}
+                    >
+                      {icon || (
+                        <span className="font-bold" style={{ color }}>
+                          {name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    {a.isActive && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+                        Active
+                      </span>
+                    )}
+                    {a.isTrialing && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-100">
+                        Trial
+                      </span>
+                    )}
+                    {a.isExpired && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-red-50 text-red-700 ring-1 ring-red-100">
+                        Expired
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="text-base font-bold text-theme-text mb-1">{name}</h3>
+                  <p className="text-xs text-theme-muted line-clamp-2 min-h-[2rem] mb-4">
+                    {tagline}
+                  </p>
+
+                  {a.isTrialing && a.daysLeft !== null && (
+                    <div className="flex items-center gap-2 text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mb-4">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span className="font-medium">
+                        {a.daysLeft > 0
+                          ? `${a.daysLeft} day${a.daysLeft !== 1 ? 's' : ''} left in trial`
+                          : 'Trial ends today'}
+                      </span>
+                    </div>
+                  )}
+
+                  {a.isExpired && (
+                    <div className="flex items-center gap-2 text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2 mb-4">
+                      <Lock className="w-3.5 h-3.5" />
+                      <span className="font-medium">
+                        Subscribe to continue — ₹{a.price}/mo
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="px-6 py-3 border-t border-theme-border bg-background-alt/50 flex items-center justify-between">
+                  {a.isExpired ? (
+                    <Link
+                      to="/dashboard/billing"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-theme-text hover:text-blue-600 transition"
+                    >
+                      Subscribe
+                    </Link>
+                  ) : (
+                    <Link
+                      to={a.openPath}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-theme-text hover:text-blue-600 transition"
+                    >
+                      Open app
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+
+                  {a.isTrialing && (
+                    <Link
+                      to="/dashboard/billing"
+                      className="text-xs font-semibold text-amber-700 hover:text-amber-900 transition"
+                    >
+                      Subscribe
+                    </Link>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,38 @@
+{
+  "slug": "business-portfolio",
+  "name": "Business Portfolio",
+  "description": "For agencies, consultancies, and professional services.",
+  "icon": "🏢",
+  "color": "#3B82F6",
+  "sections": ["hero", "about", "services", "contact"],
+  "theme": {
+    "colors": {
+      "primary": "#3B82F6",
+      "secondary": "#1E293B",
+      "background": "#FFFFFF",
+      "text": "#1E293B",
+      "textMuted": "#64748B",
+      "border": "#E2E8F0"
+    },
+    "fonts": {
+      "heading": "Poppins, sans-serif",
+      "body": "Inter, sans-serif"
+    },
+    "radius": "8px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "defaultContent": {
+    "brand": { "name": "Your Business", "tagline": "We deliver results", "primaryColor": "#3B82F6" },
+    "sections": [
+      { "key": "hero", "data": { "title": "Your Business", "subtitle": "We deliver results", "ctaLabel": "Get Started", "ctaHref": "#contact" } },
+      { "key": "about", "data": { "tagline": "About Us", "title": "Building trusted partnerships", "paragraphs": ["We help businesses grow.", "Our team brings years of experience."], "highlights": ["Experienced", "Trusted", "Fast"] } },
+      { "key": "services", "data": { "title": "Our Services", "subtitle": "What we do for you", "items": [
+        { "icon": "⚡", "title": "Strategy", "description": "We plan, you execute." },
+        { "icon": "🎯", "title": "Consulting", "description": "Expert advice, real results." },
+        { "icon": "🚀", "title": "Growth", "description": "Scale faster, smarter." }
+      ] } },
+      { "key": "contact", "data": { "title": "Get in Touch", "ctaText": "We'd love to hear from you.", "details": { "email": "hello@example.com" } } }
+    ]
+  }
+}

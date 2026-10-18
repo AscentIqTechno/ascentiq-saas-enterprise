@@ -1,0 +1,150 @@
+{
+  "brand": {
+    "name": "Bean & Brew",
+    "tagline": "Artisanal Coffee & Daily Pastries"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#4A2E1B",
+      "secondary": "#C88A58",
+      "background": "#FAF6F0",
+      "text": "#2B1E16",
+      "textMuted": "#7A6658",
+      "border": "#E8DEC8"
+    },
+    "fonts": {
+      "heading": "Playfair Display",
+      "body": "Lora"
+    },
+    "radius": "12px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Your Daily Comfort in Every Cup",
+        "subtitle": "Handcrafted espresso drinks, freshly baked pastries, and a warm, inviting atmosphere designed for slow mornings and cozy conversations.",
+        "ctaLabel": "Explore Our Menu",
+        "ctaHref": "#menu"
+      }
+    },
+    {
+      "key": "menu",
+      "data": {
+        "title": "Our Crafted Menu",
+        "categories": [
+          {
+            "name": "Signature Espresso Drinks",
+            "items": [
+              {
+                "name": "Honey Lavender Latte",
+                "price": "$5.50",
+                "description": "Double shot of espresso, steamed oat milk, local wildflower honey, and subtle organic lavender syrup."
+              },
+              {
+                "name": "Velvet Mocha",
+                "price": "$5.25",
+                "description": "Rich Belgian dark chocolate, espresso, and silky steamed milk, topped with Dutch cocoa dust."
+              },
+              {
+                "name": "Bean & Brew House Espresso",
+                "price": "$3.50",
+                "description": "Our signature medium-dark roasted bean blend featuring tasting notes of warm caramel and roasted hazelnut."
+              },
+              {
+                "name": "Spiced Vanilla Cappuccino",
+                "price": "$4.75",
+                "description": "Espresso cushioned in velvety foam, real Madagascar vanilla, and a dash of ground Ceylon cinnamon."
+              }
+            ]
+          },
+          {
+            "name": "Daily Pastry Selection",
+            "items": [
+              {
+                "name": "Classic Butter Croissant",
+                "price": "$4.00",
+                "description": "Flaky, golden-brown, and baked fresh every morning using traditional French butter."
+              },
+              {
+                "name": "Almond Cardamom Bun",
+                "price": "$4.50",
+                "description": "Soft sweet dough filled with spiced almond paste and topped with toasted almond flakes."
+              },
+              {
+                "name": "Wild Berry Cream Cheese Scone",
+                "price": "$4.25",
+                "description": "Tender buttermilk scone bursting with seasonal blueberries, raspberries, and sweet cream."
+              },
+              {
+                "name": "Dark Chocolate Brioche",
+                "price": "$4.75",
+                "description": "Rich, buttery brioche bread infused with melted chunks of 70% dark chocolate."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "hours",
+      "data": {
+        "title": "Opening Hours",
+        "items": [
+          {
+            "day": "Monday - Friday",
+            "hours": "6:30 AM - 6:00 PM"
+          },
+          {
+            "day": "Saturday",
+            "hours": "7:00 AM - 7:00 PM"
+          },
+          {
+            "day": "Sunday",
+            "hours": "8:00 AM - 5:00 PM"
+          }
+        ]
+      }
+    },
+    {
+      "key": "testimonials",
+      "data": {
+        "title": "Warm Words from Our Guests",
+        "items": [
+          {
+            "text": "The Honey Lavender Latte is pure liquid gold. Bean & Brew has quickly become my favorite morning sanctuary to read and relax.",
+            "author": "Clara Miller",
+            "role": "Local Writer",
+            "initials": "CM"
+          },
+          {
+            "text": "You can truly taste the care in every sip and pastry. The warm almond cardamom bun paired with an espresso is completely unbeatable!",
+            "author": "David Reynolds",
+            "role": "Regular Guest",
+            "initials": "DR"
+          },
+          {
+            "text": "The cozy ambiance, aroma of freshly ground coffee, and kind baristas make Bean & Brew feel like a second home.",
+            "author": "Sophia Laurent",
+            "role": "Coffee Enthusiast",
+            "initials": "SL"
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Visit Bean & Brew",
+        "ctaText": "Drop in for your morning brew or stay a while with a good book. We look forward to welcoming you!",
+        "details": {
+          "email": "hello@beanandbrewcoffee.com",
+          "phone": "(555) 234-8901",
+          "address": "142 Maplewood Avenue, Suite B, Warmville, NY 10012"
+        }
+      }
+    }
+  ]
+}
