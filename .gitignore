@@ -68,3 +68,7 @@ coverage/
 .temp/
 .tmp/
 .eslintcache*.bak
+
+# Local Netlify folder
+.netlify
+*.bak
