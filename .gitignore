@@ -67,4 +67,4 @@ coverage/
 .cache/
 .temp/
 .tmp/
-.eslintcache
+.eslintcache*.bak

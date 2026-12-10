@@ -1,9 +1,11 @@
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs/promises';
-import path from 'path';
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const BACKEND_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 const execAsync = promisify(exec);
 
@@ -41,7 +43,7 @@ export async function buildGeneratedSite(filesDir) {
 }
 
 export async function publishDist(distDir, slug) {
-  const publishDir = path.resolve('./data/published', slug);
+  const publishDir = path.resolve(BACKEND_ROOT, 'data', 'published', slug);
   await fs.rm(publishDir, { recursive: true, force: true });
   await fs.mkdir(publishDir, { recursive: true });
   await copyDir(distDir, publishDir);
