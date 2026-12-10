@@ -13,7 +13,8 @@
     "seed": "node scripts/seed.js",
     "reset:db": "node scripts/resetDb.js",
     "docs:gen": "node docs/swagger.js",
-    "docs": "npm run docs:gen && node server.js"
+    "docs": "npm run docs:gen && node server.js",
+    "prod": "NODE_ENV=production node server.js"
   },
   "dependencies": {
     "@babel/parser": "^7.29.9",
