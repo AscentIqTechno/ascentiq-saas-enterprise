@@ -1,12 +1,13 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Sun, Moon, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { hrmsApi } from '../../api/apps/hrmsApi.js';
 
-const getGreeting = () => {
+const getGreetingKey = () => {
   const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (h < 12) return 'punch.greeting_morning';
+  if (h < 17) return 'punch.greeting_afternoon';
+  return 'punch.greeting_evening';
 };
 
 const fmtClock = (secs) => {
@@ -26,6 +27,7 @@ const fmtTime = (hhmm) => {
 };
 
 export default function PunchCard({ userName }) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -40,7 +42,7 @@ export default function PunchCard({ userName }) {
         setError(null);
       })
       .catch((err) => {
-        setError(err?.response?.data?.message || 'Failed to load punch status');
+        setError(err?.response?.data?.message || t('punch.failedLoad'));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -70,7 +72,7 @@ export default function PunchCard({ userName }) {
       const res = await hrmsApi.punchIn();
       setRec(res?.attendance || res?.data?.attendance || null);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Punch in failed');
+      setError(err?.response?.data?.message || t('punch.punchInFailed'));
     } finally {
       setBusy(false);
     }
@@ -83,7 +85,7 @@ export default function PunchCard({ userName }) {
       const res = await hrmsApi.punchOut();
       setRec(res?.attendance || res?.data?.attendance || null);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Punch out failed');
+      setError(err?.response?.data?.message || t('punch.punchOutFailed'));
     } finally {
       setBusy(false);
     }
@@ -93,7 +95,7 @@ export default function PunchCard({ userName }) {
     return (
       <div className="bg-background rounded-2xl border border-theme-border p-6 flex items-center gap-3">
         <Loader2 className="w-5 h-5 animate-spin text-theme-muted" />
-        <span className="text-sm text-theme-muted">Loading punch status…</span>
+        <span className="text-sm text-theme-muted">{t('punch.loadingStatus')}</span>
       </div>
     );
   }
@@ -106,7 +108,7 @@ export default function PunchCard({ userName }) {
     <div className="bg-gradient-to-br from-white to-blue-50/50 rounded-2xl border border-theme-border p-6 space-y-4">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="text-sm text-theme-muted">{getGreeting()},</div>
+          <div className="text-sm text-theme-muted">{t(getGreetingKey())},</div>
           <div className="text-lg font-bold text-theme-text mt-0.5">{userName || 'there'}</div>
         </div>
         <div className="text-right">
@@ -126,8 +128,8 @@ export default function PunchCard({ userName }) {
       {notPunchedIn && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
           <div>
-            <div className="text-sm text-theme-text font-medium">You haven't punched in today</div>
-            <div className="text-xs text-theme-muted mt-0.5">Click below to start your day</div>
+            <div className="text-sm text-theme-text font-medium">{t('punch.notPunchedIn')}</div>
+            <div className="text-xs text-theme-muted mt-0.5">{t('punch.startDayHint')}</div>
           </div>
           <button
             onClick={punchIn}
@@ -135,7 +137,7 @@ export default function PunchCard({ userName }) {
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl shadow-sm disabled:opacity-50 transition"
           >
             <Sun className="w-5 h-5" />
-            {busy ? 'Punching in…' : 'Punch In'}
+            {busy ? t('punch.punchingIn') : t('punch.punchIn')}
           </button>
         </div>
       )}
@@ -144,10 +146,10 @@ export default function PunchCard({ userName }) {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
           <div>
             <div className="text-sm text-theme-text font-medium">
-              Punched in at <span className="font-bold text-blue-700">{fmtTime(rec.checkIn)}</span>
+              {t('punch.punchedInAt')} <span className="font-bold text-blue-700">{fmtTime(rec.checkIn)}</span>
             </div>
             <div className="text-xs text-theme-muted mt-1">
-              Working for{' '}
+              {t('punch.workingFor')}{' '}
               <span className="font-mono font-semibold text-theme-text text-base tabular-nums">
                 {fmtClock(elapsedSecs)}
               </span>
@@ -159,7 +161,7 @@ export default function PunchCard({ userName }) {
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-rose-500 hover:bg-rose-600 text-white font-semibold rounded-xl shadow-sm disabled:opacity-50 transition"
           >
             <Moon className="w-5 h-5" />
-            {busy ? 'Punching out…' : 'Punch Out'}
+            {busy ? t('punch.punchingOut') : t('punch.punchOut')}
           </button>
         </div>
       )}
@@ -170,10 +172,10 @@ export default function PunchCard({ userName }) {
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
           </div>
           <div>
-            <div className="text-sm font-medium text-theme-text">Done for the day</div>
+            <div className="text-sm font-medium text-theme-text">{t('punch.doneForDay')}</div>
             <div className="text-xs text-theme-muted">
-              In {fmtTime(rec.checkIn)} · Out {fmtTime(rec.checkOut)}
-              {rec.workHours ? ` · ${rec.workHours}h worked` : ''}
+              {t('punch.in')} {fmtTime(rec.checkIn)} · {t('punch.out')} {fmtTime(rec.checkOut)}
+              {rec.workHours ? ` · ${rec.workHours}h ${t('punch.worked')}` : ''}
             </div>
           </div>
         </div>

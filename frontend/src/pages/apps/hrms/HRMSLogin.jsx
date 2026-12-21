@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Users, Mail, Lock, AlertCircle } from 'lucide-react';
 import HRMSAuthLayout from '../../../layouts/HRMSAuthLayout.jsx';
 import { useHrmsAuth } from '../../../context/HrmsAuthContext.jsx';
 
 export default function HRMSLogin() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useHrmsAuth();
@@ -20,7 +22,7 @@ export default function HRMSLogin() {
     setError(null);
 
     if (!form.email || !form.password) {
-      setError('Email and password required');
+      setError(t('auth.emailPasswordRequired'));
       return;
     }
 
@@ -30,7 +32,7 @@ export default function HRMSLogin() {
       const from = location.state?.from?.pathname || '/apps/hrms/dashboard';
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err?.response?.data?.message || err.message || 'Login failed');
+      setError(err?.response?.data?.message || err.message || t('auth.loginFailed'));
     } finally {
       setLoading(false);
     }
@@ -44,8 +46,8 @@ export default function HRMSLogin() {
             <div className="w-12 h-12 mx-auto mb-4 rounded-2xl bg-blue-500 flex items-center justify-center shadow-sm">
               <Users className="w-6 h-6 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-theme-text mb-1">Welcome back</h1>
-            <p className="text-sm text-theme-muted">Log in to your HRMS</p>
+            <h1 className="text-2xl font-bold text-theme-text mb-1">{t('auth.welcomeBack')}</h1>
+            <p className="text-sm text-theme-muted">{t('auth.loginSubtitle')}</p>
           </div>
 
           {error && (
@@ -57,30 +59,30 @@ export default function HRMSLogin() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-theme-muted mb-1.5">Email</label>
+              <label className="block text-xs font-semibold text-theme-muted mb-1.5">{t('auth.email')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-theme-muted" />
                 <input
                   type="email"
                   value={form.email}
                   onChange={(e) => set('email', e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 text-sm bg-background border border-theme-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                   placeholder="you@company.com"
-                  className="w-full pl-10 pr-3 py-2.5 border border-theme-border rounded-lg text-sm bg-background text-theme-text focus:border-blue-500 outline-none"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-theme-muted mb-1.5">Password</label>
+              <label className="block text-xs font-semibold text-theme-muted mb-1.5">{t('auth.password')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-theme-muted" />
                 <input
                   type="password"
                   value={form.password}
                   onChange={(e) => set('password', e.target.value)}
-                  placeholder="Your password"
-                  className="w-full pl-10 pr-3 py-2.5 border border-theme-border rounded-lg text-sm bg-background text-theme-text focus:border-blue-500 outline-none"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm bg-background border border-theme-border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  placeholder="••••••••"
                   required
                 />
               </div>
@@ -89,16 +91,21 @@ export default function HRMSLogin() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition disabled:opacity-50"
+              className="w-full py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg transition disabled:opacity-50"
             >
-              {loading ? 'Logging in…' : 'Log in'}
+              {loading ? '…' : t('auth.logIn')}
             </button>
           </form>
+            <div className="text-right mt-3">
+              <Link to="/apps/hrms/forgot-password" className="text-xs text-emerald-600 hover:underline">
+                {t("auth.forgotPassword")}
+              </Link>
+            </div>
 
-          <p className="text-xs text-theme-muted text-center mt-6">
-            Don't have an account?{' '}
-            <Link to="/apps/hrms/register" className="font-semibold text-blue-500 hover:text-blue-600">
-              Start free trial
+          <p className="text-center text-xs text-theme-muted mt-6">
+            {t('auth.noAccount')}{' '}
+            <Link to="/apps/hrms/register" className="text-blue-500 hover:underline font-semibold">
+              {t('auth.startTrial')}
             </Link>
           </p>
         </div>

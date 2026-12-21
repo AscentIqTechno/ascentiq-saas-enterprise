@@ -1,11 +1,27 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { productsApi } from '../../api/productsApi.js';
 import Spinner from '../../components/shared/Spinner.jsx';
 import Modal from '../../components/shared/Modal.jsx';
 
 const EMPTY = { slug: '', name: '', description: '', icon: '📁', color: '#22C79A', isActive: true, isPublic: true, sortOrder: 0 };
 
+function localizeCategory(category, locale) {
+  if (!category) return category;
+  if (locale === 'en' || !category.translations?.[locale]) return category;
+  const tr = category.translations[locale];
+  return {
+    ...category,
+    name: tr.name || category.name,
+    description: tr.description || category.description,
+  };
+}
+
 export default function AdminCategories() {
+  const { t } = useTranslation();
+  const { locale } = useLanguage();
+  const [rawCategories, setRawCategories] = useState([]);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,19 +41,31 @@ export default function AdminCategories() {
       ]);
       const c = catRes?.data?.categories || catRes?.categories || [];
       const p = prodRes?.data?.products || prodRes?.products || prodRes?.data || [];
-      setCategories(Array.isArray(c) ? c : []);
+      const raw = Array.isArray(c) ? c : [];
+      setRawCategories(raw);
+      setCategories(raw.map((item) => localizeCategory(item, locale)));
       setProducts(Array.isArray(p) ? p : []);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to load');
+      setError(err?.response?.data?.message || t('adminCategories.failedLoad'));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    if (rawCategories.length > 0) {
+      setCategories(rawCategories.map((item) => localizeCategory(item, locale)));
+    }
+  }, [locale]);
 
   const openCreate = () => { setEditing(null); setForm(EMPTY); setModalOpen(true); };
-  const openEdit = (c) => { setEditing(c); setForm({ ...EMPTY, ...c }); setModalOpen(true); };
+  const openEdit = (c) => {
+    const raw = rawCategories.find((r) => r.slug === c.slug) || c;
+    setEditing(raw);
+    setForm({ ...EMPTY, ...raw });
+    setModalOpen(true);
+  };
 
   const handleSave = async () => {
     setSaving(true); setError(null);
@@ -47,7 +75,7 @@ export default function AdminCategories() {
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Save failed');
+      setError(err?.response?.data?.message || t('adminCategories.saveFailed'));
     } finally { setSaving(false); }
   };
 
@@ -57,7 +85,7 @@ export default function AdminCategories() {
       await productsApi.adminCategoryDelete(deleteTarget.slug);
       setDeleteTarget(null);
       await load();
-    } catch (err) { setError(err?.response?.data?.message || 'Delete failed'); }
+    } catch (err) { setError(err?.response?.data?.message || t('adminCategories.deleteFailed')); }
   };
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
@@ -68,11 +96,11 @@ export default function AdminCategories() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-theme-text mb-1">Categories</h1>
-          <p className="text-sm text-theme-muted">{categories.length} categories</p>
+          <h1 className="text-2xl font-bold text-theme-text mb-1">{t('adminCategories.title')}</h1>
+          <p className="text-sm text-theme-muted">{t('adminCategories.subtitle', { count: categories.length })}</p>
         </div>
         <button onClick={openCreate} className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-xl transition">
-          + New Category
+          {t('adminCategories.newCategory')}
         </button>
       </div>
 
@@ -94,41 +122,44 @@ export default function AdminCategories() {
               <p className="text-sm text-theme-muted mb-3">/{cat.slug}</p>
               {cat.description && <p className="text-xs text-theme-muted line-clamp-2 mb-4">{cat.description}</p>}
               <div className="flex items-center gap-2 pt-3 border-t border-theme-border">
-                <button onClick={() => openEdit(cat)} className="text-xs font-semibold text-blue-600 hover:text-blue-800">Edit</button>
+                <button onClick={() => openEdit(cat)} className="text-xs font-semibold text-blue-600 hover:text-blue-800">{t('adminCategories.edit')}</button>
                 <span className="text-theme-muted">·</span>
-                <button onClick={() => setDeleteTarget(cat)} className="text-xs font-semibold text-red-500 hover:text-red-700">Delete</button>
+                <button onClick={() => setDeleteTarget(cat)} className="text-xs font-semibold text-red-500 hover:text-red-700">{t('adminCategories.delete')}</button>
               </div>
             </div>
           );
         })}
+        {categories.length === 0 && (
+          <div className="col-span-full text-center py-16 text-sm text-theme-muted">{t('adminCategories.noCategories')}</div>
+        )}
       </div>
 
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Category' : 'Add Category'}
+        title={editing ? t('adminCategories.editCategory') : t('adminCategories.addCategory')}
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text">Cancel</button>
+            <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text">{t('adminCategories.cancel')}</button>
             <button onClick={handleSave} disabled={saving} className="px-5 py-2 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-xl disabled:opacity-50">
-              {saving ? 'Saving…' : 'Save Category'}
+              {saving ? t('adminCategories.saving') : t('adminCategories.saveCategory')}
             </button>
           </>
         }
       >
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Slug *"><input value={form.slug} onChange={(e)=>set('slug',e.target.value)} disabled={!!editing} className="inp" /></Field>
-          <Field label="Name *"><input value={form.name} onChange={(e)=>set('name',e.target.value)} className="inp" /></Field>
-          <Field label="Icon (emoji)"><input value={form.icon} onChange={(e)=>set('icon',e.target.value)} className="inp" /></Field>
-          <Field label="Color (hex)"><input value={form.color} onChange={(e)=>set('color',e.target.value)} className="inp" /></Field>
+          <Field label={t('adminCategories.slug')}><input value={form.slug} onChange={(e)=>set('slug',e.target.value)} disabled={!!editing} className="inp" /></Field>
+          <Field label={t('adminCategories.name')}><input value={form.name} onChange={(e)=>set('name',e.target.value)} className="inp" /></Field>
+          <Field label={t('adminCategories.icon')}><input value={form.icon} onChange={(e)=>set('icon',e.target.value)} className="inp" /></Field>
+          <Field label={t('adminCategories.color')}><input value={form.color} onChange={(e)=>set('color',e.target.value)} className="inp" /></Field>
           <div className="col-span-2">
-            <Field label="Description">
+            <Field label={t('adminCategories.description')}>
               <textarea value={form.description} onChange={(e)=>set('description',e.target.value)} rows={3} className="inp" />
             </Field>
           </div>
-          <Field label="Sort Order"><input type="number" value={form.sortOrder} onChange={(e)=>set('sortOrder',Number(e.target.value))} className="inp" /></Field>
+          <Field label={t('adminCategories.sortOrder')}><input type="number" value={form.sortOrder} onChange={(e)=>set('sortOrder',Number(e.target.value))} className="inp" /></Field>
           <div className="flex items-end pb-2">
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={(e)=>set('isActive',e.target.checked)} /> Active</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={(e)=>set('isActive',e.target.checked)} /> {t('adminCategories.isActive')}</label>
           </div>
         </div>
         <style>{`.inp { width:100%; padding:8px 12px; border:1px solid #e5e7eb; border-radius:8px; font-size:14px; outline:none; } .inp:focus { border-color:#111827; }`}</style>
@@ -137,16 +168,18 @@ export default function AdminCategories() {
       <Modal
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
-        title="Delete Category?"
+        title={t('adminCategories.deleteConfirmTitle')}
         size="sm"
         footer={
           <>
-            <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text">Cancel</button>
-            <button onClick={handleDelete} className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl">Delete</button>
+            <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text">{t('adminCategories.cancel')}</button>
+            <button onClick={handleDelete} className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl">{t('adminCategories.delete')}</button>
           </>
         }
       >
-        <p className="text-sm text-theme-muted">Delete <strong>{deleteTarget?.name}</strong>? Products in this category will keep their reference but the category won't appear in filters.</p>
+        <p className="text-sm text-theme-muted">
+          {t('adminCategories.deleteConfirmDesc', { name: deleteTarget?.name })}
+        </p>
       </Modal>
     </div>
   );

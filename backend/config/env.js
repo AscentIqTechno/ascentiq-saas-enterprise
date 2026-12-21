@@ -10,6 +10,7 @@ const bool = (v, def = false) => v === undefined ? def : ['1','true','yes','on']
 const num = (v, def) => { const n = Number(v); return Number.isFinite(n) ? n : def; };
 
 export const env = {
+  frontendUrl: process.env.FRONTEND_URL || 'http://127.0.0.1:5173',
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd: process.env.NODE_ENV === 'production',
   port: num(process.env.PORT, 5000),
@@ -58,6 +59,7 @@ export const env = {
   },
 
   payoutEncryptionKey: process.env.PAYOUT_ENCRYPTION_KEY || '',
+  SECRETS_KEY: process.env.SECRETS_KEY || process.env.PAYOUT_ENCRYPTION_KEY || process.env.JWT_SECRET || '',
 
   razorpayx: {
     mode: process.env.RAZORPAYX_MODE || 'mock',

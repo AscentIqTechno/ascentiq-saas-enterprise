@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import hrmsI18n from "./i18n";
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -68,6 +70,7 @@ const fmtINR = (paise) =>
 //  Page
 // ════════════════════════════════════════════════════════════════════
 export default function HRMSEmployees() {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -121,21 +124,19 @@ export default function HRMSEmployees() {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
+    <div className="max-w-7xl mx-auto space-y-5 px-6 py-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-theme-text">Employees</h1>
+          <h1 className="text-xl font-bold text-theme-text">{t("employees.title")}</h1>
           <p className="text-xs text-theme-muted mt-0.5">
-            {total === 0 ? 'No employees yet' : `${total} total`}
+            {total === 0 ? t("employees.noEmployees") : t("employees.total", { count: total })}
           </p>
         </div>
         <button
           onClick={() => setEditing('new')}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg transition shadow-sm"
         >
-          <Plus className="w-4 h-4" />
-          Add Employee
-        </button>
+          <Plus className="w-4 h-4" />{t("employees.add")}</button>
       </div>
 
       <div className="bg-background rounded-2xl border border-theme-border p-4 flex flex-col md:flex-row gap-3">
@@ -144,7 +145,7 @@ export default function HRMSEmployees() {
           <input
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Search by name, email, or employee ID…"
+            placeholder={t("employees.searchPlaceholder")}
             className="w-full pl-9 pr-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
           />
         </div>
@@ -154,15 +155,15 @@ export default function HRMSEmployees() {
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
             className="px-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg"
           >
-            <option value="">All statuses</option>
-            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
+            <option value="">{t("employees.allStatuses")}</option>
+            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{t(`employees.status${s.replace(/_/g,"").replace(/^./,c=>c.toUpperCase())}`)}</option>)}
           </select>
           <select
             value={department}
             onChange={(e) => { setDepartment(e.target.value); setPage(1); }}
             className="px-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg"
           >
-            <option value="">All departments</option>
+            <option value="">{t("employees.allDepartments")}</option>
             {departments.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
           </select>
         </div>
@@ -175,25 +176,23 @@ export default function HRMSEmployees() {
           <div className="py-16 text-center">
             <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
             <p className="text-sm text-theme-muted mb-4">{error}</p>
-            <button onClick={load} className="text-sm font-semibold text-blue-600">Retry</button>
+            <button onClick={load} className="text-sm font-semibold text-blue-600">{t("employees.retry")}</button>
           </div>
         ) : items.length === 0 ? (
           <div className="py-16 text-center">
             <Users className="w-12 h-12 text-theme-muted mx-auto mb-3 opacity-50" />
             <h3 className="text-sm font-semibold text-theme-text mb-1">
-              {search || status || department ? 'No matching employees' : 'No employees yet'}
+              {search || status || department ? t("employees.noMatching") : t("employees.noEmployees")}
             </h3>
             <p className="text-xs text-theme-muted mb-5">
-              {search || status || department ? 'Try adjusting your filters' : 'Add your first team member to get started'}
+              {search || status || department ? t("employees.tryAdjust") : t("employees.subtitle")}
             </p>
             {!search && !status && !department && (
               <button
                 onClick={() => setEditing('new')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg"
               >
-                <Plus className="w-4 h-4" />
-                Add Employee
-              </button>
+                <Plus className="w-4 h-4" />{t("employees.add")}</button>
             )}
           </div>
         ) : (
@@ -202,13 +201,13 @@ export default function HRMSEmployees() {
               <table className="w-full text-sm">
                 <thead className="bg-background-alt text-xs uppercase tracking-wider text-theme-muted">
                   <tr>
-                    <th className="text-left px-5 py-3 font-semibold">Employee</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("employees.employee")}</th>
                     <th className="text-left px-5 py-3 font-semibold">ID</th>
-                    <th className="text-left px-5 py-3 font-semibold">Department</th>
-                    <th className="text-left px-5 py-3 font-semibold">Designation</th>
-                    <th className="text-left px-5 py-3 font-semibold">Joined</th>
-                    <th className="text-left px-5 py-3 font-semibold">Status</th>
-                    <th className="text-right px-5 py-3 font-semibold">Actions</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("employees.department")}</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("employees.designation")}</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("employees.joined")}</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("employees.statusTitle")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("employees.actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-theme-border">
@@ -277,8 +276,8 @@ export default function HRMSEmployees() {
                     </div>
                   </div>
                   <div className="mt-3 flex justify-end gap-2">
-                    <button onClick={() => setEditing(emp)} className="text-xs font-semibold text-blue-600 px-3 py-1.5 rounded-md hover:bg-blue-50">Edit</button>
-                    <button onClick={() => setDeleting(emp)} className="text-xs font-semibold text-red-600 px-3 py-1.5 rounded-md hover:bg-red-50">Delete</button>
+                    <button onClick={() => setEditing(emp)} className="text-xs font-semibold text-blue-600 px-3 py-1.5 rounded-md hover:bg-blue-50">{t("employees.edit")}</button>
+                    <button onClick={() => setDeleting(emp)} className="text-xs font-semibold text-red-600 px-3 py-1.5 rounded-md hover:bg-red-50">{t("employees.delete")}</button>
                   </div>
                 </div>
               ))}
@@ -333,6 +332,7 @@ export default function HRMSEmployees() {
 //  Employee Form Modal — Identity / Address / Job / Salary / Bank & Docs / Education / Login / Status
 // ════════════════════════════════════════════════════════════════════
 function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const isEdit = !!employee;
   const [tab, setTab] = useState('identity');
   const [saving, setSaving] = useState(false);
@@ -615,8 +615,8 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
     }
 
     if (!isEdit && createLogin) {
-      if (!loginEmail.trim()) { setError('Login email is required'); setSaving(false); return; }
-      if (loginPassword.length < 8) { setError('Temporary password must be at least 8 characters'); setSaving(false); return; }
+      if (!loginEmail.trim()) { setError(t("employees.errLoginEmail")); setSaving(false); return; }
+      if (loginPassword.length < 8) { setError(t("employees.errPasswordMin")); setSaving(false); return; }
       payload.loginEmail = loginEmail.trim().toLowerCase();
       payload.loginPassword = loginPassword;
       payload.loginRole = loginRole;
@@ -639,38 +639,38 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
         onSaved(creds);
       }
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to save employee');
+      setError(err?.response?.data?.message || t("employees.errSaveFailed"));
     } finally {
       setSaving(false);
     }
   };
 
   const TABS = [
-    { id: 'identity',  label: 'Identity' },
-    { id: 'address',   label: 'Address' },
-    { id: 'job',       label: 'Job' },
-    { id: 'salary',    label: 'Salary' },
-    { id: 'bank',      label: 'Bank & Docs' },
-    { id: 'education', label: 'Education' },
-    { id: 'documents', label: 'Documents' },
-    { id: 'login', label: 'Login' },
-    { id: 'status',    label: 'Status' },
+    { id: 'identity', label: t("employees.tabIdentity") },
+    { id: 'address', label: t("employees.tabAddress") },
+    { id: 'job', label: t("employees.tabJob") },
+    { id: 'salary', label: t("employees.tabSalary") },
+    { id: 'bank', label: t("employees.tabBank") },
+    { id: 'education', label: t("employees.tabEducation") },
+    { id: 'documents', label: t("employees.tabDocuments") },
+    { id: 'login', label: t("employees.tabLogin") },
+    { id: 'status', label: t("employees.tabStatus") },
   ];
 
   return (
-    <Modal onClose={onClose} title={isEdit ? 'Edit Employee' : 'Add Employee'} maxWidth="max-w-3xl">
+    <Modal onClose={onClose} title={isEdit ? t("employees.editTitle") : t("employees.addTitle")} maxWidth="max-w-3xl">
       <form onSubmit={submit}>
         <div className="px-6 border-b border-theme-border flex gap-1 overflow-x-auto">
-          {TABS.map((t) => (
+          {TABS.map((tabItem) => (
             <button
-              key={t.id}
+              key={tabItem.id}
               type="button"
-              onClick={() => setTab(t.id)}
+              onClick={() => setTab(tabItem.id)}
               className={`px-4 py-3 text-sm font-medium border-b-2 -mb-px transition whitespace-nowrap ${
-                tab === t.id ? 'border-blue-500 text-blue-600' : 'border-transparent text-theme-muted hover:text-theme-text'
+                tab === tabItem.id ? 'border-blue-500 text-blue-600' : 'border-transparent text-theme-muted hover:text-theme-text'
               }`}
             >
-              {t.label}
+              {tabItem.label}
             </button>
           ))}
         </div>
@@ -686,23 +686,23 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
           {/* IDENTITY */}
           {tab === 'identity' && (
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Employee ID *"><input value={form.employeeId} onChange={(e) => set('employeeId', e.target.value)} required className={INPUT} /></Field>
-              <Field label="First Name *"><input value={form.firstName} onChange={(e) => set('firstName', e.target.value)} required className={INPUT} /></Field>
-              <Field label="Last Name"><input value={form.lastName} onChange={(e) => set('lastName', e.target.value)} className={INPUT} /></Field>
-              <Field label="Email"><input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={INPUT} /></Field>
-              <Field label="Phone"><input value={form.phone} onChange={(e) => set('phone', e.target.value)} className={INPUT} /></Field>
-              <Field label="Date of Birth"><input type="date" value={form.dateOfBirth} onChange={(e) => set('dateOfBirth', e.target.value)} className={INPUT} /></Field>
-              <Field label="Gender">
+              <Field label={t("employees.empId")}><input value={form.employeeId} onChange={(e) => set('employeeId', e.target.value)} required className={INPUT} /></Field>
+              <Field label={t("employees.firstName")}><input value={form.firstName} onChange={(e) => set('firstName', e.target.value)} required className={INPUT} /></Field>
+              <Field label={t("employees.lastName")}><input value={form.lastName} onChange={(e) => set('lastName', e.target.value)} className={INPUT} /></Field>
+              <Field label={t("employees.email")}><input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={INPUT} /></Field>
+              <Field label={t("employees.phone")}><input value={form.phone} onChange={(e) => set('phone', e.target.value)} className={INPUT} /></Field>
+              <Field label={t("employees.dob")}><input type="date" value={form.dateOfBirth} onChange={(e) => set('dateOfBirth', e.target.value)} className={INPUT} /></Field>
+              <Field label={t("employees.gender")}>
                 <select value={form.gender} onChange={(e) => set('gender', e.target.value)} className={INPUT}>
-                  <option value="">—</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option>
+                  <option value="">—</option><option value="male">{t("employees.male")}</option><option value="female">{t("employees.female")}</option><option value="other">{t("employees.other")}</option>
                 </select>
               </Field>
-              <Field label="Marital Status">
+              <Field label={t("employees.maritalStatus")}>
                 <select value={form.maritalStatus} onChange={(e) => set('maritalStatus', e.target.value)} className={INPUT}>
-                  <option value="">—</option><option value="single">Single</option><option value="married">Married</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option>
+                  <option value="">—</option><option value="single">{t("employees.single")}</option><option value="married">{t("employees.married")}</option><option value="divorced">{t("employees.divorced")}</option><option value="widowed">{t("employees.widowed")}</option>
                 </select>
               </Field>
-              <Field label="Profile photo" full>
+              <Field label={t("employees.profilePhoto")} full>
                 <div className="flex items-center gap-4">
                   <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden flex-shrink-0 border border-theme-border">
                     {form.profileImage ? (
@@ -716,7 +716,7 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
                   <div className="flex-1 space-y-2">
                     <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg cursor-pointer">
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Choose photo</span>
+                      <span>{t("employees.choosePhoto")}</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -739,7 +739,7 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
                       </button>
                     )}
                     <p className="text-[11px] text-theme-muted">
-                      JPG/PNG/WebP, up to 3 MB. On edit, uploads to Cloudinary immediately.
+                      {t("employees.photoHint")}
                     </p>
                   </div>
                 </div>
@@ -751,28 +751,26 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
           {tab === 'address' && (
             <div className="space-y-5">
               <div>
-                <h4 className="text-xs font-semibold text-theme-text mb-2">Present address</h4>
+                <h4 className="text-xs font-semibold text-theme-text mb-2">{t("employees.presentAddress")}</h4>
                 <AddressBlock value={form.presentAddress} onChange={(k, v) => setAddr('presentAddress', k, v)} />
               </div>
 
               <label className="flex items-center gap-2 text-sm text-theme-text cursor-pointer">
-                <input type="checkbox" checked={form.sameAsPresent} onChange={(e) => set('sameAsPresent', e.target.checked)} className="w-4 h-4" />
-                Same as present address
-              </label>
+                <input type="checkbox" checked={form.sameAsPresent} onChange={(e) => set('sameAsPresent', e.target.checked)} className="w-4 h-4" />{t("employees.sameAsPresent")}</label>
 
               {!form.sameAsPresent && (
                 <div>
-                  <h4 className="text-xs font-semibold text-theme-text mb-2">Permanent address</h4>
+                  <h4 className="text-xs font-semibold text-theme-text mb-2">{t("employees.permanentAddress")}</h4>
                   <AddressBlock value={form.permanentAddress} onChange={(k, v) => setAddr('permanentAddress', k, v)} />
                 </div>
               )}
 
               <div>
-                <h4 className="text-xs font-semibold text-theme-text mb-2">Emergency contact</h4>
+                <h4 className="text-xs font-semibold text-theme-text mb-2">{t("employees.emergencyContact")}</h4>
                 <div className="grid grid-cols-3 gap-3">
-                  <input placeholder="Name" value={form.emergencyContact.name} onChange={(e) => setEC('name', e.target.value)} className={INPUT} />
-                  <input placeholder="Relationship" value={form.emergencyContact.relationship} onChange={(e) => setEC('relationship', e.target.value)} className={INPUT} />
-                  <input placeholder="Phone" value={form.emergencyContact.phone} onChange={(e) => setEC('phone', e.target.value)} className={INPUT} />
+                  <input placeholder={t("employees.name")} value={form.emergencyContact.name} onChange={(e) => setEC('name', e.target.value)} className={INPUT} />
+                  <input placeholder={t("employees.relationship")} value={form.emergencyContact.relationship} onChange={(e) => setEC('relationship', e.target.value)} className={INPUT} />
+                  <input placeholder={t("employees.phone")} value={form.emergencyContact.phone} onChange={(e) => setEC('phone', e.target.value)} className={INPUT} />
                 </div>
               </div>
             </div>
@@ -781,20 +779,20 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
           {/* JOB */}
           {tab === 'job' && (
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Department">
+              <Field label={t("employees.department")}>
                 <select value={form.department} onChange={(e) => set('department', e.target.value)} className={INPUT}>
                   <option value="">—</option>
                   {departments.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
                 </select>
               </Field>
-              <Field label="Designation"><input value={form.designation} onChange={(e) => set('designation', e.target.value)} className={INPUT} /></Field>
-              <Field label="Date of Joining"><input type="date" value={form.dateOfJoining} onChange={(e) => set('dateOfJoining', e.target.value)} className={INPUT} /></Field>
-              <Field label="Employment Type">
+              <Field label={t("employees.designation")}><input value={form.designation} onChange={(e) => set('designation', e.target.value)} className={INPUT} /></Field>
+              <Field label={t("employees.dateOfJoining")}><input type="date" value={form.dateOfJoining} onChange={(e) => set('dateOfJoining', e.target.value)} className={INPUT} /></Field>
+              <Field label={t("employees.employmentType")}>
                 <select value={form.employmentType} onChange={(e) => set('employmentType', e.target.value)} className={INPUT}>
                   {EMPLOYMENT_TYPES.map((t) => <option key={t} value={t}>{t.replace('-', ' ')}</option>)}
                 </select>
               </Field>
-              <Field label="Work Location" full><input value={form.workLocation} onChange={(e) => set('workLocation', e.target.value)} className={INPUT} /></Field>
+              <Field label={t("employees.workLocation")} full><input value={form.workLocation} onChange={(e) => set('workLocation', e.target.value)} className={INPUT} /></Field>
             </div>
           )}
 
@@ -811,7 +809,7 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
                       value={form.ctcAnnual}
                       onChange={(e) => set('ctcAnnual', e.target.value)}
                       className={INPUT}
-                      placeholder="e.g. 500000"
+                      placeholder={t("employees.ctcPlaceholder")}
                     />
                   </div>
                   <button
@@ -831,43 +829,43 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Basic (₹)"><input type="number" min="0" value={form.basic} onChange={(e) => set('basic', e.target.value)} className={INPUT} /></Field>
-                <Field label="HRA (₹)"><input type="number" min="0" value={form.hra} onChange={(e) => set('hra', e.target.value)} className={INPUT} /></Field>
-                <Field label="Conveyance (₹)"><input type="number" min="0" value={form.conveyance} onChange={(e) => set('conveyance', e.target.value)} className={INPUT} /></Field>
-                <Field label="Medical Allowance (₹)"><input type="number" min="0" value={form.medicalAllowance} onChange={(e) => set('medicalAllowance', e.target.value)} className={INPUT} /></Field>
-                <Field label="Special Allowance (₹)"><input type="number" min="0" value={form.specialAllowance} onChange={(e) => set('specialAllowance', e.target.value)} className={INPUT} /></Field>
-                <Field label="Other Allowances (₹)"><input type="number" min="0" value={form.otherAllowances} onChange={(e) => set('otherAllowances', e.target.value)} className={INPUT} /></Field>
-                <Field label="Bonus (₹)"><input type="number" min="0" value={form.bonus} onChange={(e) => set('bonus', e.target.value)} className={INPUT} /></Field>
-                <Field label="Incentive (₹)"><input type="number" min="0" value={form.incentive} onChange={(e) => set('incentive', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.basicInr")}><input type="number" min="0" value={form.basic} onChange={(e) => set('basic', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.hraInr")}><input type="number" min="0" value={form.hra} onChange={(e) => set('hra', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.conveyanceInr")}><input type="number" min="0" value={form.conveyance} onChange={(e) => set('conveyance', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.medicalInr")}><input type="number" min="0" value={form.medicalAllowance} onChange={(e) => set('medicalAllowance', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.specialInr")}><input type="number" min="0" value={form.specialAllowance} onChange={(e) => set('specialAllowance', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.otherAllowInr")}><input type="number" min="0" value={form.otherAllowances} onChange={(e) => set('otherAllowances', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.bonusInr")}><input type="number" min="0" value={form.bonus} onChange={(e) => set('bonus', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.incentiveInr")}><input type="number" min="0" value={form.incentive} onChange={(e) => set('incentive', e.target.value)} className={INPUT} /></Field>
               </div>
 
-              <h4 className="text-xs font-semibold text-red-700 pt-3 border-t border-theme-border">Deductions</h4>
+              <h4 className="text-xs font-semibold text-red-700 pt-3 border-t border-theme-border">{t("employees.deductions")}</h4>
               <div className="grid grid-cols-2 gap-4">
-                <Field label="PF (₹)"><input type="number" min="0" value={form.pf} onChange={(e) => set('pf', e.target.value)} className={INPUT} /></Field>
-                <Field label="ESI (₹)"><input type="number" min="0" value={form.esi} onChange={(e) => set('esi', e.target.value)} className={INPUT} /></Field>
-                <Field label="Professional Tax (₹)"><input type="number" min="0" value={form.professionalTax} onChange={(e) => set('professionalTax', e.target.value)} className={INPUT} /></Field>
-                <Field label="Income Tax (₹)"><input type="number" min="0" value={form.incomeTax} onChange={(e) => set('incomeTax', e.target.value)} className={INPUT} /></Field>
-                <Field label="Loan Deduction (₹)"><input type="number" min="0" value={form.loanDeduction} onChange={(e) => set('loanDeduction', e.target.value)} className={INPUT} /></Field>
-                <Field label="Advance Deduction (₹)"><input type="number" min="0" value={form.advanceDeduction} onChange={(e) => set('advanceDeduction', e.target.value)} className={INPUT} /></Field>
-                <Field label="Other Deductions (₹)" full><input type="number" min="0" value={form.otherDeductions} onChange={(e) => set('otherDeductions', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.pfInr")}><input type="number" min="0" value={form.pf} onChange={(e) => set('pf', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.esiInr")}><input type="number" min="0" value={form.esi} onChange={(e) => set('esi', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.profTaxInr")}><input type="number" min="0" value={form.professionalTax} onChange={(e) => set('professionalTax', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.incomeTaxInr")}><input type="number" min="0" value={form.incomeTax} onChange={(e) => set('incomeTax', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.loanInr")}><input type="number" min="0" value={form.loanDeduction} onChange={(e) => set('loanDeduction', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.advanceInr")}><input type="number" min="0" value={form.advanceDeduction} onChange={(e) => set('advanceDeduction', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.otherDedInr")} full><input type="number" min="0" value={form.otherDeductions} onChange={(e) => set('otherDeductions', e.target.value)} className={INPUT} /></Field>
               </div>
 
-              <Field label="Annual CTC (₹)" full><input type="number" min="0" value={form.ctcAnnual} onChange={(e) => set('ctcAnnual', e.target.value)} className={INPUT} /></Field>
+              <Field label={t("employees.annualCtcInr")} full><input type="number" min="0" value={form.ctcAnnual} onChange={(e) => set('ctcAnnual', e.target.value)} className={INPUT} /></Field>
 
               {/* Live preview */}
               <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
-                <div className="text-xs font-semibold text-blue-800 mb-2">Monthly preview</div>
+                <div className="text-xs font-semibold text-blue-800 mb-2">{t("employees.monthlyPreview")}</div>
                 <div className="grid grid-cols-3 gap-3 text-sm">
                   <div>
-                    <div className="text-xs text-blue-700/70">Gross</div>
+                    <div className="text-xs text-blue-700/70">{t("employees.gross")}</div>
                     <div className="font-bold text-blue-900 flex items-center gap-1"><IndianRupee className="w-3.5 h-3.5" />{preview.gross.toLocaleString('en-IN')}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-blue-700/70">Deductions</div>
+                    <div className="text-xs text-blue-700/70">{t("employees.deductions")}</div>
                     <div className="font-bold text-blue-900 flex items-center gap-1"><IndianRupee className="w-3.5 h-3.5" />{preview.ded.toLocaleString('en-IN')}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-blue-700/70">Net pay</div>
+                    <div className="text-xs text-blue-700/70">{t("employees.netPay")}</div>
                     <div className="font-bold text-blue-900 flex items-center gap-1"><IndianRupee className="w-3.5 h-3.5" />{preview.net.toLocaleString('en-IN')}</div>
                   </div>
                 </div>
@@ -878,28 +876,28 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
           {/* BANK & DOCS */}
           {tab === 'bank' && (
             <div className="space-y-4">
-              <h4 className="text-xs font-semibold text-theme-text">Bank details</h4>
+              <h4 className="text-xs font-semibold text-theme-text">{t("employees.bankDetails")}</h4>
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Account holder"><input value={form.accountHolder} onChange={(e) => set('accountHolder', e.target.value)} className={INPUT} /></Field>
-                <Field label="Account number"><input value={form.accountNumber} onChange={(e) => set('accountNumber', e.target.value)} className={INPUT} /></Field>
-                <Field label="IFSC"><input value={form.ifsc} onChange={(e) => set('ifsc', e.target.value.toUpperCase())} className={`${INPUT} font-mono`} /></Field>
-                <Field label="Bank name"><input value={form.bankName} onChange={(e) => set('bankName', e.target.value)} className={INPUT} /></Field>
-                <Field label="Branch"><input value={form.branchName} onChange={(e) => set('branchName', e.target.value)} className={INPUT} /></Field>
-                <Field label="Account type">
+                <Field label={t("employees.accountHolder")}><input value={form.accountHolder} onChange={(e) => set('accountHolder', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.accountNumber")}><input value={form.accountNumber} onChange={(e) => set('accountNumber', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.ifsc")}><input value={form.ifsc} onChange={(e) => set('ifsc', e.target.value.toUpperCase())} className={`${INPUT} font-mono`} /></Field>
+                <Field label={t("employees.bankName")}><input value={form.bankName} onChange={(e) => set('bankName', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.branch")}><input value={form.branchName} onChange={(e) => set('branchName', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.accountType")}>
                   <select value={form.accountType} onChange={(e) => set('accountType', e.target.value)} className={INPUT}>
-                    <option value="savings">Savings</option>
-                    <option value="current">Current</option>
+                    <option value="savings">{t("employees.savings")}</option>
+                    <option value="current">{t("employees.current")}</option>
                   </select>
                 </Field>
               </div>
 
-              <h4 className="text-xs font-semibold text-theme-text pt-3 border-t border-theme-border">Compliance (India)</h4>
+              <h4 className="text-xs font-semibold text-theme-text pt-3 border-t border-theme-border">{t("employees.compliance")}</h4>
               <div className="grid grid-cols-2 gap-4">
-                <Field label="PAN"><input value={form.panNumber} onChange={(e) => set('panNumber', e.target.value.toUpperCase())} className={`${INPUT} font-mono`} /></Field>
-                <Field label="Aadhar"><input value={form.aadharNumber} onChange={(e) => set('aadharNumber', e.target.value)} className={`${INPUT} font-mono`} /></Field>
-                <Field label="PF number"><input value={form.pfNumber} onChange={(e) => set('pfNumber', e.target.value)} className={INPUT} /></Field>
-                <Field label="ESI number"><input value={form.esiNumber} onChange={(e) => set('esiNumber', e.target.value)} className={INPUT} /></Field>
-                <Field label="UAN" full><input value={form.uanNumber} onChange={(e) => set('uanNumber', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.pan")}><input value={form.panNumber} onChange={(e) => set('panNumber', e.target.value.toUpperCase())} className={`${INPUT} font-mono`} /></Field>
+                <Field label={t("employees.aadhar")}><input value={form.aadharNumber} onChange={(e) => set('aadharNumber', e.target.value)} className={`${INPUT} font-mono`} /></Field>
+                <Field label={t("employees.pfNumber")}><input value={form.pfNumber} onChange={(e) => set('pfNumber', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.esiNumber")}><input value={form.esiNumber} onChange={(e) => set('esiNumber', e.target.value)} className={INPUT} /></Field>
+                <Field label={t("employees.uan")} full><input value={form.uanNumber} onChange={(e) => set('uanNumber', e.target.value)} className={INPUT} /></Field>
               </div>
             </div>
           )}
@@ -910,7 +908,7 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
               {form.education.length === 0 && (
                 <div className="py-8 text-center border border-dashed border-theme-border rounded-lg">
                   <GraduationCap className="w-8 h-8 text-theme-muted mx-auto mb-2 opacity-50" />
-                  <p className="text-xs text-theme-muted mb-3">No education entries yet</p>
+                  <p className="text-xs text-theme-muted mb-3">{t("employees.noEducation")}</p>
                   <button type="button" onClick={addEdu} className="text-xs font-semibold text-blue-600">
                     + Add first entry
                   </button>
@@ -926,12 +924,12 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <input placeholder="Degree (e.g. B.Tech)" value={row.degree} onChange={(e) => setEdu(i, 'degree', e.target.value)} className={INPUT} />
-                    <input placeholder="Institution" value={row.institution} onChange={(e) => setEdu(i, 'institution', e.target.value)} className={INPUT} />
-                    <input placeholder="Field of study" value={row.fieldOfStudy} onChange={(e) => setEdu(i, 'fieldOfStudy', e.target.value)} className={INPUT} />
-                    <input placeholder="Grade (CGPA/%)" value={row.grade} onChange={(e) => setEdu(i, 'grade', e.target.value)} className={INPUT} />
-                    <input type="number" placeholder="Start year" value={row.startYear} onChange={(e) => setEdu(i, 'startYear', e.target.value)} className={INPUT} />
-                    <input type="number" placeholder="End year" value={row.endYear} onChange={(e) => setEdu(i, 'endYear', e.target.value)} className={INPUT} />
+                    <input placeholder={t("employees.degreePlaceholder")} value={row.degree} onChange={(e) => setEdu(i, 'degree', e.target.value)} className={INPUT} />
+                    <input placeholder={t("employees.institution")} value={row.institution} onChange={(e) => setEdu(i, 'institution', e.target.value)} className={INPUT} />
+                    <input placeholder={t("employees.fieldPlaceholder")} value={row.fieldOfStudy} onChange={(e) => setEdu(i, 'fieldOfStudy', e.target.value)} className={INPUT} />
+                    <input placeholder={t("employees.gradePlaceholder")} value={row.grade} onChange={(e) => setEdu(i, 'grade', e.target.value)} className={INPUT} />
+                    <input type="number" placeholder={t("employees.startYear")} value={row.startYear} onChange={(e) => setEdu(i, 'startYear', e.target.value)} className={INPUT} />
+                    <input type="number" placeholder={t("employees.endYear")} value={row.endYear} onChange={(e) => setEdu(i, 'endYear', e.target.value)} className={INPUT} />
                   </div>
                 </div>
               ))}
@@ -976,7 +974,7 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
                   {documents.length === 0 ? (
                     <div className="py-8 text-center border border-dashed border-theme-border rounded-lg">
                       <FileText className="w-8 h-8 text-theme-muted mx-auto mb-2 opacity-50" />
-                      <p className="text-xs text-theme-muted">No documents uploaded yet</p>
+                      <p className="text-xs text-theme-muted">{t("employees.noDocuments")}</p>
                     </div>
                   ) : (
                     <ul className="divide-y divide-theme-border border border-theme-border rounded-lg overflow-hidden">
@@ -1023,34 +1021,33 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
                 <label className="flex items-start gap-3 p-3 rounded-lg border border-theme-border bg-background-alt cursor-pointer">
                   <input type="checkbox" checked={createLogin} onChange={(e) => setCreateLogin(e.target.checked)} className="mt-0.5 w-4 h-4" />
                   <span className="text-xs text-theme-text">
-                    <span className="font-semibold block mb-0.5">Create login account</span>
-                    <span className="text-theme-muted">HR receives credentials to hand over to the new joiner.</span>
+                    <span className="font-semibold block mb-0.5">{t("employees.createLogin")}</span>
+                    <span className="text-theme-muted">{t("employees.loginHint")}</span>
                   </span>
                 </label>
               )}
 
               {!isEdit && createLogin && (
                 <>
-                  <Field label="Login Email *">
+                  <Field label={t("employees.loginEmailStar")}>
                     <input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="employee@company.com" className={INPUT} />
                   </Field>
-                  <Field label="Temporary Password *">
+                  <Field label={t("employees.tempPasswordStar")}>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
-                        <input type={showPw ? 'text' : 'password'} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="At least 8 characters" className={`${INPUT} pr-10`} />
+                        <input type={showPw ? 'text' : 'password'} value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder={t("employees.pwPlaceholder")} className={`${INPUT} pr-10`} />
                         <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-theme-muted" tabIndex={-1}>
                           {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                       </div>
                       <button type="button" onClick={() => { setLoginPassword(generatePassword()); setShowPw(true); }} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg whitespace-nowrap">
-                        <RefreshCw className="w-3.5 h-3.5" /> Generate
-                      </button>
+                        <RefreshCw className="w-3.5 h-3.5" />{t("employees.generate")}</button>
                     </div>
                   </Field>
                 </>
               )}
 
-              <Field label="Role">
+              <Field label={t("employees.role")}>
                 <select value={loginRole} onChange={(e) => setLoginRole(e.target.value)} className={INPUT}>
                   {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </select>
@@ -1066,13 +1063,13 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
 
           {tab === 'status' && (
             <div className="space-y-4">
-              <Field label="Employment status" full>
+              <Field label={t("employees.employmentStatus")} full>
                 <select value={form.status} onChange={(e) => set('status', e.target.value)} className={INPUT}>
-                  {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
+                  {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{t(`employees.status${s.replace(/_/g,"").replace(/^./,c=>c.toUpperCase())}`)}</option>)}
                 </select>
               </Field>
               {(form.status === 'resigned' || form.status === 'terminated') && (
-                <Field label="Date of exit" full>
+                <Field label={t("employees.dateOfExit")} full>
                   <input type="date" value={form.dateOfExit} onChange={(e) => set('dateOfExit', e.target.value)} className={INPUT} />
                 </Field>
               )}
@@ -1081,9 +1078,9 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
         </div>
 
         <div className="px-6 py-4 border-t border-theme-border flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">Cancel</button>
+          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">{t("employees.cancel")}</button>
           <button type="submit" disabled={saving} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg disabled:opacity-50">
-            {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Employee'}
+            {saving ? t("employees.saving") : isEdit ? t("employees.save") : t("employees.create")}
           </button>
         </div>
       </form>
@@ -1103,14 +1100,15 @@ function defaultAddr(a) {
 }
 
 function AddressBlock({ value, onChange }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   return (
     <div className="grid grid-cols-2 gap-3">
-      <input placeholder="Line 1" value={value.line1} onChange={(e) => onChange('line1', e.target.value)} className={INPUT} />
-      <input placeholder="Line 2" value={value.line2} onChange={(e) => onChange('line2', e.target.value)} className={INPUT} />
-      <input placeholder="City" value={value.city} onChange={(e) => onChange('city', e.target.value)} className={INPUT} />
-      <input placeholder="State" value={value.state} onChange={(e) => onChange('state', e.target.value)} className={INPUT} />
-      <input placeholder="Pincode" value={value.pincode} onChange={(e) => onChange('pincode', e.target.value)} className={INPUT} />
-      <input placeholder="Country" value={value.country} onChange={(e) => onChange('country', e.target.value)} className={INPUT} />
+      <input placeholder={t("employees.line1")} value={value.line1} onChange={(e) => onChange('line1', e.target.value)} className={INPUT} />
+      <input placeholder={t("employees.line2")} value={value.line2} onChange={(e) => onChange('line2', e.target.value)} className={INPUT} />
+      <input placeholder={t("employees.city")} value={value.city} onChange={(e) => onChange('city', e.target.value)} className={INPUT} />
+      <input placeholder={t("employees.state")} value={value.state} onChange={(e) => onChange('state', e.target.value)} className={INPUT} />
+      <input placeholder={t("employees.pincode")} value={value.pincode} onChange={(e) => onChange('pincode', e.target.value)} className={INPUT} />
+      <input placeholder={t("employees.country")} value={value.country} onChange={(e) => onChange('country', e.target.value)} className={INPUT} />
     </div>
   );
 }
@@ -1119,6 +1117,7 @@ function AddressBlock({ value, onChange }) {
 //  Confirm delete + Credentials
 // ════════════════════════════════════════════════════════════════════
 function ConfirmDeleteModal({ employee, onClose, onConfirmed }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const handleDelete = async () => {
@@ -1134,14 +1133,14 @@ function ConfirmDeleteModal({ employee, onClose, onConfirmed }) {
             <Trash2 className="w-5 h-5 text-red-600" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm text-theme-text">Delete <span className="font-semibold">{employee.firstName} {employee.lastName}</span>?</p>
+            <p className="text-sm text-theme-text">{t("employees.deleteConfirm", { name: `${employee.firstName} ${employee.lastName}` })}</p>
             <p className="text-xs text-theme-muted mt-1">Soft delete — data can be restored by an admin.</p>
           </div>
         </div>
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       </div>
       <div className="px-6 py-4 border-t border-theme-border flex justify-end gap-2">
-        <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">Cancel</button>
+        <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">{t("employees.cancel")}</button>
         <button onClick={handleDelete} disabled={busy} className="px-4 py-2 text-sm font-semibold text-white bg-red-500 hover:bg-red-600 rounded-lg disabled:opacity-50">
           {busy ? 'Deleting…' : 'Delete'}
         </button>
@@ -1151,6 +1150,7 @@ function ConfirmDeleteModal({ employee, onClose, onConfirmed }) {
 }
 
 function CredentialsModal({ creds, onClose }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPw, setCopiedPw] = useState(false);
   const copy = async (text, which) => {
@@ -1164,13 +1164,13 @@ function CredentialsModal({ creds, onClose }) {
             <ShieldCheck className="w-5 h-5 text-emerald-600" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-theme-text">Login account created</p>
+            <p className="text-sm font-semibold text-theme-text">{t("employees.loginCreated")}</p>
             <p className="text-xs text-theme-muted mt-0.5">Share these credentials with the new joiner. They will not be shown again.</p>
           </div>
         </div>
         <div className="space-y-3">
-          <CredRow label="Login email" value={creds.email} copied={copiedEmail} onCopy={() => copy(creds.email, 'email')} />
-          <CredRow label="Temporary password" value={creds.password} copied={copiedPw} onCopy={() => copy(creds.password, 'pw')} mono />
+          <CredRow label={t("employees.loginEmail")} value={creds.email} copied={copiedEmail} onCopy={() => copy(creds.email, 'email')} />
+          <CredRow label={t("employees.tempPassword")} value={creds.password} copied={copiedPw} onCopy={() => copy(creds.password, 'pw')} mono />
         </div>
         <div className="flex gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -1178,7 +1178,7 @@ function CredentialsModal({ creds, onClose }) {
         </div>
       </div>
       <div className="px-6 py-4 border-t border-theme-border flex justify-end">
-        <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg">Done</button>
+        <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg">{t("employees.done")}</button>
       </div>
     </Modal>
   );

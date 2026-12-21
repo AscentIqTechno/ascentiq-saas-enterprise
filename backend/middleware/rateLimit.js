@@ -40,3 +40,11 @@ export const passwordLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
 });
+
+export const settingsWriteLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many settings updates, please slow down.' },
+});

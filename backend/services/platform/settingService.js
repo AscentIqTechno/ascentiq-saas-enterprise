@@ -15,6 +15,8 @@ const DEFAULTS = {
   platformName: 'AscentIQ',
   tagline: 'Complete IT Hub Solution',
   announcement: { enabled: false, message: '', type: 'info' },
+  storage: { backend: 'local', provider: 'custom', endpoint: '', bucket: '', region: '', accessKeyId: '', secretKey: '', forcePathStyle: false },
+  payments: { provider: 'stripe', apiKey: '', secret: '', webhookSecret: '', sandbox: true, successUrl: '', cancelUrl: '', enabled: false },
 };
 
 /**
@@ -54,6 +56,8 @@ export async function updateSettings(patch, updatedBy = null) {
     'platformName',
     'tagline',
     'announcement',
+    'storage',
+    'payments',
   ];
 
   for (const k of ALLOWED) {

@@ -1,4 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import {
   Save, Upload, Eye, Plus, Trash2, ExternalLink, Check, X,
   Image as ImageIcon, Sparkles, ChevronDown, ChevronRight,
@@ -45,6 +47,7 @@ function Section({ title, icon: Icon, children, defaultOpen = false }) {
 
 // ─── Logo Upload ───
 function LogoUpload({ currentUrl, currentEmoji, onUrlChange, onEmojiChange }) {
+  const { t } = useTranslation();
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
 
@@ -54,7 +57,7 @@ function LogoUpload({ currentUrl, currentEmoji, onUrlChange, onEmojiChange }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) return;
-    if (file.size > 3 * 1024 * 1024) return alert('Max 3 MB');
+    if (file.size > 3 * 1024 * 1024) return alert(t('adminContent.max3mb'));
 
     setUploading(true);
     try {
@@ -62,7 +65,7 @@ function LogoUpload({ currentUrl, currentEmoji, onUrlChange, onEmojiChange }) {
       const url = res?.data?.logoUrl || res?.logoUrl;
       if (url) onUrlChange(url);
     } catch (err) {
-      alert(err?.response?.data?.message || err?.message || 'Upload failed');
+      alert(err?.response?.data?.message || err?.message || t('adminContent.uploadFailed'));
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -71,7 +74,7 @@ function LogoUpload({ currentUrl, currentEmoji, onUrlChange, onEmojiChange }) {
 
   return (
     <div className="space-y-3">
-      <label className="block text-xs font-semibold text-theme-muted">Logo</label>
+      <label className="block text-xs font-semibold text-theme-muted">{t('adminContent.logo')}</label>
       <div className="flex items-start gap-4">
         <div className="w-16 h-16 rounded-xl bg-background-alt flex items-center justify-center overflow-hidden border border-theme-border flex-shrink-0">
           {currentUrl ? (
@@ -89,7 +92,7 @@ function LogoUpload({ currentUrl, currentEmoji, onUrlChange, onEmojiChange }) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-theme-border rounded-lg hover:border-secondary transition disabled:opacity-50"
             >
               <Upload className="w-3.5 h-3.5" />
-              {uploading ? 'Uploading…' : 'Upload image'}
+              {uploading ? t('adminContent.uploading') : t('adminContent.uploadImage')}
             </button>
             {currentUrl && (
               <button
@@ -98,7 +101,7 @@ function LogoUpload({ currentUrl, currentEmoji, onUrlChange, onEmojiChange }) {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 hover:text-red-800"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Remove
+                {t('adminContent.remove')}
               </button>
             )}
           </div>
@@ -110,7 +113,7 @@ function LogoUpload({ currentUrl, currentEmoji, onUrlChange, onEmojiChange }) {
             onChange={handleFile}
           />
           <div className="flex items-center gap-2">
-            <span className="text-xs text-theme-muted">Or use emoji:</span>
+            <span className="text-xs text-theme-muted">{t('adminContent.orUseEmoji')}</span>
             <input
               value={currentEmoji || ''}
               onChange={(e) => onEmojiChange(e.target.value)}
@@ -152,6 +155,7 @@ function ColorField({ label, value, onChange }) {
 
 // ─── Hero Background Image Upload ───
 function HeroImageUpload({ currentUrl, onChange }) {
+  const { t } = useTranslation();
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
 
@@ -161,7 +165,7 @@ function HeroImageUpload({ currentUrl, onChange }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) return;
-    if (file.size > 5 * 1024 * 1024) return alert('Max 5 MB');
+    if (file.size > 5 * 1024 * 1024) return alert(t('adminContent.max5mbSize'));
 
     setUploading(true);
     try {
@@ -179,8 +183,8 @@ function HeroImageUpload({ currentUrl, onChange }) {
   return (
     <div className="space-y-3">
       <label className="block text-xs font-semibold text-theme-muted">
-        Background Image
-        <span className="ml-2 text-[10px] font-normal text-theme-muted">optional — uses default gradient when empty</span>
+        {t('adminContent.backgroundImage')}
+        <span className="ml-2 text-[10px] font-normal text-theme-muted">{t('adminContent.bgHint')}</span>
       </label>
       {currentUrl ? (
         <div className="relative rounded-xl overflow-hidden border border-theme-border">
@@ -214,9 +218,9 @@ function HeroImageUpload({ currentUrl, onChange }) {
         >
           <ImageIcon className="w-6 h-6" />
           <span className="text-xs font-semibold">
-            {uploading ? 'Uploading…' : 'Click to upload image'}
+            {uploading ? t('adminContent.uploading') : t('adminContent.clickToUpload')}
           </span>
-          <span className="text-[10px] text-theme-muted">PNG, JPG — max 5MB</span>
+          <span className="text-[10px] text-theme-muted">{t('adminContent.max5mb')}</span>
         </button>
       )}
       <input
@@ -232,6 +236,7 @@ function HeroImageUpload({ currentUrl, onChange }) {
 
 // ─── Main Component ───
 export default function AdminContent() {
+  const { t } = useTranslation();
   const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeKey, setActiveKey] = useState(null);
@@ -240,20 +245,22 @@ export default function AdminContent() {
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [toast, setToast] = useState(null);
+  const { locale } = useLanguage();
 
   const loadPages = () => {
-    contentApi.list()
+    contentApi.list(locale)
       .then((res) => setPages(res?.data?.items || []))
       .catch(() => setPages([]))
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { loadPages(); }, []);
+  useEffect(() => { loadPages(); }, [locale]);
+  useEffect(() => { if (activeKey) loadPage(activeKey); }, [locale]);
 
   const loadPage = async (key) => {
     setActiveKey(key);
     try {
-      const res = await contentApi.get(key);
+      const res = await contentApi.get(key, locale);
       // Handle double-wrapped response: { success, message, data: { key, draft, ... } }
       const payload = res?.data?.draft !== undefined ? res.data : res;
       setContent(payload);
@@ -287,11 +294,11 @@ export default function AdminContent() {
     if (!activeKey) return;
     setSaving(true);
     try {
-      await contentApi.updateDraft(activeKey, draft);
-      flash('Draft saved');
+      await contentApi.updateDraft(activeKey, draft, locale);
+      flash(t('adminContent.savedDraft'));
       loadPages();
     } catch (err) {
-      flash(err?.response?.data?.message || 'Save failed', true);
+      flash(err?.response?.data?.message || t('adminContent.saveFailed'), true);
     } finally {
       setSaving(false);
     }
@@ -299,16 +306,16 @@ export default function AdminContent() {
 
   const handlePublish = async () => {
     if (!activeKey) return;
-    if (!window.confirm('Publish draft to live site?')) return;
+    if (!window.confirm(t('adminContent.publishConfirm'))) return;
     setPublishing(true);
     try {
-      await contentApi.updateDraft(activeKey, draft);
-      await contentApi.publish(activeKey);
-      flash('Published successfully');
+      await contentApi.updateDraft(activeKey, draft, locale);
+      await contentApi.publish(activeKey, locale);
+      flash(t('adminContent.published'));
       loadPages();
       loadPage(activeKey);
     } catch (err) {
-      flash(err?.response?.data?.message || 'Publish failed', true);
+      flash(err?.response?.data?.message || t('adminContent.publishFailed'), true);
     } finally {
       setPublishing(false);
     }
@@ -354,8 +361,8 @@ export default function AdminContent() {
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-theme-text mb-1">Content (CMS)</h1>
-          <p className="text-sm text-theme-muted">Manage homepage content and branding</p>
+          <h1 className="text-2xl font-bold text-theme-text mb-1">{t('adminContent.title')}</h1>
+          <p className="text-sm text-theme-muted">{t('adminContent.subtitle')}</p>
         </div>
         {activeKey && (
           <div className="flex items-center gap-2">
@@ -365,7 +372,7 @@ export default function AdminContent() {
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-theme-text border border-theme-border rounded-lg hover:border-secondary transition disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5" />
-              {saving ? 'Saving…' : 'Save Draft'}
+              {saving ? t('adminContent.saving') : t('adminContent.saveDraft')}
             </button>
             <button
               onClick={handlePublish}
@@ -373,7 +380,7 @@ export default function AdminContent() {
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-secondary hover:bg-secondary/90 text-white rounded-lg transition disabled:opacity-50"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              {publishing ? 'Publishing…' : 'Publish'}
+              {publishing ? t('adminContent.publishing') : t('adminContent.publish')}
             </button>
           </div>
         )}
@@ -390,7 +397,7 @@ export default function AdminContent() {
         {/* Sidebar */}
         <div className="bg-background rounded-2xl border border-theme-border p-3 h-fit md:sticky md:top-4">
           <div className="text-[10px] font-bold text-theme-muted uppercase tracking-wider px-2 py-2">
-            Pages ({pages.length})
+            {t('adminContent.pages', { count: pages.length })}
           </div>
           {pages.map((p) => (
             <button
@@ -416,37 +423,37 @@ export default function AdminContent() {
               <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-background-alt flex items-center justify-center">
                 <Sparkles className="w-8 h-8 text-theme-muted" />
               </div>
-              <p className="text-sm font-semibold text-theme-text mb-1">Select a page to edit</p>
-              <p className="text-xs text-theme-muted">Choose a page from the sidebar to start editing</p>
+              <p className="text-sm font-semibold text-theme-text mb-1">{t('adminContent.selectPage')}</p>
+              <p className="text-xs text-theme-muted">{t('adminContent.selectPageHint')}</p>
             </div>
           ) : (
             <div className="space-y-4">
               {/* ─── THEME EDITOR ─── */}
               {activeKey === 'theme' && (
                 <>
-                  <Section title="Colors" defaultOpen>
+                  <Section title={t('adminContent.colors')} defaultOpen>
                     <div className="grid grid-cols-2 gap-4">
-                      <ColorField label="Primary" value={draft.colors?.primary} onChange={(v) => set('colors.primary', v)} />
-                      <ColorField label="Primary Hover" value={draft.colors?.primaryHover} onChange={(v) => set('colors.primaryHover', v)} />
-                      <ColorField label="Secondary" value={draft.colors?.secondary} onChange={(v) => set('colors.secondary', v)} />
-                      <ColorField label="Accent" value={draft.colors?.accent} onChange={(v) => set('colors.accent', v)} />
-                      <ColorField label="Background" value={draft.colors?.background} onChange={(v) => set('colors.background', v)} />
-                      <ColorField label="Background Alt" value={draft.colors?.backgroundAlt} onChange={(v) => set('colors.backgroundAlt', v)} />
-                      <ColorField label="Text" value={draft.colors?.text} onChange={(v) => set('colors.text', v)} />
-                      <ColorField label="Text Muted" value={draft.colors?.textMuted} onChange={(v) => set('colors.textMuted', v)} />
-                      <ColorField label="Border" value={draft.colors?.border} onChange={(v) => set('colors.border', v)} />
+                      <ColorField label={t('adminContent.primary')} value={draft.colors?.primary} onChange={(v) => set('colors.primary', v)} />
+                      <ColorField label={t('adminContent.primaryHover')} value={draft.colors?.primaryHover} onChange={(v) => set('colors.primaryHover', v)} />
+                      <ColorField label={t('adminContent.secondary')} value={draft.colors?.secondary} onChange={(v) => set('colors.secondary', v)} />
+                      <ColorField label={t('adminContent.accent')} value={draft.colors?.accent} onChange={(v) => set('colors.accent', v)} />
+                      <ColorField label={t('adminContent.background')} value={draft.colors?.background} onChange={(v) => set('colors.background', v)} />
+                      <ColorField label={t('adminContent.backgroundAlt')} value={draft.colors?.backgroundAlt} onChange={(v) => set('colors.backgroundAlt', v)} />
+                      <ColorField label={t('adminContent.text')} value={draft.colors?.text} onChange={(v) => set('colors.text', v)} />
+                      <ColorField label={t('adminContent.textMuted')} value={draft.colors?.textMuted} onChange={(v) => set('colors.textMuted', v)} />
+                      <ColorField label={t('adminContent.border')} value={draft.colors?.border} onChange={(v) => set('colors.border', v)} />
                     </div>
                   </Section>
 
-                  <Section title="Typography">
-                    <Field label="Heading Font" value={draft.fonts?.heading} onChange={(v) => set('fonts.heading', v)} placeholder="Poppins, sans-serif" />
-                    <Field label="Body Font" value={draft.fonts?.body} onChange={(v) => set('fonts.body', v)} placeholder="Inter, sans-serif" />
+                  <Section title={t('adminContent.typography')}>
+                    <Field label={t('adminContent.headingFont')} value={draft.fonts?.heading} onChange={(v) => set('fonts.heading', v)} placeholder="Poppins, sans-serif" />
+                    <Field label={t('adminContent.bodyFont')} value={draft.fonts?.body} onChange={(v) => set('fonts.body', v)} placeholder="Inter, sans-serif" />
                   </Section>
 
-                  <Section title="Layout">
-                    <Field label="Border Radius" value={draft.radius} onChange={(v) => set('radius', v)} placeholder="12px" />
-                    <Field label="Spacing" value={draft.spacing} onChange={(v) => set('spacing', v)} placeholder="normal" />
-                    <Field label="Mode" value={draft.mode} onChange={(v) => set('mode', v)} placeholder="light" />
+                  <Section title={t('adminContent.layout')}>
+                    <Field label={t('adminContent.borderRadius')} value={draft.radius} onChange={(v) => set('radius', v)} placeholder="12px" />
+                    <Field label={t('adminContent.spacing')} value={draft.spacing} onChange={(v) => set('spacing', v)} placeholder="normal" />
+                    <Field label={t('adminContent.mode')} value={draft.mode} onChange={(v) => set('mode', v)} placeholder="light" />
                   </Section>
                 </>
               )}
@@ -455,7 +462,7 @@ export default function AdminContent() {
               {activeKey === 'homepage' && (
                 <>
               {/* Brand */}
-              <Section title="Brand" icon={Sparkles} defaultOpen>
+              <Section title={t('adminContent.brand')} icon={Sparkles} defaultOpen>
                 <LogoUpload
                   currentUrl={draft.brand?.logo}
                   currentEmoji={draft.brand?.logoEmoji}
@@ -465,29 +472,29 @@ export default function AdminContent() {
                     if (!newDraft.brand) newDraft.brand = {};
                     newDraft.brand.logo = v;
                     try {
-                      await contentApi.updateDraft(activeKey, newDraft);
-                      flash(v ? 'Logo uploaded & saved' : 'Logo removed & saved');
+                      await contentApi.updateDraft(activeKey, newDraft, locale);
+                      flash(v ? t('adminContent.logoUploaded') : t('adminContent.logoRemoved'));
                     } catch (err) {
-                      flash('Failed to save logo', true);
+                      flash(t('adminContent.logoFailed'), true);
                     }
                   }}
                   onEmojiChange={(v) => set('brand.logoEmoji', v)}
                 />
                 <div className="grid grid-cols-2 gap-4">
-                  <Field label="Name" value={draft.brand?.name} onChange={(v) => set('brand.name', v)} placeholder="AscentIQ" />
-                  <Field label="Short Name" value={draft.brand?.shortName} onChange={(v) => set('brand.shortName', v)} placeholder="AscentIQ" />
+                  <Field label={t('adminContent.name')} value={draft.brand?.name} onChange={(v) => set('brand.name', v)} placeholder="AscentIQ" />
+                  <Field label={t('adminContent.shortName')} value={draft.brand?.shortName} onChange={(v) => set('brand.shortName', v)} placeholder="AscentIQ" />
                 </div>
-                <Field label="Tagline" value={draft.brand?.tagline} onChange={(v) => set('brand.tagline', v)} placeholder="Complete IT Hub Solution" />
+                <Field label={t('adminContent.tagline')} value={draft.brand?.tagline} onChange={(v) => set('brand.tagline', v)} placeholder="Complete IT Hub Solution" />
               </Section>
 
               {/* Nav */}
-              <Section title="Navigation Links">
+              <Section title={t('adminContent.navigationLinks')}>
                 {navLinks.map((link, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <input
                       value={link.label}
                       onChange={(e) => updateNavLink(i, 'label', e.target.value)}
-                      placeholder="Label"
+                      placeholder={t('adminContent.label')}
                       className="flex-1 px-3 py-2 border border-theme-border rounded-lg text-sm focus:border-secondary outline-none"
                     />
                     <input
@@ -503,12 +510,12 @@ export default function AdminContent() {
                 ))}
                 <button onClick={addNavLink} className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800">
                   <Plus className="w-3.5 h-3.5" />
-                  Add link
+                  {t('adminContent.addLink')}
                 </button>
               </Section>
 
               {/* Hero */}
-              <Section title="Hero">
+              <Section title={t('adminContent.hero')}>
                 <HeroImageUpload
                   currentUrl={draft.hero?.slides?.[0]?.backgroundImage}
                   onChange={async (v) => {
@@ -519,29 +526,29 @@ export default function AdminContent() {
                     if (!newDraft.hero.slides[0]) newDraft.hero.slides[0] = {};
                     newDraft.hero.slides[0].backgroundImage = v;
                     try {
-                      await contentApi.updateDraft(activeKey, newDraft);
-                      flash(v ? 'Hero background saved' : 'Hero background removed');
+                      await contentApi.updateDraft(activeKey, newDraft, locale);
+                      flash(v ? t('adminContent.heroSaved') : t('adminContent.heroRemoved'));
                     } catch (err) {
-                      flash('Failed to save background', true);
+                      flash(t('adminContent.heroFailed'), true);
                     }
                   }}
                 />
-                <Field label="Title" value={draft.hero?.slides?.[0]?.title} onChange={(v) => set('hero.slides.0.title', v)} multiline />
-                <Field label="Subtitle" value={draft.hero?.slides?.[0]?.subtitle} onChange={(v) => set('hero.slides.0.subtitle', v)} multiline />
+                <Field label={t('adminContent.titleLabel')} value={draft.hero?.slides?.[0]?.title} onChange={(v) => set('hero.slides.0.title', v)} multiline />
+                <Field label={t('adminContent.subtitleLabel')} value={draft.hero?.slides?.[0]?.subtitle} onChange={(v) => set('hero.slides.0.subtitle', v)} multiline />
                 <div className="grid grid-cols-2 gap-4">
-                  <Field label="Primary CTA label" value={draft.hero?.slides?.[0]?.cta?.label} onChange={(v) => set('hero.slides.0.cta.label', v)} />
-                  <Field label="Primary CTA link" value={draft.hero?.slides?.[0]?.cta?.href} onChange={(v) => set('hero.slides.0.cta.href', v)} />
+                  <Field label={t('adminContent.primaryCtaLabel')} value={draft.hero?.slides?.[0]?.cta?.label} onChange={(v) => set('hero.slides.0.cta.label', v)} />
+                  <Field label={t('adminContent.primaryCtaLink')} value={draft.hero?.slides?.[0]?.cta?.href} onChange={(v) => set('hero.slides.0.cta.href', v)} />
                 </div>
               </Section>
 
               {/* About */}
-              <Section title="About">
-                <Field label="Tag" value={draft.about?.tag} onChange={(v) => set('about.tag', v)} />
-                <Field label="Title" value={draft.about?.title} onChange={(v) => set('about.title', v)} />
+              <Section title={t('adminContent.about')}>
+                <Field label={t('adminContent.tag')} value={draft.about?.tag} onChange={(v) => set('about.tag', v)} />
+                <Field label={t('adminContent.titleLabel')} value={draft.about?.title} onChange={(v) => set('about.title', v)} />
               </Section>
 
               {/* Features */}
-              <Section title="Features">
+              <Section title={t('adminContent.features')}>
                 {features.map((f, i) => (
                   <div key={i} className="flex items-start gap-2 p-3 bg-background-alt rounded-lg">
                     <input
@@ -555,13 +562,13 @@ export default function AdminContent() {
                       <input
                         value={f.title}
                         onChange={(e) => updateFeature(i, 'title', e.target.value)}
-                        placeholder="Feature title"
+                        placeholder={t('adminContent.featureTitle')}
                         className="w-full px-3 py-2 border border-theme-border rounded-lg text-sm focus:border-secondary outline-none"
                       />
                       <input
                         value={f.description}
                         onChange={(e) => updateFeature(i, 'description', e.target.value)}
-                        placeholder="Description"
+                        placeholder={t('adminContent.description')}
                         className="w-full px-3 py-2 border border-theme-border rounded-lg text-sm focus:border-secondary outline-none"
                       />
                     </div>
@@ -572,25 +579,25 @@ export default function AdminContent() {
                 ))}
                 <button onClick={addFeature} className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800">
                   <Plus className="w-3.5 h-3.5" />
-                  Add feature
+                  {t('adminContent.addFeature')}
                 </button>
               </Section>
 
               {/* FAQ */}
-              <Section title="FAQ">
+              <Section title={t('adminContent.faq')}>
                 {faqs.map((f, i) => (
                   <div key={i} className="flex items-start gap-2 p-3 bg-background-alt rounded-lg">
                     <div className="flex-1 space-y-2">
                       <input
                         value={f.q}
                         onChange={(e) => updateFaq(i, 'q', e.target.value)}
-                        placeholder="Question"
+                        placeholder={t('adminContent.question')}
                         className="w-full px-3 py-2 border border-theme-border rounded-lg text-sm focus:border-secondary outline-none font-semibold"
                       />
                       <textarea
                         value={f.a}
                         onChange={(e) => updateFaq(i, 'a', e.target.value)}
-                        placeholder="Answer"
+                        placeholder={t('adminContent.answer')}
                         rows={2}
                         className="w-full px-3 py-2 border border-theme-border rounded-lg text-sm focus:border-secondary outline-none"
                       />
@@ -602,25 +609,25 @@ export default function AdminContent() {
                 ))}
                 <button onClick={addFaq} className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800">
                   <Plus className="w-3.5 h-3.5" />
-                  Add FAQ
+                  {t('adminContent.addFaq')}
                 </button>
               </Section>
 
               {/* Contact */}
-              <Section title="Contact">
-                <Field label="Tag" value={draft.contact?.tag} onChange={(v) => set('contact.tag', v)} />
-                <Field label="Title" value={draft.contact?.title} onChange={(v) => set('contact.title', v)} />
-                <Field label="CTA Text" value={draft.contact?.ctaText} onChange={(v) => set('contact.ctaText', v)} multiline />
+              <Section title={t('adminContent.contact')}>
+                <Field label={t('adminContent.tag')} value={draft.contact?.tag} onChange={(v) => set('contact.tag', v)} />
+                <Field label={t('adminContent.titleLabel')} value={draft.contact?.title} onChange={(v) => set('contact.title', v)} />
+                <Field label={t('adminContent.ctaText')} value={draft.contact?.ctaText} onChange={(v) => set('contact.ctaText', v)} multiline />
                 <div className="grid grid-cols-2 gap-4">
-                  <Field label="Email" value={draft.contact?.details?.email} onChange={(v) => set('contact.details.email', v)} />
-                  <Field label="Phone" value={draft.contact?.details?.phone} onChange={(v) => set('contact.details.phone', v)} />
+                  <Field label={t('adminContent.email')} value={draft.contact?.details?.email} onChange={(v) => set('contact.details.email', v)} />
+                  <Field label={t('adminContent.phone')} value={draft.contact?.details?.phone} onChange={(v) => set('contact.details.phone', v)} />
                 </div>
-                <Field label="Address" value={draft.contact?.details?.address} onChange={(v) => set('contact.details.address', v)} />
+                <Field label={t('adminContent.address')} value={draft.contact?.details?.address} onChange={(v) => set('contact.details.address', v)} />
               </Section>
 
               {/* Footer */}
-              <Section title="Footer">
-                <Field label="Copyright" value={draft.footer?.copyright} onChange={(v) => set('footer.copyright', v)} />
+              <Section title={t('adminContent.footer')}>
+                <Field label={t('adminContent.copyright')} value={draft.footer?.copyright} onChange={(v) => set('footer.copyright', v)} />
               </Section>
                 </>
               )}

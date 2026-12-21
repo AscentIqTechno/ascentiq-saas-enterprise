@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import hrmsI18n from "./i18n";
 import { useEffect, useState, useCallback } from 'react';
 import {
   Building2, Plus, Search, Pencil, Trash2, X, AlertCircle,
@@ -16,6 +18,7 @@ const fmtMoney = (paise) => {
 };
 
 export default function HRMSDepartments() {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -75,21 +78,19 @@ export default function HRMSDepartments() {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
+    <div className="max-w-7xl mx-auto space-y-5 px-6 py-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-theme-text">Departments</h1>
+          <h1 className="text-xl font-bold text-theme-text">{t("pages.departments")}</h1>
           <p className="text-xs text-theme-muted mt-0.5">
-            {total === 0 ? 'No departments yet' : `${total} total`}
+            {total === 0 ? "" : t("departments.total", { count: total })}
           </p>
         </div>
         <button
           onClick={() => setEditing('new')}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg transition shadow-sm"
         >
-          <Plus className="w-4 h-4" />
-          Add Department
-        </button>
+          <Plus className="w-4 h-4" />{t("departments.add")}</button>
       </div>
 
       <div className="bg-background rounded-2xl border border-theme-border p-4">
@@ -98,7 +99,7 @@ export default function HRMSDepartments() {
           <input
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Search by name…"
+            placeholder={t("departments.searchPlaceholder")}
             className="w-full pl-9 pr-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
           />
         </div>
@@ -111,7 +112,7 @@ export default function HRMSDepartments() {
           <div className="py-16 text-center">
             <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
             <p className="text-sm text-theme-muted mb-4">{error}</p>
-            <button onClick={load} className="text-sm font-semibold text-blue-600">Retry</button>
+            <button onClick={load} className="text-sm font-semibold text-blue-600">{t("departments.retry")}</button>
           </div>
         ) : items.length === 0 ? (
           <div className="py-16 text-center">
@@ -127,9 +128,7 @@ export default function HRMSDepartments() {
                 onClick={() => setEditing('new')}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg"
               >
-                <Plus className="w-4 h-4" />
-                Add Department
-              </button>
+                <Plus className="w-4 h-4" />{t("departments.add")}</button>
             )}
           </div>
         ) : (
@@ -138,12 +137,12 @@ export default function HRMSDepartments() {
               <table className="w-full text-sm">
                 <thead className="bg-background-alt text-xs uppercase tracking-wider text-theme-muted">
                   <tr>
-                    <th className="text-left px-5 py-3 font-semibold">Code</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("departments.code")}</th>
                     <th className="text-left px-5 py-3 font-semibold">Name</th>
                     <th className="text-left px-5 py-3 font-semibold">Head</th>
                     <th className="text-left px-5 py-3 font-semibold">Employees</th>
-                    <th className="text-left px-5 py-3 font-semibold">Budget</th>
-                    <th className="text-right px-5 py-3 font-semibold">Actions</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("departments.budget")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("departments.actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-theme-border">
@@ -200,16 +199,16 @@ export default function HRMSDepartments() {
                         <span className="font-semibold text-theme-text truncate">{d.name}</span>
                         <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">{d.code}</span>
                       </div>
-                      {d.head && <div className="text-xs text-theme-muted mt-1">Head: {d.head.firstName} {d.head.lastName}</div>}
+                      {d.head && <div className="text-xs text-theme-muted mt-1">{t("departments.headLabel")}: {d.head.firstName} {d.head.lastName}</div>}
                       <div className="mt-2 flex flex-wrap gap-3 text-xs text-theme-muted">
-                        <span className="flex items-center gap-1"><Users className="w-3 h-3" />{d.employeeCount ?? 0} employees</span>
+                        <span className="flex items-center gap-1"><Users className="w-3 h-3" />{t("departments.employeesSuffix", { count: d.employeeCount ?? 0 })}</span>
                         {d.budget ? <span className="flex items-center gap-1"><IndianRupee className="w-3 h-3" />{fmtMoney(d.budget)}</span> : null}
                       </div>
                     </div>
                   </div>
                   <div className="mt-3 flex justify-end gap-2">
-                    <button onClick={() => setEditing(d)} className="text-xs font-semibold text-blue-600 px-3 py-1.5 rounded-md hover:bg-blue-50">Edit</button>
-                    <button onClick={() => setDeleting(d)} className="text-xs font-semibold text-red-600 px-3 py-1.5 rounded-md hover:bg-red-50">Delete</button>
+                    <button onClick={() => setEditing(d)} className="text-xs font-semibold text-blue-600 px-3 py-1.5 rounded-md hover:bg-blue-50">{t("departments.editBtn")}</button>
+                    <button onClick={() => setDeleting(d)} className="text-xs font-semibold text-red-600 px-3 py-1.5 rounded-md hover:bg-red-50">{t("departments.deleteBtn")}</button>
                   </div>
                 </div>
               ))}
@@ -256,6 +255,7 @@ export default function HRMSDepartments() {
 //  Department Form Modal
 // ════════════════════════════════════════════════════════════════════
 function DepartmentFormModal({ department, allDepartments, onClose, onSaved }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const isEdit = !!department;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -300,7 +300,7 @@ function DepartmentFormModal({ department, allDepartments, onClose, onSaved }) {
   const parentOptions = allDepartments.filter((d) => d._id !== department?._id);
 
   return (
-    <Modal onClose={onClose} title={isEdit ? 'Edit Department' : 'Add Department'} maxWidth="max-w-xl">
+    <Modal onClose={onClose} title={isEdit ? t("departments.editTitle") : t("departments.addTitle")} maxWidth="max-w-xl">
       <form onSubmit={submit}>
         <div className="p-6 space-y-4">
           {error && (
@@ -312,34 +312,34 @@ function DepartmentFormModal({ department, allDepartments, onClose, onSaved }) {
 
           <div className="grid grid-cols-3 gap-4">
             <div className="col-span-2">
-              <Field label="Department Name *">
-                <input value={form.name} onChange={(e) => set('name', e.target.value)} required className={INPUT} placeholder="e.g. Engineering" />
+              <Field label={t("departments.name")}>
+                <input value={form.name} onChange={(e) => set('name', e.target.value)} required className={INPUT} placeholder={t("departments.namePlaceholder")||"e.g. Engineering"} />
               </Field>
             </div>
-            <Field label="Code *">
+            <Field label={t("departments.codeLabel")}>
               <input
                 value={form.code}
                 onChange={(e) => set('code', e.target.value.toUpperCase())}
                 required
                 className={`${INPUT} font-mono`}
-                placeholder="ENG"
+                placeholder={t("departments.codePlaceholder")}
                 maxLength={10}
               />
             </Field>
           </div>
 
-          <Field label="Description">
+          <Field label={t("departments.desc")}>
             <textarea
               value={form.description}
               onChange={(e) => set('description', e.target.value)}
               rows={3}
               className={INPUT}
-              placeholder="Short description (optional)"
+              placeholder={t("departments.descPlaceholder")}
             />
           </Field>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Annual Budget (₹)">
+            <Field label={t("departments.budget")}>
               <input
                 type="number"
                 min="0"
@@ -347,17 +347,17 @@ function DepartmentFormModal({ department, allDepartments, onClose, onSaved }) {
                 value={form.budget}
                 onChange={(e) => set('budget', e.target.value)}
                 className={INPUT}
-                placeholder="e.g. 500000"
+                placeholder={t("departments.budgetPlaceholder")}
               />
             </Field>
 
-            <Field label="Parent Department">
+            <Field label={t("departments.parent")}>
               <select
                 value={form.parentDepartment}
                 onChange={(e) => set('parentDepartment', e.target.value)}
                 className={INPUT}
               >
-                <option value="">None</option>
+                <option value="">{t("departments.none")}</option>
                 {parentOptions.map((d) => (
                   <option key={d._id} value={d._id}>{d.name}</option>
                 ))}
@@ -367,9 +367,9 @@ function DepartmentFormModal({ department, allDepartments, onClose, onSaved }) {
         </div>
 
         <div className="px-6 py-4 border-t border-theme-border flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">Cancel</button>
+          <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">{t("departments.cancel")}</button>
           <button type="submit" disabled={saving} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg disabled:opacity-50">
-            {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Department'}
+            {saving ? t("departments.saving") : isEdit ? t("departments.save") : t("departments.create")}
           </button>
         </div>
       </form>
@@ -381,6 +381,7 @@ function DepartmentFormModal({ department, allDepartments, onClose, onSaved }) {
 //  Confirm Delete
 // ════════════════════════════════════════════════════════════════════
 function ConfirmDeleteModal({ department, onClose, onConfirmed }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -405,17 +406,17 @@ function ConfirmDeleteModal({ department, onClose, onConfirmed }) {
           </div>
           <div className="min-w-0">
             <p className="text-sm text-theme-text">
-              Delete <span className="font-semibold">{department.name}</span>?
+              {t("departments.deleteConfirm", { name: department.name })}
             </p>
             <p className="text-xs text-theme-muted mt-1">
-              Departments with assigned employees cannot be deleted.
+              {t("departments.deleteBlocked")}
             </p>
           </div>
         </div>
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       </div>
       <div className="px-6 py-4 border-t border-theme-border flex justify-end gap-2">
-        <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">Cancel</button>
+        <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">{t("departments.cancel")}</button>
         <button onClick={handleDelete} disabled={busy} className="px-4 py-2 text-sm font-semibold text-white bg-red-500 hover:bg-red-600 rounded-lg disabled:opacity-50">
           {busy ? 'Deleting…' : 'Delete'}
         </button>
@@ -437,12 +438,13 @@ function Field({ label, children, full }) {
 }
 
 function Modal({ children, onClose, title, maxWidth = 'max-w-2xl' }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className={`relative w-full ${maxWidth} bg-background rounded-2xl shadow-2xl border border-theme-border overflow-hidden`}>
         <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
-          <h3 className="text-base font-semibold text-theme-text">{title}</h3>
+          <h3 className="text-base font-semibold text-theme-text">{t("departments.title")}</h3>
           <button onClick={onClose} className="text-theme-muted hover:text-theme-text p-1 rounded-md hover:bg-background-alt">
             <X className="w-4 h-4" />
           </button>

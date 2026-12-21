@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import api from '../../api/client.js';
+
+export default function ForgotPassword() {
+  const { t } = useTranslation();
+  const [email, setEmail] = useState('');
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setMsg(null);
+    setBusy(true);
+    try {
+      const { data } = await api.post('/auth/password/forgot', { email });
+      setMsg({ err: false, text: data?.message || t('auth.resetLinkSent') });
+    } catch (err) {
+      setMsg({ err: true, text: err?.response?.data?.message || t('auth.resetLinkFailed') });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-[440px] bg-[#121212] border border-white/10 rounded-2xl text-white p-8 shadow-2xl">
+        <h1 className="text-2xl font-bold tracking-tight text-white">{t('auth.forgotPasswordTitle')}</h1>
+        <p className="text-sm text-zinc-400 mt-1 mb-6">{t('auth.forgotPasswordSubtitle')}</p>
+
+        {msg && (
+          <div className={`mb-4 px-3.5 py-2.5 rounded-lg text-sm border ${msg.err ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'}`}>
+            {msg.text}
+          </div>
+        )}
+
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-zinc-400 mb-1.5">{t('auth.emailLabel')}</label>
+            <input
+              type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+              placeholder={t('auth.emailPlaceholder')}
+              className="w-full px-3.5 py-3 rounded-lg bg-white text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+          </div>
+          <button type="submit" disabled={busy}
+            className="w-full py-3 rounded-lg bg-[#4ade80] hover:bg-[#38c172] text-zinc-950 font-semibold text-sm transition-colors disabled:opacity-50">
+            {busy ? t('auth.sendingResetLink') : t('auth.sendResetLink')}
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-zinc-400 mt-6">
+          <Link to="/login" className="text-[#4ade80] hover:underline font-medium">{t('auth.backToLogin')}</Link>
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -67,6 +67,7 @@ const productSchema = new mongoose.Schema(
 
     // ── Flexible extra data ──
     metadata: { type: mongoose.Schema.Types.Mixed, default: {} },
+    translations: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

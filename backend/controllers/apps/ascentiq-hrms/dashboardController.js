@@ -1,11 +1,12 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, fail } from '../../../utils/apiResponse.js';
-import { Employee } from '../../../models/apps/ascentiq-hrms/Employee.js';
-import { Department } from '../../../models/apps/ascentiq-hrms/Department.js';
-import { Attendance } from '../../../models/apps/ascentiq-hrms/Attendance.js';
-import { LeaveRequest } from '../../../models/apps/ascentiq-hrms/LeaveRequest.js';
-import { Payroll } from '../../../models/apps/ascentiq-hrms/Payroll.js';
-import { RegularisationRequest } from '../../../models/apps/ascentiq-hrms/RegularisationRequest.js';
+import { Employee as BaseEmployee } from '../../../models/apps/ascentiq-hrms/Employee.js';
+import { Department as BaseDepartment } from '../../../models/apps/ascentiq-hrms/Department.js';
+import { Attendance as BaseAttendance } from '../../../models/apps/ascentiq-hrms/Attendance.js';
+import { LeaveRequest as BaseLeaveRequest } from '../../../models/apps/ascentiq-hrms/LeaveRequest.js';
+import { Payroll as BasePayroll } from '../../../models/apps/ascentiq-hrms/Payroll.js';
+import { RegularisationRequest as BaseRegularisationRequest } from '../../../models/apps/ascentiq-hrms/RegularisationRequest.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 const toDateKey = (d) => {
@@ -15,6 +16,12 @@ const toDateKey = (d) => {
 
 export const getDashboardStats = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Department = await resolveModel(tenantId, 'Department', BaseDepartment);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const LeaveRequest = await resolveModel(tenantId, 'LeaveRequest', BaseLeaveRequest);
+  const Payroll = await resolveModel(tenantId, 'Payroll', BasePayroll);
+  const RegularisationRequest = await resolveModel(tenantId, 'RegularisationRequest', BaseRegularisationRequest);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const today = new Date();

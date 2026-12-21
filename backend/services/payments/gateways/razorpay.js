@@ -1,60 +1,75 @@
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
-import { env } from '../../../config/env.js';
 import { logger } from '../../../config/logger.js';
+import { getSettings } from '../../platform/index.js';
+import { decryptSecret } from '../../../utils/secretCrypto.js';
 
 let client = null;
+let clientKeyId = null;
 
-function getClient() {
-  if (!env.razorpay.keyId || !env.razorpay.keySecret) {
-    throw new Error('Razorpay keys missing in .env');
+const NOT_CONFIGURED = 'Payment gateway not configured — set Razorpay keys in Admin → Settings → Payment Gateway';
+
+async function resolveKeys() {
+  let s = {};
+  try { s = await getSettings({ useCache: false }); } catch { /* fall through to error */ }
+  const p = s?.payments || {};
+
+  if (p.provider && p.provider !== 'razorpay') {
+    throw new Error('Unsupported payment provider: ' + p.provider);
   }
-  if (!client) {
-    client = new Razorpay({
-      key_id: env.razorpay.keyId,
-      key_secret: env.razorpay.keySecret,
-    });
+  if (!p.apiKey || !p.secret) {
+    throw Object.assign(new Error(NOT_CONFIGURED), { statusCode: 400 });
+  }
+  const keyId = p.apiKey;
+  const keySecret = decryptSecret(p.secret);
+  const webhookSecret = p.webhookSecret ? decryptSecret(p.webhookSecret) : '';
+  return { keyId, keySecret, webhookSecret };
+}
+
+async function getClient() {
+  const { keyId, keySecret } = await resolveKeys();
+  if (!client || clientKeyId !== keyId) {
+    client = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    clientKeyId = keyId;
   }
   return client;
 }
 
 export async function createOrder({ amount, currency = 'INR', receipt, notes = {} }) {
-  const rzp = getClient();
+  const rzp = await getClient();
   const order = await rzp.orders.create({
-    amount: Math.round(amount),  // amount already in paise
+    amount: Math.round(amount),
     currency,
-    receipt: receipt || `rcpt_${Date.now()}`,
+    receipt: receipt || 'rcpt_' + Date.now(),
     notes,
   });
-  logger.info(`Razorpay order: ${order.id} (₹${amount})`);
+  logger.info('Razorpay order: ' + order.id + ' (₹' + amount + ')');
   return order;
 }
 
-export function verifyPaymentSignature({ orderId, paymentId, signature }) {
-  const body = `${orderId}|${paymentId}`;
-  const expected = crypto
-    .createHmac('sha256', env.razorpay.keySecret)
-    .update(body)
-    .digest('hex');
+export async function verifyPaymentSignature({ orderId, paymentId, signature }) {
+  const { keySecret } = await resolveKeys();
+  const body = orderId + '|' + paymentId;
+  const expected = crypto.createHmac('sha256', keySecret).update(body).digest('hex');
   return expected === signature;
 }
 
-export function verifyWebhookSignature({ body, signature }) {
-  if (!env.razorpay.webhookSecret) return false;
-  const expected = crypto
-    .createHmac('sha256', env.razorpay.webhookSecret)
-    .update(JSON.stringify(body))
+export async function verifyWebhookSignature({ body, signature }) {
+  const { webhookSecret } = await resolveKeys();
+  if (!webhookSecret) return false;
+  const expected = crypto.createHmac('sha256', webhookSecret)
+    .update(typeof body === 'string' ? body : JSON.stringify(body))
     .digest('hex');
   return expected === signature;
 }
 
 export async function fetchPayment(paymentId) {
-  return getClient().payments.fetch(paymentId);
+  return (await getClient()).payments.fetch(paymentId);
 }
 
 export async function refundPayment(paymentId, amount) {
-  return getClient().payments.refund(paymentId, {
-    amount: amount ? Math.round(amount) : undefined,  // amount already in paise
+  return (await getClient()).payments.refund(paymentId, {
+    amount: amount ? Math.round(amount) : undefined,
   });
 }
 

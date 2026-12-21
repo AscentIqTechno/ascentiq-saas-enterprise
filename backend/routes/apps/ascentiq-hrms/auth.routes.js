@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-  hrmsRegister, hrmsLogin, hrmsLogout, hrmsMe, hrmsUpdateMe, hrmsChangePassword, updateUserRole,
+  hrmsRegister, hrmsLogin, hrmsLogout, hrmsMe, hrmsUpdateMe, hrmsChangePassword, updateUserRole, hrmsForgotPassword, hrmsResetPassword,
 } from '../../../controllers/apps/ascentiq-hrms/hrmsAuthController.js';
 import { verifyHrmsAuth, requireHrmsAdmin } from '../../../middleware/hrmsAuth.js';
 
@@ -22,6 +22,18 @@ router.post('/logout',
   /* #swagger.tags = ['HRMS - Auth'] */
   /* #swagger.summary = 'HRMS logout' */
   hrmsLogout
+);
+
+router.post('/forgot-password',
+  /* #swagger.tags = ['HRMS - Auth'] */
+  /* #swagger.summary = 'Request HRMS password reset email' */
+  hrmsForgotPassword
+);
+
+router.post('/reset-password/:token',
+  /* #swagger.tags = ['HRMS - Auth'] */
+  /* #swagger.summary = 'Reset HRMS password with token' */
+  hrmsResetPassword
 );
 
 router.get('/me',

@@ -1,7 +1,8 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, fail } from '../../../utils/apiResponse.js';
 import { cloudinaryService } from '../../../services/upload/cloudinaryService.js';
-import { Employee } from '../../../models/apps/ascentiq-hrms/Employee.js';
+import { Employee as BaseEmployee } from '../../../models/apps/ascentiq-hrms/Employee.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 
@@ -47,6 +48,7 @@ export const deleteMyAvatar = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const uploadEmployeeAvatar = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
   if (!req.file) return fail(res, 'No file uploaded', 400);
 
@@ -75,6 +77,7 @@ export const uploadEmployeeAvatar = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const uploadEmployeeDoc = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
   if (!req.file) return fail(res, 'No file uploaded', 400);
 
@@ -109,6 +112,7 @@ export const uploadEmployeeDoc = asyncHandler(async (req, res) => {
 
 export const deleteEmployeeDoc = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const employee = await Employee.findOne({ _id: req.params.employeeId, tenantId, isActive: true });

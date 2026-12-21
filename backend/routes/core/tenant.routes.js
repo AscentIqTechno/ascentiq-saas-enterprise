@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { createTenant, listMyTenants, getTenant, updateTenant, setActiveTenant } from '../../controllers/core/tenant/tenantController.js';
-import { inviteStaff, listMembers, removeMember } from '../../controllers/core/tenant/inviteController.js';
+import { inviteStaff, listMembers, removeMember, resetMemberPassword, toggleMemberActive, listPendingInvitations, revokeInvitation } from '../../controllers/core/tenant/inviteController.js';
 import { listAvailableApps, listTenantApps, activateApp, deactivateApp } from '../../controllers/core/tenant/appController.js';
 import { verifyAuth } from '../../middleware/auth.js';
 import { resolveTenant } from '../../middleware/tenantResolver.js';
@@ -81,6 +81,22 @@ router.delete('/current/members/:userId',
   /* #swagger.tags = ['Members'] */
   /* #swagger.summary = 'Remove a member' */
   resolveTenant, requireTenantRole('tenant_admin'), removeMember
+);
+
+router.post('/current/members/:userId/reset-password',
+  resolveTenant, requireTenantRole('tenant_admin'), resetMemberPassword
+);
+
+router.patch('/current/members/:userId/active',
+  resolveTenant, requireTenantRole('tenant_admin'), toggleMemberActive
+);
+
+router.get('/current/invitations',
+  resolveTenant, requireTenantRole('tenant_admin'), listPendingInvitations
+);
+
+router.delete('/current/invitations/:id',
+  resolveTenant, requireTenantRole('tenant_admin'), revokeInvitation
 );
 
 export default router;

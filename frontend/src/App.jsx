@@ -15,6 +15,9 @@ import AdminTenants from './pages/admin/AdminTenants.jsx';
 import AdminUsers from './pages/admin/AdminUsers.jsx';
 import AdminContent from './pages/admin/AdminContent.jsx';
 import AdminSettings from './pages/admin/AdminSettings.jsx';
+import AdminStorage from './pages/admin/AdminStorage.jsx';
+import AdminPayments from './pages/admin/AdminPayments.jsx';
+import AdminNotifications from './pages/admin/AdminNotifications.jsx';
 
 import UserDashboard from './pages/user/UserDashboard.jsx';
 import UserApps from './pages/user/UserApps.jsx';
@@ -31,9 +34,13 @@ import BuilderPreview from './pages/apps/builder/BuilderPreview.jsx';
 
 // HRMS standalone auth
 import { HrmsAuthProvider } from './context/HrmsAuthContext.jsx';
+import HRMSI18nLayout from './pages/apps/hrms/components/HRMSI18nLayout.jsx';
 import HrmsProtectedRoute from './components/hrms/HrmsProtectedRoute.jsx';
 import HrmsPublicOnlyRoute from './components/hrms/HrmsPublicOnlyRoute.jsx';
 import HRMSLanding from './pages/apps/hrms/HRMSLanding.jsx';
+import HRMSForgotPassword from './pages/apps/hrms/HRMSForgotPassword.jsx';
+import HRMSResetPassword from './pages/apps/hrms/HRMSResetPassword.jsx';
+import InviteAccept from './pages/auth/InviteAccept.jsx';
 import HRMSRegister from './pages/apps/hrms/HRMSRegister.jsx';
 import HRMSLogin from './pages/apps/hrms/HRMSLogin.jsx';
 import HRMSAdminLayout from './pages/apps/hrms/HRMSAdminLayout.jsx';
@@ -55,8 +62,11 @@ import MySlips from './pages/apps/hrms/ess/MySlips.jsx';
 import MyProfile from './pages/apps/hrms/ess/MyProfile.jsx';
 
 import ProtectedRoute from './components/shared/ProtectedRoute.jsx';
+import NotFound from './pages/NotFound.jsx';
 import PublicOnlyRoute from './components/shared/PublicOnlyRoute.jsx';
 import { useAuthBootstrap } from './hooks/useAuthBootstrap.js';
+import ForgotPassword from './pages/public/ForgotPassword.jsx';
+import ResetPassword from './pages/public/ResetPassword.jsx';
 
 export default function App() {
   useAuthBootstrap();
@@ -74,10 +84,18 @@ export default function App() {
       >
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/invite/:token" element={<InviteAccept />} />
+        <Route path="/apps/hrms/invite/:token" element={<InviteAccept />} />
+        <Route path="/apps/jira/invite/:token" element={<InviteAccept />} />
+        <Route path="/apps/follow/invite/:token" element={<InviteAccept />} />
+        <Route path="/apps/builder/invite/:token" element={<InviteAccept />} />
       </Route>
 
       {/* ═══ HRMS STANDALONE (own auth, own layout) ═══ */}
+      <Route element={<HRMSI18nLayout />}>
       <Route
         path="/apps/hrms"
         element={
@@ -99,6 +117,22 @@ export default function App() {
         element={
           <HrmsPublicOnlyRoute>
             <HRMSLogin />
+          </HrmsPublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/apps/hrms/forgot-password"
+        element={
+          <HrmsPublicOnlyRoute>
+            <HRMSForgotPassword />
+          </HrmsPublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/apps/hrms/reset-password/:token"
+        element={
+          <HrmsPublicOnlyRoute>
+            <HRMSResetPassword />
           </HrmsPublicOnlyRoute>
         }
       />
@@ -129,6 +163,7 @@ export default function App() {
         <Route path="my-slips" element={<MySlips />} />
         <Route path="my-profile" element={<MyProfile />} />
       </Route>
+      </Route>
 
       {/* ═══ ADMIN CONSOLE — master only ═══ */}
       <Route
@@ -144,8 +179,15 @@ export default function App() {
         <Route path="categories" element={<AdminCategories />} />
         <Route path="tenants" element={<AdminTenants />} />
         <Route path="users" element={<AdminUsers />} />
-        <Route path="content" element={<AdminContent />} />
-        <Route path="settings" element={<AdminSettings />} />
+        <Route path="content" element={<Navigate to="/admin/settings/content" replace />} />
+        <Route path="settings">
+          <Route index element={<Navigate to="platform-settings" replace />} />
+          <Route path="platform-settings" element={<AdminSettings />} />
+          <Route path="content" element={<AdminContent />} />
+          <Route path="storage" element={<AdminStorage />} />
+          <Route path="payments" element={<AdminPayments />} />
+          <Route path="notifications" element={<AdminNotifications />} />
+        </Route>
         <Route path="profile" element={<UserSettings />} />
       </Route>
 
@@ -169,7 +211,7 @@ export default function App() {
         <Route path="settings" element={<UserSettings />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
     </HrmsAuthProvider>
   );

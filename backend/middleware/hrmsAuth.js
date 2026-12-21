@@ -1,17 +1,70 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { fail } from '../utils/apiResponse.js';
-import { HrmsUser } from '../models/apps/ascentiq-hrms/HrmsUser.js';
+import { HrmsUser as BaseHrmsUser } from '../models/apps/ascentiq-hrms/HrmsUser.js';
+import { Tenant } from '../models/core/Tenant.js';
+import { getTenantConnection } from '../services/tenant/tenantDb.js';
 import { extractHrmsToken, verifyHrmsToken } from '../services/hrms/hrmsAuthService.js';
 
+// Helper — tenant-scoped HrmsUser model
+async function hrmsUserModel(tenantId) {
+  const conn = await getTenantConnection(tenantId);
+  return conn.models.HrmsUser || conn.model('HrmsUser', BaseHrmsUser.schema);
+}
+
+// Resolve a tenant DB model from JWT payload — try tenantId first, else scan
+async function findHrmsUserFromPayload(payload) {
+  // 1. If JWT has tenantId, use it directly
+  if (payload.tenantId) {
+    try {
+      const M = await hrmsUserModel(payload.tenantId);
+      const u = await M.findById(payload.sub);
+      if (u) return { user: u, tenantId: payload.tenantId };
+    } catch (e) { /* fall through to scan */ }
+  }
+
+  // 2. Fallback — scan active tenants for this user (dev safety)
+  try {
+    const tenants = await Tenant.find({ isActive: true }).lean();
+    for (const t of tenants) {
+      try {
+        const M = await hrmsUserModel(t._id);
+        const u = await M.findById(payload.sub);
+        if (u) return { user: u, tenantId: t._id };
+      } catch { /* skip unprovisioned */ }
+    }
+  } catch (e) { /* ignore */ }
+
+  return { user: null, tenantId: null };
+}
+
+// Check the tenant's HRMS subscription is active (not expired)
+async function checkHrmsSubscription(tenantId) {
+  try {
+    const tenant = await Tenant.findById(tenantId).lean();
+    if (!tenant) return { ok: false, reason: 'Tenant not found' };
+
+    const hrmsApp = (tenant.activeApps || []).find(a => a.appSlug === 'ascentiq-hrms');
+    if (!hrmsApp) return { ok: false, reason: 'HRMS is not subscribed for this tenant' };
+    if (hrmsApp.status !== 'active') {
+      return { ok: false, reason: 'HRMS subscription is not active' };
+    }
+    if (hrmsApp.expiresAt && new Date(hrmsApp.expiresAt) < new Date()) {
+      return { ok: false, reason: 'HRMS subscription has expired' };
+    }
+    return { ok: true };
+  } catch (e) {
+    // Fail open on DB error — log but don't block
+    console.error('[hrmsAuth] subscription check failed:', e.message);
+    return { ok: true };
+  }
+}
+
 /**
- * HRMS-specific auth. Loads HrmsUser from token.
- * Completely separate from platform auth.
- *
+ * HRMS-specific auth. Loads HrmsUser from tenant DB using JWT.
  * Sets:
- *   req.hrmsUser      — full HrmsUser document
- *   req.hrmsTenantId  — tenant ObjectId (from user doc OR JWT fallback)
- *   req.user          — lightweight alias for cross-app middleware
- *                       (e.g. enforceSubscription, which reads req.user.tenantId)
+ *   req.hrmsUser      — full HrmsUser document (tenant-scoped)
+ *   req.hrmsTenantId  — tenant ObjectId
+ *   req.user          — lightweight alias (tenantId, role, isOwner)
  */
 export const verifyHrmsAuth = asyncHandler(async (req, res, next) => {
   const token = extractHrmsToken(req);
@@ -20,15 +73,17 @@ export const verifyHrmsAuth = asyncHandler(async (req, res, next) => {
   const payload = verifyHrmsToken(token);
   if (!payload) return fail(res, 'Invalid or expired token', 401);
 
-  const user = await HrmsUser.findById(payload.sub);
+  const { user, tenantId } = await findHrmsUserFromPayload(payload);
   if (!user || !user.isActive) return fail(res, 'User not found or inactive', 401);
 
-  const tenantId = user.tenantId || payload.tenantId;
+  // ═══ SUBSCRIPTION CHECK ═══
+  const sub = await checkHrmsSubscription(tenantId);
+  if (!sub.ok) {
+    return fail(res, sub.reason, 403);
+  }
 
   req.hrmsUser = user;
   req.hrmsTenantId = tenantId;
-
-  // Alias so platform middleware (enforceSubscription, etc.) can read it
   req.user = {
     _id: user._id,
     tenantId,
@@ -62,9 +117,8 @@ export const optionalHrmsAuth = asyncHandler(async (req, res, next) => {
   const payload = verifyHrmsToken(token);
   if (!payload) return next();
 
-  const user = await HrmsUser.findById(payload.sub);
+  const { user, tenantId } = await findHrmsUserFromPayload(payload);
   if (user && user.isActive) {
-    const tenantId = user.tenantId || payload.tenantId;
     req.hrmsUser = user;
     req.hrmsTenantId = tenantId;
     req.user = {
@@ -72,6 +126,8 @@ export const optionalHrmsAuth = asyncHandler(async (req, res, next) => {
       tenantId,
       role: user.role,
       isOwner: user.isOwner,
+      name: user.name,
+      email: user.email,
     };
   }
   next();
@@ -79,7 +135,6 @@ export const optionalHrmsAuth = asyncHandler(async (req, res, next) => {
 
 /**
  * Require finance role: admin OR accountant.
- * Use on payroll / payout / salary-slip / report routes.
  */
 export const requireHrmsFinance = (req, res, next) => {
   if (!req.hrmsUser) return fail(res, 'Authentication required', 401);
@@ -92,7 +147,6 @@ export const requireHrmsFinance = (req, res, next) => {
 
 /**
  * Require HR role: admin OR manager.
- * Use on employee / department / leave-approval routes.
  */
 export const requireHrmsHr = (req, res, next) => {
   if (!req.hrmsUser) return fail(res, 'Authentication required', 401);
@@ -103,10 +157,8 @@ export const requireHrmsHr = (req, res, next) => {
   next();
 };
 
-
 /**
- * View-only roles: admin, manager, accountant can READ attendance/leaves/employees.
- * Employees excluded (they use /me endpoints).
+ * View-only roles: admin, manager, accountant.
  */
 export const requireHrmsViewer = (req, res, next) => {
   if (!req.hrmsUser) return fail(res, 'Authentication required', 401);
@@ -116,8 +168,7 @@ export const requireHrmsViewer = (req, res, next) => {
 };
 
 /**
- * Write-only roles: admin, manager can WRITE attendance/leaves/employees.
- * Accountants are read-only.
+ * Write-only roles: admin, manager.
  */
 export const requireHrmsWrite = (req, res, next) => {
   if (!req.hrmsUser) return fail(res, 'Authentication required', 401);

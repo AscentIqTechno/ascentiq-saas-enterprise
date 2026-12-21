@@ -13,7 +13,6 @@ import { validateBody } from '../../middleware/validate.js';
 import { signupSchema, loginSchema, refreshSchema, updateProfileSchema, changePasswordSchema } from '../../validators/core/auth.validator.js';
 import { sendOtpSchema, verifyOtpSchema } from '../../validators/core/otp.validator.js';
 import { forgotPasswordSchema, resetPasswordSchema } from '../../validators/core/password.validator.js';
-
 const router = Router();
 
 router.post('/signup',
@@ -95,8 +94,6 @@ router.delete('/me',
   verifyAuth, deleteAccount
 );
 
-
-
 router.get('/sessions',
   /* #swagger.tags = ['Sessions'] */
   /* #swagger.summary = 'List active sessions' */
@@ -114,5 +111,4 @@ router.delete('/sessions',
   /* #swagger.summary = 'Revoke all sessions' */
   verifyAuth, revokeAllSessions
 );
-
 export default router;

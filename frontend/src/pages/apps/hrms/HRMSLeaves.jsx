@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import hrmsI18n from "./i18n";
 import { useEffect, useState, useCallback } from 'react';
 import {
   FileText, AlertCircle, CheckCircle2, XCircle, Clock, Calendar,
@@ -23,6 +25,7 @@ const fmtDate = (d) => {
 };
 
 export default function HRMSLeaves() {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -88,9 +91,9 @@ export default function HRMSLeaves() {
     <div className="max-w-5xl mx-auto space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-theme-text">Leave Requests</h1>
+          <h1 className="text-xl font-bold text-theme-text">{t("pages.leaves")}</h1>
           <p className="text-xs text-theme-muted mt-0.5">
-            {total === 0 ? 'No requests' : `${total} total`}
+            {total === 0 ? t("leaves.noRequests") : t("leaves.total", { count: total })}
           </p>
         </div>
       </div>
@@ -101,7 +104,7 @@ export default function HRMSLeaves() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by employee name or ID…"
+            placeholder={t("leaves.searchPlaceholder")}
             className="w-full pl-9 pr-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
         </div>
@@ -110,10 +113,10 @@ export default function HRMSLeaves() {
           onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
           className="px-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg"
         >
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
+          <option value="">{t("leaves.allStatuses")}</option>
+          <option value="pending">{t("leaves.pending")}</option>
+          <option value="approved">{t("leaves.approved")}</option>
+          <option value="rejected">{t("leaves.rejected")}</option>
         </select>
       </div>
 
@@ -124,7 +127,7 @@ export default function HRMSLeaves() {
           <div className="py-16 text-center">
             <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
             <p className="text-sm text-theme-muted mb-4">{error}</p>
-            <button onClick={load} className="text-sm font-semibold text-blue-600">Retry</button>
+            <button onClick={load} className="text-sm font-semibold text-blue-600">{t("leaves.retry")}</button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center">
@@ -287,7 +290,7 @@ function RejectLeaveModal({ leave, onClose, onDone }) {
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-md bg-background rounded-2xl shadow-2xl border border-theme-border overflow-hidden">
         <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
-          <h3 className="text-base font-semibold text-theme-text">Reject leave request</h3>
+          <h3 className="text-base font-semibold text-theme-text">{t("leaves.rejectTitle")}</h3>
           <button onClick={onClose} className="text-theme-muted hover:text-theme-text p-1 rounded-md hover:bg-background-alt">
             <X className="w-4 h-4" />
           </button>
@@ -321,7 +324,7 @@ function RejectLeaveModal({ leave, onClose, onDone }) {
                 onChange={(e) => setReason(e.target.value)}
                 rows={3}
                 className={INPUT}
-                placeholder="Tell the employee why this was rejected"
+                placeholder={t("leaves.rejectPlaceholder")}
                 required
               />
             </label>

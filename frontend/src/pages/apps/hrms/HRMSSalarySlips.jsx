@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import hrmsI18n from "./i18n";
 import { useEffect, useState, useCallback } from 'react';
 import {
   Receipt, AlertCircle, CheckCircle2, Clock, Loader2, X,
@@ -30,6 +32,7 @@ const thisMonth = () => {
 };
 
 export default function HRMSSalarySlips() {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -114,12 +117,12 @@ export default function HRMSSalarySlips() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5">
+    <div className="max-w-6xl mx-auto space-y-5 px-6 py-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-theme-text">Salary Slips</h1>
+          <h1 className="text-xl font-bold text-theme-text">{t("pages.salarySlips")}</h1>
           <p className="text-xs text-theme-muted mt-0.5">
-            {total === 0 ? 'No slips yet' : `${total} slips`}
+            {total === 0 ? 't("slips.noSlipsYet")' : `${total} slips`}
           </p>
         </div>
       </div>
@@ -131,7 +134,7 @@ export default function HRMSSalarySlips() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by employee name, ID, or slip number…"
+            placeholder={t("slips.searchPlaceholder")}
             className="w-full pl-9 pr-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
         </div>
@@ -146,9 +149,9 @@ export default function HRMSSalarySlips() {
           onChange={(e) => { setPaymentStatus(e.target.value); setPage(1); }}
           className="px-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg"
         >
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="paid">Paid</option>
+          <option value="">{t("slips.allStatuses")}</option>
+          <option value="pending">{t("slips.pending")}</option>
+          <option value="paid">{t("slips.paid")}</option>
         </select>
       </div>
 
@@ -159,16 +162,16 @@ export default function HRMSSalarySlips() {
           <div className="py-16 text-center">
             <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
             <p className="text-sm text-theme-muted mb-4">{error}</p>
-            <button onClick={load} className="text-sm font-semibold text-blue-600">Retry</button>
+            <button onClick={load} className="text-sm font-semibold text-blue-600">{t("slips.retry")}</button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center">
             <Receipt className="w-12 h-12 text-theme-muted mx-auto mb-3 opacity-50" />
             <p className="text-sm font-semibold text-theme-text">
-              {month ? `No slips for ${fmtMonth(month)}` : 'No salary slips'}
+              {month ? t("slips.noSlipsForMonth", { month: fmtMonth(month) }) : t("slips.noSlipsYet")}
             </p>
             <p className="text-xs text-theme-muted mt-1">
-              Slips appear here after payroll is processed for a month
+              {t("slips.noSlipsHint")}
             </p>
           </div>
         ) : (
@@ -177,7 +180,7 @@ export default function HRMSSalarySlips() {
               <table className="w-full text-sm">
                 <thead className="bg-background-alt text-xs uppercase tracking-wider text-theme-muted">
                   <tr>
-                    <th className="text-left px-5 py-3 font-semibold">Employee</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("slips.employee")}</th>
                     <th className="w-10 px-3 py-3">
                       <input
                         type="checkbox"
@@ -187,10 +190,10 @@ export default function HRMSSalarySlips() {
                       />
                     </th>
                     <th className="text-left px-5 py-3 font-semibold">Slip #</th>
-                    <th className="text-left px-5 py-3 font-semibold">Month</th>
-                    <th className="text-right px-5 py-3 font-semibold">Net pay</th>
-                    <th className="text-left px-5 py-3 font-semibold">Status</th>
-                    <th className="text-right px-5 py-3 font-semibold">Actions</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("slips.month")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("slips.netPay")}</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("slips.status")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("slips.actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-theme-border">
@@ -231,10 +234,10 @@ export default function HRMSSalarySlips() {
                           <button
                             onClick={() => hrmsApi.downloadPayslip(s._id, s.slipNumber)}
                             className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 px-2.5 py-1 rounded hover:bg-blue-50"
-                            title="Download PDF"
+                            title={t("slips.downloadPdf")}
                           >
                             <Download className="w-3.5 h-3.5" />
-                            Download
+                            {t("slips.download")}
                           </button>
                         </td>
                       </tr>
@@ -288,7 +291,7 @@ export default function HRMSSalarySlips() {
           <button
             onClick={() => setSelectedIds(new Set())}
             className="text-xs font-semibold text-theme-muted hover:text-theme-text"
-          >Clear</button>
+          >{t("slips.clear")}</button>
         </div>
       )}
 
@@ -303,6 +306,7 @@ export default function HRMSSalarySlips() {
 //  Slip detail + Mark paid
 // ════════════════════════════════════════════════════════════════════
 function SlipDetailModal({ slip, onClose, onMarked }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [full, setFull] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -401,19 +405,19 @@ function SlipDetailModal({ slip, onClose, onMarked }) {
               <div className="rounded-xl border border-theme-border p-4">
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <div className="text-xs text-theme-muted">Employee</div>
+                    <div className="text-xs text-theme-muted">{t("slips.employee")}</div>
                     <div className="font-semibold text-theme-text">{snap.name || '—'}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-theme-muted">Employee ID</div>
+                    <div className="text-xs text-theme-muted">{t("slips.employeeId")}</div>
                     <div className="font-mono text-theme-text">{snap.employeeId || '—'}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-theme-muted">Designation</div>
+                    <div className="text-xs text-theme-muted">{t("slips.designation")}</div>
                     <div className="text-theme-text">{snap.designation || '—'}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-theme-muted">Department</div>
+                    <div className="text-xs text-theme-muted">{t("slips.department")}</div>
                     <div className="text-theme-text">{snap.department || '—'}</div>
                   </div>
                 </div>
@@ -421,22 +425,22 @@ function SlipDetailModal({ slip, onClose, onMarked }) {
 
               {/* Attendance */}
               <div className="rounded-xl border border-theme-border p-4">
-                <h4 className="text-xs font-bold uppercase tracking-wide text-theme-muted mb-3">Attendance</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wide text-theme-muted mb-3">{t("slips.attendance")}</h4>
                 <div className="grid grid-cols-4 gap-3 text-sm">
                   <div>
-                    <div className="text-xs text-theme-muted">Working days</div>
+                    <div className="text-xs text-theme-muted">{t("slips.workingDays")}</div>
                     <div className="font-semibold text-theme-text">{attendance.workingDays || 0}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-theme-muted">Present</div>
+                    <div className="text-xs text-theme-muted">{t("slips.present")}</div>
                     <div className="font-semibold text-emerald-700">{attendance.presentDays || 0}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-theme-muted">Absent</div>
+                    <div className="text-xs text-theme-muted">{t("slips.absent")}</div>
                     <div className="font-semibold text-red-700">{attendance.absentDays || 0}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-theme-muted">Leave</div>
+                    <div className="text-xs text-theme-muted">{t("slips.leave")}</div>
                     <div className="font-semibold text-blue-700">{attendance.leaveDays || 0}</div>
                   </div>
                 </div>
@@ -445,10 +449,10 @@ function SlipDetailModal({ slip, onClose, onMarked }) {
               {/* Earnings + deductions */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-theme-border p-4">
-                  <h4 className="text-xs font-bold uppercase tracking-wide text-emerald-700 mb-3">Earnings</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wide text-emerald-700 mb-3">{t("slips.earnings")}</h4>
                   <div className="space-y-1.5">
                     {earningRows.length === 0 ? (
-                      <div className="text-xs text-theme-muted">No earnings</div>
+                      <div className="text-xs text-theme-muted">{t("slips.noEarnings")}</div>
                     ) : earningRows.map(([label, v]) => (
                       <div key={label} className="flex justify-between text-sm">
                         <span className="text-theme-muted">{label}</span>
@@ -457,16 +461,16 @@ function SlipDetailModal({ slip, onClose, onMarked }) {
                     ))}
                   </div>
                   <div className="mt-3 pt-3 border-t border-theme-border flex justify-between text-sm">
-                    <span className="font-semibold">Gross</span>
+                    <span className="font-semibold">{t("slips.gross")}</span>
                     <span className="font-bold">{fmtMoney(earnings.grossEarnings)}</span>
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-theme-border p-4">
-                  <h4 className="text-xs font-bold uppercase tracking-wide text-red-700 mb-3">Deductions</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wide text-red-700 mb-3">{t("slips.deductions")}</h4>
                   <div className="space-y-1.5">
                     {deductionRows.length === 0 ? (
-                      <div className="text-xs text-theme-muted">No deductions</div>
+                      <div className="text-xs text-theme-muted">{t("slips.noDeductions")}</div>
                     ) : deductionRows.map(([label, v]) => (
                       <div key={label} className="flex justify-between text-sm">
                         <span className="text-theme-muted">{label}</span>
@@ -475,7 +479,7 @@ function SlipDetailModal({ slip, onClose, onMarked }) {
                     ))}
                   </div>
                   <div className="mt-3 pt-3 border-t border-theme-border flex justify-between text-sm">
-                    <span className="font-semibold">Total</span>
+                    <span className="font-semibold">{t("slips.total")}</span>
                     <span className="font-bold">{fmtMoney(deductions.totalDeductions)}</span>
                   </div>
                 </div>
@@ -484,11 +488,11 @@ function SlipDetailModal({ slip, onClose, onMarked }) {
               {/* Net pay */}
               <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 flex items-center justify-between">
                 <div>
-                  <div className="text-xs uppercase tracking-wide font-semibold text-blue-700">Net pay</div>
+                  <div className="text-xs uppercase tracking-wide font-semibold text-blue-700">{t("slips.netPay")}</div>
                   <div className="text-xs text-blue-700/70">
                     {s.paymentStatus === 'paid' && s.paidAt
-                      ? `Paid on ${new Date(s.paidAt).toLocaleDateString('en-IN')}`
-                      : 'Awaiting payment'}
+                      ? t("slips.paidOn", { date: new Date(s.paidAt).toLocaleDateString("en-IN") })
+                      : t("slips.awaitingPayment")}
                   </div>
                 </div>
                 <div className="text-2xl font-bold text-blue-800 flex items-center gap-1">
@@ -533,7 +537,7 @@ function SlipDetailModal({ slip, onClose, onMarked }) {
             )}
           </div>
           <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">
-            Close
+            {t("slips.close")}
           </button>
         </div>
       </div>
@@ -542,6 +546,7 @@ function SlipDetailModal({ slip, onClose, onMarked }) {
 }
 
 function BulkResultModal({ result, onClose }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   if (!result) return null;
   const isError = !!result.error;
   const paid = result.paid ?? 0;
@@ -553,7 +558,7 @@ function BulkResultModal({ result, onClose }) {
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-background rounded-2xl shadow-2xl border border-theme-border overflow-hidden max-h-[90vh] flex flex-col">
         <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between flex-shrink-0">
-          <h3 className="text-base font-semibold text-theme-text">Bulk payout result</h3>
+          <h3 className="text-base font-semibold text-theme-text">{t("slips.bulkPayout")}</h3>
           <button onClick={onClose} className="text-theme-muted hover:text-theme-text p-1 rounded-md hover:bg-background-alt">
             <X className="w-4 h-4" />
           </button>
@@ -569,11 +574,11 @@ function BulkResultModal({ result, onClose }) {
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                  <div className="text-xs font-semibold uppercase text-emerald-700">Paid</div>
+                  <div className="text-xs font-semibold uppercase text-emerald-700">{t("slips.paid")}</div>
                   <div className="text-2xl font-bold text-emerald-800">{paid}</div>
                 </div>
                 <div className={`rounded-xl border p-4 ${failed > 0 ? 'border-red-200 bg-red-50' : 'border-theme-border bg-background-alt'}`}>
-                  <div className={`text-xs font-semibold uppercase ${failed > 0 ? 'text-red-700' : 'text-theme-muted'}`}>Failed</div>
+                  <div className={`text-xs font-semibold uppercase ${failed > 0 ? 'text-red-700' : 'text-theme-muted'}`}>{t("slips.failed")}</div>
                   <div className={`text-2xl font-bold ${failed > 0 ? 'text-red-800' : 'text-theme-text'}`}>{failed}</div>
                 </div>
               </div>
@@ -614,7 +619,7 @@ function BulkResultModal({ result, onClose }) {
 
         <div className="px-6 py-4 border-t border-theme-border flex justify-end flex-shrink-0">
           <button onClick={onClose} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg">
-            Close
+            {t("slips.close")}
           </button>
         </div>
       </div>

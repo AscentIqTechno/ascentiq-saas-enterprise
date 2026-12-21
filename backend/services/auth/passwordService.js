@@ -3,6 +3,7 @@ import { hashToken, randomToken } from '../../utils/crypto.js';
 import { env } from '../../config/env.js';
 import { log as auditLog } from '../audit/auditService.js';
 import { AUDIT_ACTIONS } from '../../config/constants.js';
+import { sendResetEmail } from '../mailer.js';
 
 const RESET_TTL_MS = env.otp.ttlMinutes * 60 * 1000;
 
@@ -25,9 +26,20 @@ export async function requestPasswordReset({ email, req = null }) {
     message: 'Password reset requested',
   });
 
+  const baseUrl = (process.env.FRONTEND_URL || env.frontendUrl || 'http://127.0.0.1:5173').replace(/\/$/, '');
+  const resetUrl = baseUrl + '/reset-password/' + raw;
+  console.log('[requestPasswordReset] RESET URL:', resetUrl);
+
+  try {
+    await sendResetEmail({ to: user.email, name: user.name || '', resetUrl });
+    console.log('[requestPasswordReset] email sent to', user.email);
+  } catch (e) {
+    console.error('[requestPasswordReset] email failed:', e?.message || e);
+  }
+
   return {
     sent: true,
-    ...(env.isProd ? {} : { resetUrl: `${env.frontendUrl}/reset-password?token=${raw}`, token: raw }),
+    ...(env.isProd ? {} : { resetUrl, token: raw }),
   };
 }
 

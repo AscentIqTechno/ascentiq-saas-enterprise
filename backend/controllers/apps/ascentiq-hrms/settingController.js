@@ -1,6 +1,7 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, fail } from '../../../utils/apiResponse.js';
-import { HrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
+import { HrmsSetting as BaseHrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
 import { cloudinaryService } from '../../../services/upload/cloudinaryService.js';
 import { encryptSecret, decryptSecret, maskSecret } from '../../../utils/crypto.js';
 import { env } from '../../../config/env.js';
@@ -12,6 +13,7 @@ const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 // ════════════════════════════════════════════════════════════════════
 export const getSettings = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
   const settings = await HrmsSetting.getForTenant(tenantId);
   return ok(res, { settings });
@@ -19,6 +21,7 @@ export const getSettings = asyncHandler(async (req, res) => {
 
 export const updateSettings = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   // Strip anything payout-related from the general update — those use
@@ -53,6 +56,7 @@ const toSafeGateway = (g = {}) => ({
 
 export const getPayoutGateway = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const settings = await HrmsSetting.getForTenant(tenantId);
@@ -63,6 +67,7 @@ export const getPayoutGateway = asyncHandler(async (req, res) => {
 
 export const updatePayoutGateway = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const settings = await HrmsSetting.getForTenant(tenantId);
@@ -99,6 +104,7 @@ export const updatePayoutGateway = asyncHandler(async (req, res) => {
 
 export const testPayoutConnection = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const settings = await HrmsSetting.getForTenant(tenantId);
@@ -157,6 +163,7 @@ export const testPayoutConnection = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const uploadCompanyLogo = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
   if (!req.file) return fail(res, 'No file uploaded', 400);
 
@@ -186,6 +193,7 @@ export const uploadCompanyLogo = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const deleteCompanyLogo = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const settings = await HrmsSetting.getForTenant(tenantId);

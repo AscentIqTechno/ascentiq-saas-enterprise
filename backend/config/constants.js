@@ -62,4 +62,4 @@ export const AUDIT_ACTIONS = {
 };
 
 export const CMS_KEYS = { HOMEPAGE:'homepage', THEME:'theme', PRICING:'pricing', ABOUT:'about', CONTACT:'contact', FOOTER:'footer' };
-export const CMS_LOCALES = ['en','hi'];
+export const CMS_LOCALES = ['en','hi','zh','ja'];

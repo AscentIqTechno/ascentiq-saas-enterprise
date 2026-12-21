@@ -1,11 +1,12 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, created, fail, paginated } from '../../../utils/apiResponse.js';
 import { getPagination } from '../../../utils/pagination.js';
-import { Payroll } from '../../../models/apps/ascentiq-hrms/Payroll.js';
-import { SalarySlip } from '../../../models/apps/ascentiq-hrms/SalarySlip.js';
-import { Employee } from '../../../models/apps/ascentiq-hrms/Employee.js';
-import { Attendance } from '../../../models/apps/ascentiq-hrms/Attendance.js';
-import { HrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
+import { Payroll as BasePayroll } from '../../../models/apps/ascentiq-hrms/Payroll.js';
+import { SalarySlip as BaseSalarySlip } from '../../../models/apps/ascentiq-hrms/SalarySlip.js';
+import { Employee as BaseEmployee } from '../../../models/apps/ascentiq-hrms/Employee.js';
+import { Attendance as BaseAttendance } from '../../../models/apps/ascentiq-hrms/Attendance.js';
+import { HrmsSetting as BaseHrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -34,6 +35,11 @@ const numberToWords = (num) => {
 
 export const listPayrolls = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Payroll = await resolveModel(tenantId, 'Payroll', BasePayroll);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { page, limit, skip } = getPagination(req.query);
@@ -54,6 +60,11 @@ export const listPayrolls = asyncHandler(async (req, res) => {
 
 export const getPayroll = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Payroll = await resolveModel(tenantId, 'Payroll', BasePayroll);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const payroll = await Payroll.findOne({ _id: req.params.id, tenantId });
   if (!payroll) return fail(res, 'Payroll not found', 404);
 
@@ -66,6 +77,11 @@ export const getPayroll = asyncHandler(async (req, res) => {
 
 export const createPayroll = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Payroll = await resolveModel(tenantId, 'Payroll', BasePayroll);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { month } = req.body;
@@ -87,6 +103,11 @@ export const createPayroll = asyncHandler(async (req, res) => {
 
 export const processPayroll = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Payroll = await resolveModel(tenantId, 'Payroll', BasePayroll);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const payroll = await Payroll.findOne({ _id: req.params.id, tenantId });
   if (!payroll) return fail(res, 'Payroll not found', 404);
   if (payroll.status !== 'draft') return fail(res, 'Only draft payrolls can be processed', 400);
@@ -215,6 +236,11 @@ export const processPayroll = asyncHandler(async (req, res) => {
 
 export const approvePayroll = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Payroll = await resolveModel(tenantId, 'Payroll', BasePayroll);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const payroll = await Payroll.findOneAndUpdate(
     { _id: req.params.id, tenantId },
     {
@@ -232,6 +258,11 @@ export const approvePayroll = asyncHandler(async (req, res) => {
 
 export const deletePayroll = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Payroll = await resolveModel(tenantId, 'Payroll', BasePayroll);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const payroll = await Payroll.findOne({ _id: req.params.id, tenantId });
   if (!payroll) return fail(res, 'Payroll not found', 404);
   if (payroll.status === 'paid') return fail(res, 'Cannot delete paid payroll', 400);

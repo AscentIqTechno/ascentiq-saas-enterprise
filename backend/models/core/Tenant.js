@@ -27,6 +27,11 @@ const tenantSchema = new mongoose.Schema(
       font: { type: String, default: 'Inter' },
     },
 
+    dbMode: { type: String, enum: ['platform', 'byodb'], default: 'platform' },
+    dbUriEnc: { type: String, default: '' },
+    dbName: { type: String, default: '' },
+    dbStatus: { type: String, enum: ['pending', 'ready', 'failed'], default: 'pending' },
+
     isActive: { type: Boolean, default: true, index: true },
     isHrmsOrg: { type: Boolean, default: false, index: true },
     hrmsPlan: { type: String, default: null },

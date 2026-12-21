@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from 'react';
+import hrmsI18n from "../i18n";
 import { User, Mail, Phone, Briefcase, Lock, Eye, EyeOff, Check, AlertCircle, ShieldCheck } from 'lucide-react';
 import { hrmsApi } from '../../../../api/apps/hrmsApi.js';
 import { useHrmsAuth } from '../../../../context/HrmsAuthContext.jsx';
@@ -8,6 +10,7 @@ const INPUT =
   'w-full px-3 py-2 text-sm bg-background border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500';
 
 export default function MyProfile() {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const { user, tenant, updateUser } = useHrmsAuth();
 
   const [loading, setLoading] = useState(true);
@@ -117,8 +120,8 @@ export default function MyProfile() {
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-theme-text">My Profile</h1>
-        <p className="text-xs text-theme-muted mt-0.5">Manage your account details</p>
+        <h1 className="text-xl font-bold text-theme-text">{t("profile.title")}</h1>
+        <p className="text-xs text-theme-muted mt-0.5">{t("profile.subtitle")}</p>
       </div>
 
       <div className="bg-background rounded-2xl border border-theme-border p-6">
@@ -156,32 +159,32 @@ export default function MyProfile() {
           {profileOk && (
             <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700 flex items-start gap-2">
               <Check className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <span>Profile updated</span>
+              <span>{t("profile.updated")}</span>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="block md:col-span-2">
-              <span className="block text-xs font-semibold text-theme-text mb-1.5">Full name</span>
+              <span className="block text-xs font-semibold text-theme-text mb-1.5">{t("profile.fullName")}</span>
               <input value={profileForm.name} onChange={(e) => setProfileForm((f) => ({ ...f, name: e.target.value }))} className={INPUT} />
             </label>
             <label className="block">
-              <span className="block text-xs font-semibold text-theme-text mb-1.5 flex items-center gap-1"><Mail className="w-3 h-3" /> Email</span>
+              <span className="block text-xs font-semibold text-theme-text mb-1.5 flex items-center gap-1"><Mail className="w-3 h-3" />{t("profile.email")}</span>
               <input value={me?.email || ''} disabled className={`${INPUT} opacity-60 cursor-not-allowed`} />
             </label>
             <label className="block">
-              <span className="block text-xs font-semibold text-theme-text mb-1.5 flex items-center gap-1"><Phone className="w-3 h-3" /> Phone</span>
+              <span className="block text-xs font-semibold text-theme-text mb-1.5 flex items-center gap-1"><Phone className="w-3 h-3" />{t("profile.phone")}</span>
               <input value={profileForm.phone} onChange={(e) => setProfileForm((f) => ({ ...f, phone: e.target.value }))} className={INPUT} />
             </label>
             <label className="block md:col-span-2">
-              <span className="block text-xs font-semibold text-theme-text mb-1.5 flex items-center gap-1"><Briefcase className="w-3 h-3" /> Designation</span>
+              <span className="block text-xs font-semibold text-theme-text mb-1.5 flex items-center gap-1"><Briefcase className="w-3 h-3" />{t("profile.designation")}</span>
               <input value={profileForm.designation} onChange={(e) => setProfileForm((f) => ({ ...f, designation: e.target.value }))} className={INPUT} />
             </label>
           </div>
 
           <div className="flex justify-end">
             <button type="submit" disabled={savingProfile} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg disabled:opacity-50">
-              {savingProfile ? 'Saving…' : 'Save changes'}
+              {savingProfile ? t("profile.saving") : t("profile.save")}
             </button>
           </div>
         </form>
@@ -205,13 +208,13 @@ export default function MyProfile() {
           {pwOk && (
             <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700 flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <span>Password changed successfully</span>
+              <span>{t("profile.passwordChanged")}</span>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <label className="block">
-              <span className="block text-xs font-semibold text-theme-text mb-1.5">Current password</span>
+              <span className="block text-xs font-semibold text-theme-text mb-1.5">{t("profile.currentPassword")}</span>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -231,7 +234,7 @@ export default function MyProfile() {
               </div>
             </label>
             <label className="block">
-              <span className="block text-xs font-semibold text-theme-text mb-1.5">New password</span>
+              <span className="block text-xs font-semibold text-theme-text mb-1.5">{t("profile.newPassword")}</span>
               <input
                 type={showPw ? 'text' : 'password'}
                 value={pwForm.newPassword}
@@ -241,7 +244,7 @@ export default function MyProfile() {
               />
             </label>
             <label className="block">
-              <span className="block text-xs font-semibold text-theme-text mb-1.5">Confirm new password</span>
+              <span className="block text-xs font-semibold text-theme-text mb-1.5">{t("profile.confirmPassword")}</span>
               <input
                 type={showPw ? 'text' : 'password'}
                 value={pwForm.confirm}
@@ -254,7 +257,7 @@ export default function MyProfile() {
 
           <div className="flex justify-end">
             <button type="submit" disabled={savingPw} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg disabled:opacity-50">
-              {savingPw ? 'Changing…' : 'Change password'}
+              {savingPw ? t("profile.changing") : t("profile.changePassword")}
             </button>
           </div>
         </form>

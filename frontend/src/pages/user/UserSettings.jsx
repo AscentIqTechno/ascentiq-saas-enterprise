@@ -1,19 +1,50 @@
-import { useState } from 'react';
+import { useState, useEffect } from "react";
+import { tenantApi } from '../../api/tenantApi.js';
+import api from '../../api/client.js';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { User, Building2, Shield, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useTenant } from '../../hooks/useTenant.js';
 import { authApi } from '../../api/authApi.js';
 import AvatarUpload from '../../components/shared/AvatarUpload.jsx';
 
+
+function WorkspaceNotificationSection() {
+  const { t } = useTranslation();
+  const [apps, setApps] = useState([]);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [targetApps, setTargetApps] = useState(["all"]);
+  const [sending, setSending] = useState(false);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => { (async () => { try { const res = await tenantApi.listActiveApps();
+        const d = res?.data?.data || res?.data || res || [];
+        const list = Array.isArray(d) ? d : (Array.isArray(d.apps) ? d.apps : (Array.isArray(d.items) ? d.items : []));
+        setApps(list.map((a) => (typeof a === "string" ? a : a.appSlug || a.slug || a.key || a.id)).filter(Boolean));
+      } catch (e) {}
+    })();
+  }, []);
+  const toggleApp = (slug) => { if (slug === "all") return setTargetApps(["all"]); const next = targetApps.includes("all") ? [slug] : targetApps.includes(slug) ? targetApps.filter((s) => s !== slug) : [...targetApps, slug]; setTargetApps(next.length ? next : ["all"]); };
+  const send = async () => { setSending(true); setMsg(null); try { await api.post("/notifications/send", { title, body, targetApps }); setMsg({ ok: true, text: t("workspaceNotify.sent") }); setTitle(""); setBody(""); setTargetApps(["all"]); } catch(e) { setMsg({ ok: false, text: e?.response?.data?.message || t("workspaceNotify.failed") }); } finally { setSending(false); } };
+  return (<div className="bg-background rounded-2xl border border-theme-border p-6 space-y-4 mt-6">
+    <div><h3 className="text-base font-bold text-theme-text">{t("workspaceNotify.title")}</h3><p className="text-xs text-theme-muted mt-0.5">{t("workspaceNotify.subtitle")}</p></div>
+    <div><label className="block text-xs font-semibold text-theme-text mb-1.5">{t("workspaceNotify.targetApps")}</label><div className="flex flex-wrap gap-2"><button type="button" onClick={() => toggleApp("all")} className={`px-3 py-1.5 text-xs rounded-full border ${targetApps.includes("all") ? "bg-blue-500 text-white border-blue-500" : "bg-background text-theme-muted border-theme-border"}`}>{t("workspaceNotify.allApps")}</button>{apps.map((slug) => (<button key={slug} type="button" onClick={() => toggleApp(slug)} className={`px-3 py-1.5 text-xs rounded-full border ${targetApps.includes(slug) ? "bg-blue-500 text-white border-blue-500" : "bg-background text-theme-muted border-theme-border"}`}>{slug}</button>))}</div></div>
+    <div><label className="block text-xs font-semibold text-theme-text mb-1.5">{t("workspaceNotify.titleLabel")}</label><input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 border border-theme-border rounded-lg text-sm" placeholder={t("workspaceNotify.titlePlaceholder")} /></div>
+    <div><label className="block text-xs font-semibold text-theme-text mb-1.5">{t("workspaceNotify.messageLabel")}</label><textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} className="w-full px-3 py-2 border border-theme-border rounded-lg text-sm" placeholder={t("workspaceNotify.messagePlaceholder")} /></div>
+    {msg && <div className={`text-sm ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</div>}
+    <button type="button" disabled={sending || !title} onClick={send} className="px-5 py-2.5 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-lg disabled:opacity-50">{sending ? t("workspaceNotify.sending") : t("workspaceNotify.send")}</button>
+  </div>);
+}
+
 export default function UserSettings() {
+  const { t } = useTranslation();
   const { user, updateUser, logout } = useAuth();
   const { currentTenant } = useTenant();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('profile');
 
-  // Profile form
   const [form, setForm] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
@@ -21,7 +52,6 @@ export default function UserSettings() {
   });
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Password form
   const [pwdForm, setPwdForm] = useState({
     oldPassword: '',
     newPassword: '',
@@ -52,9 +82,9 @@ export default function UserSettings() {
       });
       const updatedUser = res?.data?.user || res?.user;
       if (updatedUser) updateUser?.(updatedUser);
-      flash('Profile updated successfully');
+      flash(t('settings.profileUpdated'));
     } catch (err) {
-      flash(err?.response?.data?.message || 'Save failed', true);
+      flash(err?.response?.data?.message || t('settings.saveFailed'), true);
     } finally {
       setSavingProfile(false);
     }
@@ -62,11 +92,11 @@ export default function UserSettings() {
 
   const handleChangePassword = async () => {
     if (pwdForm.newPassword !== pwdForm.confirmPassword) {
-      flash('Passwords do not match', true);
+      flash(t('settings.passwordsDontMatch'), true);
       return;
     }
     if (pwdForm.newPassword.length < 8) {
-      flash('Password must be at least 8 characters', true);
+      flash(t('settings.passwordMin'), true);
       return;
     }
     setSavingPwd(true);
@@ -76,39 +106,39 @@ export default function UserSettings() {
         newPassword: pwdForm.newPassword,
       });
       setPwdForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
-      flash('Password changed successfully');
+      flash(t('settings.passwordChanged'));
     } catch (err) {
-      flash(err?.response?.data?.message || 'Password change failed', true);
+      flash(err?.response?.data?.message || t('settings.passwordFailed'), true);
     } finally {
       setSavingPwd(false);
     }
   };
 
   const handleDeleteAccount = async () => {
-    if (!window.confirm('Delete your account? This cannot be undone.')) return;
+    if (!window.confirm(t('settings.deleteConfirm'))) return;
     setDeleting(true);
     try {
       await authApi.deleteAccount();
       await logout?.();
       navigate('/');
     } catch (err) {
-      flash(err?.response?.data?.message || 'Delete failed', true);
+      flash(err?.response?.data?.message || t('settings.deleteFailed'), true);
       setDeleting(false);
     }
   };
 
   const TABS = [
-    { id: 'profile', label: 'Profile', icon: User },
-    { id: 'workspace', label: 'Workspace', icon: Building2 },
-    { id: 'security', label: 'Security', icon: Shield },
-    { id: 'danger', label: 'Danger Zone', icon: AlertTriangle },
+    { id: 'profile', label: t('settings.profile'), icon: User },
+    { id: 'workspace', label: t('settings.workspace'), icon: Building2 },
+    { id: 'security', label: t('settings.security'), icon: Shield },
+    { id: 'danger', label: t('settings.dangerZone'), icon: AlertTriangle },
   ];
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-theme-text mb-1">Settings</h1>
-        <p className="text-sm text-theme-muted">Manage your profile and preferences</p>
+        <h1 className="text-3xl font-bold text-theme-text mb-1">{t('settings.title')}</h1>
+        <p className="text-sm text-theme-muted">{t('settings.subtitle')}</p>
       </div>
 
       {error && (
@@ -122,16 +152,15 @@ export default function UserSettings() {
         </div>
       )}
 
-      {/* Tabs */}
       <div className="border-b border-theme-border">
         <div className="flex gap-1 overflow-x-auto">
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const isActive = activeTab === t.id;
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
             return (
               <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id)}
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition whitespace-nowrap ${
                   isActive
                     ? 'border-secondary text-theme-text'
@@ -139,22 +168,20 @@ export default function UserSettings() {
                 }`}
               >
                 <Icon className="w-4 h-4" />
-                {t.label}
+                {tab.label}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Tab content */}
       <div className="bg-background rounded-2xl border border-theme-border shadow-sm overflow-hidden">
 
-        {/* ── PROFILE ── */}
         {activeTab === 'profile' && (
           <>
             <div className="p-6 space-y-6">
               <div>
-                <label className="block text-sm font-medium text-theme-text mb-3">Profile Picture</label>
+                <label className="block text-sm font-medium text-theme-text mb-3">{t('settings.profilePicture')}</label>
                 <AvatarUpload
                   currentAvatar={user?.avatar}
                   name={user?.name}
@@ -163,7 +190,7 @@ export default function UserSettings() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-theme-text mb-1.5">Full Name</label>
+                <label className="block text-sm font-medium text-theme-text mb-1.5">{t('settings.fullName')}</label>
                 <input
                   value={form.name}
                   onChange={(e) => set('name', e.target.value)}
@@ -173,8 +200,8 @@ export default function UserSettings() {
 
               <div>
                 <label className="block text-sm font-medium text-theme-text mb-1.5">
-                  Email
-                  <span className="ml-2 text-xs font-normal text-theme-muted">read only</span>
+                  {t('settings.email')}
+                  <span className="ml-2 text-xs font-normal text-theme-muted">{t('settings.readOnly')}</span>
                 </label>
                 <input
                   value={user?.email || ''}
@@ -185,7 +212,7 @@ export default function UserSettings() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-medium text-theme-text mb-1.5">Phone</label>
+                  <label className="block text-sm font-medium text-theme-text mb-1.5">{t('settings.phone')}</label>
                   <input
                     value={form.phone || ''}
                     onChange={(e) => set('phone', e.target.value)}
@@ -194,7 +221,7 @@ export default function UserSettings() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-theme-text mb-1.5">Timezone</label>
+                  <label className="block text-sm font-medium text-theme-text mb-1.5">{t('settings.timezone')}</label>
                   <select
                     value={form.timezone}
                     onChange={(e) => set('timezone', e.target.value)}
@@ -216,22 +243,22 @@ export default function UserSettings() {
                 disabled={savingProfile}
                 className="px-6 py-2.5 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-lg disabled:opacity-50"
               >
-                {savingProfile ? 'Saving…' : 'Save Changes'}
+                {savingProfile ? t('settings.saving') : t('settings.saveChanges')}
               </button>
             </div>
           </>
         )}
 
-        {/* ── WORKSPACE ── */}
         {activeTab === 'workspace' && (
-          <div className="p-6 space-y-4">
+          <>
+            <div className="p-6 space-y-4">
             <div className="flex items-start gap-4">
               <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-2xl font-bold text-white">
                 {(currentTenant?.name || 'W').charAt(0).toUpperCase()}
               </div>
               <div className="flex-1">
                 <h3 className="text-base font-semibold text-theme-text mb-0.5">
-                  {currentTenant?.name || 'My Workspace'}
+                  {currentTenant?.name || t('settings.myWorkspace')}
                 </h3>
                 <p className="text-xs text-theme-muted">{currentTenant?.slug || 'workspace'}</p>
               </div>
@@ -239,20 +266,23 @@ export default function UserSettings() {
 
             <div className="pt-4 border-t border-theme-border">
               <p className="text-sm text-theme-muted">
-                Workspace settings (rename, branding, logo) will be available soon.
+                {t('settings.workspaceSettingsSoon')}
               </p>
             </div>
           </div>
+            <div className="px-6 pb-6">
+              <WorkspaceNotificationSection />
+            </div>
+          </>
         )}
 
-        {/* ── SECURITY ── */}
         {activeTab === 'security' && (
           <>
             <div className="p-6 space-y-5">
-              <h3 className="text-sm font-semibold text-theme-text">Change Password</h3>
+              <h3 className="text-sm font-semibold text-theme-text">{t('settings.changePassword')}</h3>
 
               <div>
-                <label className="block text-sm font-medium text-theme-text mb-1.5">Current Password</label>
+                <label className="block text-sm font-medium text-theme-text mb-1.5">{t('settings.currentPassword')}</label>
                 <input
                   type="password"
                   value={pwdForm.oldPassword}
@@ -263,17 +293,17 @@ export default function UserSettings() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-medium text-theme-text mb-1.5">New Password</label>
+                  <label className="block text-sm font-medium text-theme-text mb-1.5">{t('settings.newPassword')}</label>
                   <input
                     type="password"
                     value={pwdForm.newPassword}
                     onChange={(e) => setPwd('newPassword', e.target.value)}
-                    placeholder="Min 8 characters"
+                    placeholder={t('settings.newPasswordPlaceholder')}
                     className="w-full px-3.5 py-2.5 border border-theme-border rounded-lg text-sm focus:border-secondary focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-theme-text mb-1.5">Confirm Password</label>
+                  <label className="block text-sm font-medium text-theme-text mb-1.5">{t('settings.confirmPassword')}</label>
                   <input
                     type="password"
                     value={pwdForm.confirmPassword}
@@ -290,13 +320,12 @@ export default function UserSettings() {
                 disabled={savingPwd || !pwdForm.oldPassword || !pwdForm.newPassword}
                 className="px-6 py-2.5 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-lg disabled:opacity-50"
               >
-                {savingPwd ? 'Updating…' : 'Update Password'}
+                {savingPwd ? t('settings.updating') : t('settings.updatePassword')}
               </button>
             </div>
           </>
         )}
 
-        {/* ── DANGER ── */}
         {activeTab === 'danger' && (
           <div className="p-6">
             <div className="flex items-start gap-4">
@@ -304,16 +333,16 @@ export default function UserSettings() {
                 <AlertTriangle className="w-5 h-5 text-red-600" />
               </div>
               <div className="flex-1">
-                <h3 className="text-sm font-semibold text-theme-text mb-1">Delete Account</h3>
+                <h3 className="text-sm font-semibold text-theme-text mb-1">{t('settings.deleteAccount')}</h3>
                 <p className="text-xs text-theme-muted mb-4">
-                  Once deleted, you'll be logged out and your account will be soft-deleted. This action cannot be undone.
+                  {t('settings.deleteDesc')}
                 </p>
                 <button
                   onClick={handleDeleteAccount}
                   disabled={deleting}
                   className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg disabled:opacity-50"
                 >
-                  {deleting ? 'Deleting…' : 'Delete My Account'}
+                  {deleting ? t('settings.deleting') : t('settings.deleteMyAccount')}
                 </button>
               </div>
             </div>

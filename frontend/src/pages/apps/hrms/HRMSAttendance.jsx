@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import hrmsI18n from "./i18n";
 import { useEffect, useState, useCallback } from 'react';
 import {
   Calendar, AlertCircle, Users, UserCheck, UserX, Clock, Coffee,
@@ -7,10 +9,10 @@ import { hrmsApi } from '../../../api/apps/hrmsApi.js';
 import Spinner from '../../../components/shared/Spinner.jsx';
 
 const STATUS_STYLES = {
-  present:          { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Present' },
-  absent:           { cls: 'bg-red-50 text-red-700 border-red-200',             label: 'Absent' },
-  half_day:         { cls: 'bg-amber-50 text-amber-700 border-amber-200',       label: 'Half day' },
-  leave:            { cls: 'bg-blue-50 text-blue-700 border-blue-200',          label: 'Leave' },
+  present:          { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', labelKey: "attendance.present" },
+  absent:           { cls: 'bg-red-50 text-red-700 border-red-200',             labelKey: "attendance.absent" },
+  half_day:         { cls: 'bg-amber-50 text-amber-700 border-amber-200',       labelKey: "attendance.halfDay" },
+  leave:            { cls: 'bg-blue-50 text-blue-700 border-blue-200',          labelKey: "attendance.leave" },
   holiday:          { cls: 'bg-purple-50 text-purple-700 border-purple-200',    label: 'Holiday' },
   weekend:          { cls: 'bg-gray-100 text-gray-600 border-gray-200',         label: 'Weekend' },
   work_from_home:   { cls: 'bg-sky-50 text-sky-700 border-sky-200',             label: 'WFH' },
@@ -33,6 +35,7 @@ const thisMonth = () => {
 };
 
 export default function HRMSAttendance() {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [tab, setTab] = useState('today');
 
   // ── Today tab state ─────────────────────────────────
@@ -121,13 +124,13 @@ export default function HRMSAttendance() {
   const monthPages = Math.max(1, Math.ceil(monthTotal / monthLimit));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5">
+    <div className="max-w-6xl mx-auto space-y-5 px-6 py-5">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-theme-text">Attendance</h1>
+          <h1 className="text-xl font-bold text-theme-text">{t("pages.attendance")}</h1>
           <p className="text-xs text-theme-muted mt-0.5">
-            {tab === 'today' ? `${todayTotal} records for ${fmtDate(date)}` : `${monthTotal} records`}
+            {tab === 'today' ? t("attendance.recordsFor", { count: todayTotal, date: fmtDate(date) }) : t("attendance.monthRecords", { count: monthTotal })}
           </p>
         </div>
 
@@ -137,7 +140,7 @@ export default function HRMSAttendance() {
             onChange={(e) => { setEmployeeFilter(e.target.value); setMonthPage(1); }}
             className="px-3 py-2 text-sm bg-background-alt border border-theme-border rounded-lg"
           >
-            <option value="">All employees</option>
+            <option value="">{t("attendance.allEmployees")}</option>
             {employees.map((e) => (
               <option key={e._id} value={e._id}>
                 {e.firstName} {e.lastName}
@@ -204,7 +207,7 @@ export default function HRMSAttendance() {
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="text-lg font-bold text-theme-text">{summary[s] || 0}</div>
-                    <div className="text-[11px] uppercase tracking-wide text-theme-muted font-semibold">{st.label}</div>
+                    <div className="text-[11px] uppercase tracking-wide text-theme-muted font-semibold">{t(st.labelKey)}</div>
                   </div>
                 );
               })}
@@ -217,24 +220,24 @@ export default function HRMSAttendance() {
                 <div className="py-16 text-center">
                   <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
                   <p className="text-sm text-theme-muted mb-4">{todayError}</p>
-                  <button onClick={loadToday} className="text-sm font-semibold text-blue-600">Retry</button>
+                  <button onClick={loadToday} className="text-sm font-semibold text-blue-600">{t("attendance.retry")}</button>
                 </div>
               ) : todayItems.length === 0 ? (
                 <div className="py-16 text-center">
                   <Calendar className="w-12 h-12 text-theme-muted mx-auto mb-3 opacity-50" />
-                  <p className="text-sm font-semibold text-theme-text">No attendance on {fmtDate(date)}</p>
-                  <p className="text-xs text-theme-muted mt-1">Employees punch in from their dashboard — records appear here</p>
+                  <p className="text-sm font-semibold text-theme-text">{t("attendance.noAttendance", { date: fmtDate(date) })}</p>
+                  <p className="text-xs text-theme-muted mt-1">{t("attendance.emptyHint")}</p>
                 </div>
               ) : (
                 <table className="w-full text-sm">
                   <thead className="bg-background-alt text-xs uppercase tracking-wider text-theme-muted">
                     <tr>
-                      <th className="text-left px-5 py-3 font-semibold">Employee</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colEmployee")}</th>
                       <th className="text-left px-5 py-3 font-semibold">ID</th>
-                      <th className="text-left px-5 py-3 font-semibold">Status</th>
-                      <th className="text-left px-5 py-3 font-semibold">Check-in</th>
-                      <th className="text-left px-5 py-3 font-semibold">Check-out</th>
-                      <th className="text-left px-5 py-3 font-semibold">Hours</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colStatus")}</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colCheckIn")}</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colCheckOut")}</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colHours")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-theme-border">
@@ -250,7 +253,7 @@ export default function HRMSAttendance() {
                           </td>
                           <td className="px-5 py-3">
                             <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${st.cls}`}>
-                              {st.label}
+                              {t(st.labelKey)}
                             </span>
                           </td>
                           <td className="px-5 py-3 text-theme-muted text-xs">{r.checkIn || '—'}</td>
@@ -277,24 +280,24 @@ export default function HRMSAttendance() {
               <div className="py-16 text-center">
                 <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
                 <p className="text-sm text-theme-muted mb-4">{monthError}</p>
-                <button onClick={loadMonth} className="text-sm font-semibold text-blue-600">Retry</button>
+                <button onClick={loadMonth} className="text-sm font-semibold text-blue-600">{t("attendance.retry")}</button>
               </div>
             ) : monthItems.length === 0 ? (
               <div className="py-16 text-center">
                 <Calendar className="w-12 h-12 text-theme-muted mx-auto mb-3 opacity-50" />
-                <p className="text-sm font-semibold text-theme-text">No records for {month}</p>
+                <p className="text-sm font-semibold text-theme-text">{t("attendance.noRecordsForMonth", { month })}</p>
               </div>
             ) : (
               <>
                 <table className="w-full text-sm">
                   <thead className="bg-background-alt text-xs uppercase tracking-wider text-theme-muted">
                     <tr>
-                      <th className="text-left px-5 py-3 font-semibold">Date</th>
-                      <th className="text-left px-5 py-3 font-semibold">Employee</th>
-                      <th className="text-left px-5 py-3 font-semibold">Status</th>
-                      <th className="text-left px-5 py-3 font-semibold">Check-in</th>
-                      <th className="text-left px-5 py-3 font-semibold">Check-out</th>
-                      <th className="text-left px-5 py-3 font-semibold">Hours</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colDate")}</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colEmployee")}</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colStatus")}</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colCheckIn")}</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colCheckOut")}</th>
+                      <th className="text-left px-5 py-3 font-semibold">{t("attendance.colHours")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-theme-border">
@@ -311,7 +314,7 @@ export default function HRMSAttendance() {
                           </td>
                           <td className="px-5 py-3">
                             <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${st.cls}`}>
-                              {st.label}
+                              {t(st.labelKey)}
                             </span>
                           </td>
                           <td className="px-5 py-3 text-theme-muted text-xs">{r.checkIn || '—'}</td>
