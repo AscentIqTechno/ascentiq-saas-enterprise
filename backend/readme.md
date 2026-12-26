@@ -156,7 +156,7 @@ frontend/src/
 Master Admin (already works)
 text
 URL:      http://localhost:5173/login
-Email:    admin@ascentiq.com
+Email:    ascentiqtechno@gmail.com
 Password: admin123
 → Lands on /admin
 
@@ -176,7 +176,7 @@ Try this one first. It should already work.
 │  ├─ URL:  /login                                            │
 │  ├─ Used by: Tenant admins, master admins                   │
 │  ├─ Token: access_token in localStorage                     │
-│  └─ Test: admin@ascentiq.com / admin123                     │
+│  └─ Test: ascentiqtechno@gmail.com / admin123                     │
 │                                                             │
 │  HRMS AUTH (new standalone)                                 │
 │  ├─ URL:  /apps/hrms/login                                  │

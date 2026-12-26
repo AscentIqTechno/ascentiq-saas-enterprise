@@ -3,6 +3,7 @@ import hrmsAuthRoutes from './auth.routes.js';
 import uploadRoutes from './upload.routes.js';
 import { verifyHrmsAuth, requireHrmsAdmin, requireHrmsViewer, requireHrmsWrite, requireHrmsFinance, requireHrmsHr } from '../../../middleware/hrmsAuth.js';
 import { enforceSubscription } from '../../../middleware/enforceSubscription.js';
+import { requireApp } from '../../../middleware/requireApp.js';
 import { uploadSingle } from '../../../middleware/upload.js';
 
 import {
@@ -39,6 +40,7 @@ router.use('/auth', hrmsAuthRoutes);
 
 // ═══ Protected routes ═══
 router.use(verifyHrmsAuth);
+router.use(requireApp('ascentiq-hrms'));
 router.use(enforceSubscription('ascentiq-hrms'));
 
 // ═══ UPLOADS — avatar + documents ═══
@@ -369,7 +371,7 @@ router.post('/settings/payout/test',
 router.get('/reports/:reportId', requireHrmsViewer, getReport);
 
 // ═══ SETTINGS — Company logo ═══
-router.post('/settings/logo', requireHrmsAdmin, uploadSingle('file', 3), uploadCompanyLogo);
-router.delete('/settings/logo', requireHrmsAdmin, deleteCompanyLogo);
+router.post('/settings/logo', verifyHrmsAuth, requireHrmsAdmin, uploadSingle('file', 3), uploadCompanyLogo);
+router.delete('/settings/logo', verifyHrmsAuth, requireHrmsAdmin, deleteCompanyLogo);
 
 export default router;

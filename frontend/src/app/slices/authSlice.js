@@ -75,6 +75,7 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.bootstrapped = true;
       state.error = null;
+      state.loading = false;
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(REFRESH_KEY);
       localStorage.removeItem(SESSION_KEY);

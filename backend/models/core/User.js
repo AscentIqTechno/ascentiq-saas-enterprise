@@ -11,6 +11,7 @@ const membershipSchema = new mongoose.Schema(
   {
     tenantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant', required: true },
     role: { type: String, enum: TENANT_ROLE_VALUES, default: 'tenant_staff' },
+    apps: { type: [{ appSlug: { type: String }, role: { type: String, default: 'app_admin' } }], default: [] },
     joinedAt: { type: Date, default: Date.now },
     invitedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },

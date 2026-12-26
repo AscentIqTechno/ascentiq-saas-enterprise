@@ -17,15 +17,44 @@ const tenantSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    oldSlugs: { type: [String], default: [], index: true },
     ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: false, index: true },
 
     activeApps: { type: [activeAppSchema], default: [] },
 
+    integrations: {
+      smtp: {
+        mode: { type: String, enum: ["platform", "own"], default: "platform" },
+        url: { type: String, default: "" },
+        fromEmail: { type: String, default: "" },
+        fromName: { type: String, default: "" },
+      },
+      sftp: {
+        mode: { type: String, enum: ["platform", "own"], default: "platform" },
+        host: { type: String, default: "" },
+        port: { type: Number, default: 22 },
+        username: { type: String, default: "" },
+        passwordOrKey: { type: String, default: "" },
+      },
+      storage: {
+        mode: { type: String, enum: ["platform", "own"], default: "platform" },
+        provider: { type: String, default: "cloudinary" },
+        cloudName: { type: String, default: "" },
+        apiKey: { type: String, default: "" },
+        apiSecret: { type: String, default: "" },
+        folder: { type: String, default: "" },
+      },
+    },
     branding: {
       logoUrl: { type: String, default: '' },
       primaryColor: { type: String, default: '#22C79A' },
       font: { type: String, default: 'Inter' },
     },
+
+    dbMode: { type: String, enum: ['platform', 'byodb'], default: 'platform' },
+    dbUriEnc: { type: String, default: '' },
+    dbName: { type: String, default: '' },
+    dbStatus: { type: String, enum: ['pending', 'ready', 'failed'], default: 'pending' },
 
     isActive: { type: Boolean, default: true, index: true },
     isHrmsOrg: { type: Boolean, default: false, index: true },

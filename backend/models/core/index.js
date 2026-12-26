@@ -17,3 +17,4 @@ export { Site } from './Site.js';
 export { Template } from './Template.js';
 export { App } from './App.js';
 export { PlatformSetting } from './PlatformSetting.js';
+export { Invitation } from './Invitation.js';

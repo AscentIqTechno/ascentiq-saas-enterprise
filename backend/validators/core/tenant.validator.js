@@ -17,6 +17,7 @@ export const inviteStaffSchema = z.object({
   email: z.string().trim().toLowerCase().email('Invalid email'),
   name: z.string().trim().min(2).max(80).optional(),
   role: z.enum(ALL_TENANT_ROLES).default('tenant_staff'),
+  appSlugs: z.array(z.string().trim().min(1)).optional().default([]),
 });
 
 export const activateAppSchema = z.object({

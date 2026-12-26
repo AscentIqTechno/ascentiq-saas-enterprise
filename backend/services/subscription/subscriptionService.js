@@ -27,6 +27,7 @@ export async function activateTenantApp(tenantId, appSlug, planSlug, subscriptio
     });
   }
   await tenant.save();
+
   return tenant;
 }
 

@@ -19,4 +19,8 @@ export const tenantApi = {
   listMembers: () => unwrap(api.get('/tenants/current/members')),
   inviteMember: (payload) => unwrap(api.post('/tenants/current/members', payload)),
   removeMember: (userId) => unwrap(api.delete(`/tenants/current/members/${userId}`)),
+  resetMemberPassword: (userId) => unwrap(api.post(`/tenants/current/members/${userId}/reset-password`)),
+  toggleMemberActive: (userId, isActive) => unwrap(api.patch(`/tenants/current/members/${userId}/active`, { isActive })),
+  listInvitations: () => unwrap(api.get('/tenants/current/invitations')),
+  revokeInvitation: (id) => unwrap(api.delete(`/tenants/current/invitations/${id}`)),
 };

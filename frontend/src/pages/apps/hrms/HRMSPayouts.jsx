@@ -244,7 +244,7 @@ export default function HRMSPayouts() {
                               Retry
                             </button>
                           ) : (
-                            <button onClick={() => navigate(`/apps/hrms/dashboard/salary-slips`)} className="text-xs font-semibold text-blue-600 hover:underline">
+                            <button onClick={() => navigate`/apps/${tenantSlug}/${appSlug}/dashboard/salary-slips`} className="text-xs font-semibold text-blue-600 hover:underline">
                               Open slip
                             </button>
                           )}

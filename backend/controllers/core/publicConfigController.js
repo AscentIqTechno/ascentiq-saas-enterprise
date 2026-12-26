@@ -8,13 +8,42 @@ import { CMS_KEYS } from '../../config/constants.js';
 import { ok } from '../../utils/apiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 
+const SUPPORTED = ['en', 'zh', 'ja', 'hi'];
+
+const applyLocale = (doc, locale) => {
+  if (locale === 'en' || !doc?.translations?.[locale]) return doc;
+  const tr = doc.translations[locale];
+  return {
+    ...doc,
+    name: tr.name || doc.name,
+    tagline: tr.tagline || doc.tagline,
+    description: tr.description || doc.description,
+    pricingLabel: tr.pricingLabel || doc.pricingLabel,
+    badge: tr.badge || doc.badge,
+    features: tr.features || doc.features,
+  };
+};
+
 export const getPublicConfig = asyncHandler(async (req, res) => {
-  const locale = req.query.locale || 'en';
+  let locale = (req.query.locale || 'en').toLowerCase();
+  if (!SUPPORTED.includes(locale)) locale = 'en';
+
   const productLimit = Math.min(Number(req.query.productLimit) || 50, 100);
 
+  const fetchContent = async (key, loc) =>
+    SiteContent.findOne({ key, locale: loc }).lean();
+
+  const fetchWithFallback = async (key) => {
+    let doc = await fetchContent(key, locale);
+    if (!doc && locale !== 'en') {
+      doc = await fetchContent(key, 'en');
+    }
+    return doc;
+  };
+
   const [content, themePage, categories, products, templates, settings] = await Promise.all([
-    SiteContent.findOne({ key: CMS_KEYS.HOMEPAGE, locale }).lean(),
-    SiteContent.findOne({ key: CMS_KEYS.THEME || 'theme', locale }).lean(),
+    fetchWithFallback(CMS_KEYS.HOMEPAGE),
+    fetchWithFallback(CMS_KEYS.THEME || 'theme'),
     Category.find({ isActive: true }).sort({ sortOrder: 1 }).lean(),
     Product.find({ isActive: true }).sort({ sortOrder: 1 }).limit(productLimit).lean(),
     Template.find({ status: 'published' }).sort({ sortOrder: 1 }).limit(20).lean(),
@@ -22,18 +51,20 @@ export const getPublicConfig = asyncHandler(async (req, res) => {
   ]);
 
   const live = content?.isPublished ? content.published : content?.draft || {};
-  // Read theme from dedicated theme page (fallback to homepage.theme for backwards compatibility)
   const themeLive = themePage?.isPublished ? themePage.published : themePage?.draft || {};
   const theme = Object.keys(themeLive).length > 0 ? themeLive : (live.theme || {});
 
-  const groupedCategories = categories
+  const locCategories = categories.map((c) => applyLocale(c, locale));
+  const locProducts = products.map((p) => applyLocale(p, locale));
+
+  const groupedCategories = locCategories
     .map((c) => ({
       ...c,
-      products: products.filter((p) => p.category === c.slug),
+      products: locProducts.filter((p) => p.category === c.slug),
     }))
-    .filter((c) => c.products.length > 0);  // Hide empty categories
+    .filter((c) => c.products.length > 0);
 
-  const featured = products.filter((p) => p.isFeatured).slice(0, 8);
+  const featured = locProducts.filter((p) => p.isFeatured).slice(0, 8);
 
   return ok(res, {
     platform: {

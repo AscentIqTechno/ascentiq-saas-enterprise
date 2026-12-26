@@ -1,7 +1,8 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { fail } from '../../../utils/apiResponse.js';
-import { SalarySlip } from '../../../models/apps/ascentiq-hrms/SalarySlip.js';
-import { HrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
+import { SalarySlip as BaseSalarySlip } from '../../../models/apps/ascentiq-hrms/SalarySlip.js';
+import { HrmsSetting as BaseHrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 
@@ -215,6 +216,8 @@ const handlers = {
 // ════════════════════════════════════════════════════════════════════
 export const getReport = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { reportId } = req.params;

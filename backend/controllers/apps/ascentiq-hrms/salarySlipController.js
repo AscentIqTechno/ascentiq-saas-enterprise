@@ -1,16 +1,20 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, fail, paginated } from '../../../utils/apiResponse.js';
 import { getPagination, getSort } from '../../../utils/pagination.js';
-import { SalarySlip } from '../../../models/apps/ascentiq-hrms/SalarySlip.js';
-import { Employee } from '../../../models/apps/ascentiq-hrms/Employee.js';
+import { SalarySlip as BaseSalarySlip } from '../../../models/apps/ascentiq-hrms/SalarySlip.js';
+import { Employee as BaseEmployee } from '../../../models/apps/ascentiq-hrms/Employee.js';
 import { createPayout } from '../../../services/payments/razorpayxService.js';
-import { HrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
+import { HrmsSetting as BaseHrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
 import { generateAndStorePayslip } from '../../../services/payslip/payslipGenerator.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 
 export const listSlips = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { page, limit, skip } = getPagination(req.query);
@@ -36,6 +40,9 @@ export const listSlips = asyncHandler(async (req, res) => {
 
 export const getSlip = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const slip = await SalarySlip.findOne({ _id: req.params.id, tenantId })
     .populate('employee', 'firstName lastName employeeId email');
   if (!slip) return fail(res, 'Salary slip not found', 404);
@@ -44,6 +51,9 @@ export const getSlip = asyncHandler(async (req, res) => {
 
 export const markPaid = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const slip = await SalarySlip.findOneAndUpdate(
     { _id: req.params.id, tenantId },
     {
@@ -62,6 +72,9 @@ export const markPaid = asyncHandler(async (req, res) => {
 
 export const deleteSlip = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const slip = await SalarySlip.findOneAndUpdate(
     { _id: req.params.id, tenantId },
     { $set: { isActive: false } },
@@ -76,6 +89,9 @@ export const deleteSlip = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const getMySlips = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const employeeId = req.hrmsUser?.employeeId;
 
   if (!employeeId) {
@@ -104,6 +120,9 @@ export const getMySlips = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const payViaRazorpayX = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const slip = await SalarySlip.findOne({ _id: req.params.id, tenantId, isActive: true });
@@ -161,6 +180,9 @@ export const payViaRazorpayX = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const paySlipsBulk = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { ids } = req.body || {};
@@ -258,6 +280,9 @@ export const paySlipsBulk = asyncHandler(async (req, res) => {
 
 export const generatePayslipPdf = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   const slip = await SalarySlip.findOne({ _id: req.params.id, tenantId, isActive: true });
   if (!slip) return fail(res, 'Salary slip not found', 404);
 
@@ -283,6 +308,9 @@ export const generatePayslipPdf = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const listPayouts = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { page, limit, skip } = getPagination(req.query);
@@ -328,6 +356,9 @@ export const listPayouts = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const retryPayout = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const SalarySlip = await resolveModel(tenantId, 'SalarySlip', BaseSalarySlip);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const slip = await SalarySlip.findOne({ _id: req.params.id, tenantId, isActive: true });

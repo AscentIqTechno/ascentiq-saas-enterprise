@@ -1,14 +1,16 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, created, fail, paginated } from '../../../utils/apiResponse.js';
 import { getPagination, getSort } from '../../../utils/pagination.js';
-import { Employee } from '../../../models/apps/ascentiq-hrms/Employee.js';
-import { Department } from '../../../models/apps/ascentiq-hrms/Department.js';
-import { HrmsUser } from '../../../models/apps/ascentiq-hrms/HrmsUser.js';
+import { Employee as BaseEmployee } from '../../../models/apps/ascentiq-hrms/Employee.js';
+import { Department as BaseDepartment } from '../../../models/apps/ascentiq-hrms/Department.js';
+import { HrmsUser as BaseHrmsUser } from '../../../models/apps/ascentiq-hrms/HrmsUser.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 
 // Generate next employee ID
 async function nextEmployeeId(tenantId) {
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const last = await Employee.findOne({ tenantId }).sort({ createdAt: -1 });
   if (!last || !last.employeeId) return 'EMP-001';
   const match = last.employeeId.match(/EMP-(\d+)/);
@@ -19,6 +21,9 @@ async function nextEmployeeId(tenantId) {
 
 export const listEmployees = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Department = await resolveModel(tenantId, 'Department', BaseDepartment);
+  const HrmsUser = await resolveModel(tenantId, 'HrmsUser', BaseHrmsUser);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { page, limit, skip } = getPagination(req.query);
@@ -54,6 +59,9 @@ export const listEmployees = asyncHandler(async (req, res) => {
 
 export const getEmployee = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Department = await resolveModel(tenantId, 'Department', BaseDepartment);
+  const HrmsUser = await resolveModel(tenantId, 'HrmsUser', BaseHrmsUser);
   const employee = await Employee.findOne({ _id: req.params.id, tenantId })
     .populate('department', 'name code')
     .populate('manager', 'firstName lastName employeeId')
@@ -70,6 +78,9 @@ export const getEmployee = asyncHandler(async (req, res) => {
  */
 export const createEmployee = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Department = await resolveModel(tenantId, 'Department', BaseDepartment);
+  const HrmsUser = await resolveModel(tenantId, 'HrmsUser', BaseHrmsUser);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const {
@@ -143,6 +154,9 @@ export const createEmployee = asyncHandler(async (req, res) => {
 
 export const updateEmployee = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Department = await resolveModel(tenantId, 'Department', BaseDepartment);
+  const HrmsUser = await resolveModel(tenantId, 'HrmsUser', BaseHrmsUser);
 
   // Never allow credential fields to leak into Employee updates
   const { loginPassword, loginEmail, loginRole, ...updates } = req.body;
@@ -178,6 +192,9 @@ export const updateEmployee = asyncHandler(async (req, res) => {
 
 export const deleteEmployee = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Department = await resolveModel(tenantId, 'Department', BaseDepartment);
+  const HrmsUser = await resolveModel(tenantId, 'HrmsUser', BaseHrmsUser);
   const employee = await Employee.findOneAndUpdate(
     { _id: req.params.id, tenantId },
     { $set: { isActive: false, deletedAt: new Date(), updatedBy: req.hrmsUser._id } },
@@ -189,12 +206,18 @@ export const deleteEmployee = asyncHandler(async (req, res) => {
 
 export const getNextEmployeeId = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Department = await resolveModel(tenantId, 'Department', BaseDepartment);
+  const HrmsUser = await resolveModel(tenantId, 'HrmsUser', BaseHrmsUser);
   const id = await nextEmployeeId(tenantId);
   return ok(res, { employeeId: id });
 });
 
 export const getEmployeeStats = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
+  const Department = await resolveModel(tenantId, 'Department', BaseDepartment);
+  const HrmsUser = await resolveModel(tenantId, 'HrmsUser', BaseHrmsUser);
   const [total, active, onLeave, resigned] = await Promise.all([
     Employee.countDocuments({ tenantId, isActive: true }),
     Employee.countDocuments({ tenantId, isActive: true, status: 'active' }),

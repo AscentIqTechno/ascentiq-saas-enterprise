@@ -1,2 +1,2 @@
-export { sendMail, getTransporter, verifyEmailTransport } from './emailService.js';
+export { sendMail, getTransporter, verifyEmailTransport, sendTenantMail } from './emailService.js';
 export * from './templates/index.js';

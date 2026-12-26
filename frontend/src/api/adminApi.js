@@ -18,4 +18,6 @@ export const adminApi = {
   updateUser: (id, payload) => unwrap(api.patch(`/admin/users/${id}`, payload)),
   toggleUser: (id) => unwrap(api.post(`/admin/users/${id}/toggle`)),
   deleteUser: (id) => unwrap(api.delete(`/admin/users/${id}`)),
+  notificationsHistory: () => unwrap(api.get('/admin/notifications/history')),
+  broadcastNotification: (payload) => unwrap(api.post('/admin/notifications/broadcast', payload)),
 };

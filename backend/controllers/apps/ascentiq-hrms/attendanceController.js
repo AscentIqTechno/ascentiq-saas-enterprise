@@ -1,8 +1,9 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, created, fail, paginated } from '../../../utils/apiResponse.js';
 import { getPagination, getSort } from '../../../utils/pagination.js';
-import { Attendance } from '../../../models/apps/ascentiq-hrms/Attendance.js';
-import { Employee } from '../../../models/apps/ascentiq-hrms/Employee.js';
+import { Attendance as BaseAttendance } from '../../../models/apps/ascentiq-hrms/Attendance.js';
+import { Employee as BaseEmployee } from '../../../models/apps/ascentiq-hrms/Employee.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 
@@ -16,6 +17,8 @@ const toDateKey = (date) => {
 
 export const listAttendance = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { page, limit, skip } = getPagination(req.query);
@@ -47,6 +50,8 @@ export const listAttendance = asyncHandler(async (req, res) => {
 
 export const getAttendance = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const attendance = await Attendance.findOne({ _id: req.params.id, tenantId })
     .populate('employee', 'firstName lastName employeeId');
   if (!attendance) return fail(res, 'Attendance not found', 404);
@@ -55,6 +60,8 @@ export const getAttendance = asyncHandler(async (req, res) => {
 
 export const markAttendance = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const dateKey = toDateKey(req.body.date);
@@ -82,6 +89,8 @@ export const markAttendance = asyncHandler(async (req, res) => {
 
 export const bulkMarkAttendance = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { date, records } = req.body;
@@ -114,6 +123,8 @@ export const bulkMarkAttendance = asyncHandler(async (req, res) => {
 
 export const updateAttendance = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const attendance = await Attendance.findOneAndUpdate(
     { _id: req.params.id, tenantId },
     { $set: { ...req.body, markedBy: req.hrmsUser._id } },
@@ -125,6 +136,8 @@ export const updateAttendance = asyncHandler(async (req, res) => {
 
 export const deleteAttendance = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const result = await Attendance.findOneAndDelete({ _id: req.params.id, tenantId });
   if (!result) return fail(res, 'Attendance not found', 404);
   return ok(res, { id: result._id }, 'Attendance deleted');
@@ -133,6 +146,8 @@ export const deleteAttendance = asyncHandler(async (req, res) => {
 // Employee-specific monthly view
 export const getEmployeeMonth = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const { employeeId, month } = req.params;
 
   const records = await Attendance.find({
@@ -166,6 +181,8 @@ export const getEmployeeMonth = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const getMyAttendance = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const employeeId = req.hrmsUser?.employeeId;
 
   if (!employeeId) {
@@ -206,6 +223,8 @@ const toHHMM = (d) => {
 
 export const punchIn = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const employeeId = req.hrmsUser?.employeeId;
 
   if (!tenantId) return fail(res, 'No active tenant', 400);
@@ -242,6 +261,8 @@ export const punchIn = asyncHandler(async (req, res) => {
 
 export const punchOut = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const employeeId = req.hrmsUser?.employeeId;
 
   if (!tenantId) return fail(res, 'No active tenant', 400);
@@ -271,6 +292,8 @@ export const punchOut = asyncHandler(async (req, res) => {
 
 export const getMyToday = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const employeeId = req.hrmsUser?.employeeId;
 
   if (!tenantId || !employeeId) {
@@ -288,6 +311,8 @@ export const getMyToday = asyncHandler(async (req, res) => {
 
 export const submitCorrection = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const employeeId = req.hrmsUser?.employeeId;
   if (!tenantId) return fail(res, 'No active tenant', 400);
   if (!employeeId) return fail(res, 'No linked employee record for this account', 400);
@@ -320,6 +345,8 @@ export const submitCorrection = asyncHandler(async (req, res) => {
 
 export const listMyCorrections = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   const employeeId = req.hrmsUser?.employeeId;
   if (!employeeId) {
     return ok(res, { data: [], pagination: { page: 1, limit: 0, total: 0 } });
@@ -339,6 +366,8 @@ export const listMyCorrections = asyncHandler(async (req, res) => {
 
 export const listCorrections = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { page, limit, skip } = getPagination(req.query);
@@ -362,6 +391,8 @@ export const listCorrections = asyncHandler(async (req, res) => {
 
 export const approveCorrection = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const request = await RegularisationRequest.findOne({
@@ -417,6 +448,8 @@ export const approveCorrection = asyncHandler(async (req, res) => {
 
 export const rejectCorrection = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const Attendance = await resolveModel(tenantId, 'Attendance', BaseAttendance);
+  const Employee = await resolveModel(tenantId, 'Employee', BaseEmployee);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const request = await RegularisationRequest.findOne({

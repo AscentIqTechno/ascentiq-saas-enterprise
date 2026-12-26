@@ -32,6 +32,7 @@ const planSchema = new mongoose.Schema(
     isPopular: { type: Boolean, default: false },
     sortOrder: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true, index: true },
+    translations: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

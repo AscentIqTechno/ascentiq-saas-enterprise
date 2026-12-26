@@ -1,51 +1,57 @@
-import { Link } from 'react-router-dom';
-import { Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import HRMSSwitcher from '../pages/apps/hrms/components/HRMSSwitcher.jsx';
 
-export default function HRMSAuthLayout({ children, title = 'AscentIQ HRMS' }) {
+export default function HRMSAuthLayout({ children }) {
+  const { t } = useTranslation();
+  const { tenantSlug, appSlug = 'ascentiq-hrms' } = useParams();
+  const base = tenantSlug ? `/apps/${tenantSlug}/${appSlug}` : '/apps/hrms';
+  const loginPath = `${base}/login`;
+
+  const [branding, setBranding] = useState(null);
+
+  useEffect(() => {
+    if (!tenantSlug) return;
+    let cancelled = false;
+    fetch(`/api/tenants/${tenantSlug}/apps/${appSlug}/branding`)
+      .then(r => r.json())
+      .then(d => { if (!cancelled && d?.allowed) setBranding(d.branding); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [tenantSlug, appSlug]);
+
+  const brandColor = branding?.primaryColor || '#22C79A';
+  const logoUrl = branding?.logoUrl || null;
+  const appName = branding?.appName || 'AscentIQ HRMS';
+  const wsName = branding?.workspaceName || '';
+
   return (
-    <div className="min-h-screen bg-background-alt flex flex-col">
-      {/* Navbar */}
-      <header className="border-b border-theme-border bg-background">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/apps/hrms" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center shadow-sm">
-              <Users className="w-4 h-4 text-white" />
+    <div className="min-h-screen flex flex-col text-white" style={{ background: "radial-gradient(circle at top, #0f241c 0%, #090d0b 55%, #060806 100%)" }}>
+      <header className="w-full border-b border-white/10 bg-[#080c0a]/80 backdrop-blur">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <Link to={base} className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold overflow-hidden flex-shrink-0" style={{ backgroundColor: logoUrl ? 'transparent' : brandColor }}>
+              {logoUrl ? <img src={logoUrl} alt={wsName || appName} className="w-9 h-9 object-cover rounded-lg" /> : <span>{appName.charAt(0)}</span>}
             </div>
-            <div>
-              <div className="font-bold text-theme-text text-sm leading-tight">AscentIQ HRMS</div>
-              <div className="text-[10px] text-theme-muted leading-tight uppercase tracking-wider">HR Management</div>
+            <div className="leading-tight">
+              <div className="text-sm font-semibold">{wsName || appName}</div>
+              <div className="text-[10px] uppercase tracking-wider text-zinc-400">{wsName ? appName : t('auth.hrManagement', 'HR Management')}</div>
             </div>
           </Link>
-          <nav className="flex items-center gap-2">
-            <Link
-              to="/apps/hrms/login"
-              className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text transition"
-            >
-              Login
-            </Link>
-            <Link
-              to="/apps/hrms/register"
-              className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg transition"
-            >
-              Start Free Trial
-            </Link>
-          </nav>
+          <div className="flex items-center gap-4">
+            <HRMSSwitcher />
+            <Link to={loginPath} className="text-sm text-zinc-400 hover:text-theme-text transition">{t('auth.login', 'Login')}</Link>
+          </div>
         </div>
       </header>
-
-      {/* Content */}
-      <main className="flex-1">
-        {children}
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-theme-border bg-background">
-        <div className="max-w-6xl mx-auto px-6 py-6 text-xs text-theme-muted flex items-center justify-between flex-wrap gap-4">
-          <div>© 2026 AscentIQ HRMS. All rights reserved.</div>
+      <main className="flex-1">{children}</main>
+      <footer className="w-full border-t border-white/10 bg-[#080c0a]/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-zinc-400">
+          <div>© 2026 {appName}. {t('auth.allRightsReserved', 'All rights reserved.')}</div>
           <div className="flex gap-4">
-            <Link to="/apps/hrms" className="hover:text-theme-text transition">Home</Link>
-            <Link to="/apps/hrms/login" className="hover:text-theme-text transition">Login</Link>
-            <Link to="/apps/hrms/register" className="hover:text-theme-text transition">Sign up</Link>
+            <Link to={base} className="hover:text-theme-text transition">{t('auth.home', 'Home')}</Link>
+            <Link to={loginPath} className="hover:text-theme-text transition">{t('auth.login', 'Login')}</Link>
           </div>
         </div>
       </footer>

@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export default function Hero({ hero = {}, brand = {} }) {
+  const { t } = useTranslation();
   const slides = hero?.slides ?? [];
   const first = slides?.[0] ?? {};
-  const title = first?.title || 'Build anything online.\nOne platform. Zero code.';
-  const subtitle =
-    first?.subtitle ||
-    'Launch websites, manage teams, track projects, and grow leads — from one login.';
-  const cta = first?.cta ?? { label: 'Start Free', href: '/signup' };
-  const secondary = first?.secondaryCta ?? { label: 'Explore Products', href: '#products' };
+  const title = first?.title || t('hero.title');
+  const subtitle = first?.subtitle || t('hero.subtitle');
+  const cta = first?.cta ?? { label: t('nav.startFree'), href: '/signup' };
+  const secondary = first?.secondaryCta ?? { label: t('nav.explore'), href: '#products' };
 
   const backgroundImage = first?.backgroundImage || hero?.backgroundImage || '';
   const hasBg = typeof backgroundImage === 'string' && backgroundImage.trim().length > 0;
@@ -26,7 +26,6 @@ export default function Hero({ hero = {}, brand = {} }) {
             'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(52,211,153,0.18) 0%, rgba(10,10,10,0) 70%)',
         }}
       />
-
       <div
         aria-hidden="true"
         className="absolute inset-0 opacity-[0.08]"
@@ -48,13 +47,13 @@ export default function Hero({ hero = {}, brand = {} }) {
       <div className="relative max-w-5xl mx-auto px-6 text-center">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium mb-10 backdrop-blur">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span className="text-white font-semibold">New:</span>
-          <span className="text-white/70">AI Builder just launched</span>
+          <span className="text-white font-semibold">{t('hero.badgeNew')}</span>
+          <span className="text-white/70">{t('hero.badgeText')}</span>
           <span className="text-white/40">→</span>
         </div>
 
         <h1 className="text-5xl md:text-7xl lg:text-[5.5rem] font-black tracking-[-0.03em] leading-[0.95]">
-          <span className="block text-white">{line1 || 'Build anything'}</span>
+          <span className="block text-white">{line1 || t('hero.titleLine1')}</span>
           {line2 && (
             <span className="block mt-2">
               <span className="text-emerald-400">{line2.replace(/\.$/, '')}</span>
@@ -72,20 +71,20 @@ export default function Hero({ hero = {}, brand = {} }) {
             to={cta?.href || '/signup'}
             className="group inline-flex items-center gap-2 px-8 py-4 bg-emerald-400 hover:bg-emerald-300 text-[#0a0a0a] text-[15px] font-bold rounded-full transition-all shadow-[0_8px_32px_rgba(52,211,153,0.3)]"
           >
-            {cta?.label || 'Start Free'}
+            {cta?.label || t('nav.startFree')}
             <span className="group-hover:translate-x-0.5 transition-transform">→</span>
           </Link>
           <a
             href={secondary?.href || '#products'}
             className="inline-flex items-center gap-2 px-8 py-4 text-white hover:text-emerald-400 text-[15px] font-semibold transition"
           >
-            {secondary?.label || 'Explore Products'}
+            {secondary?.label || t('nav.explore')}
             <span className="text-white/40">↗</span>
           </a>
         </div>
 
         <p className="mt-10 text-sm text-white/40">
-          Free forever plan · No credit card · Setup in 60 seconds
+          {t('hero.footerNote')}
         </p>
       </div>
     </section>

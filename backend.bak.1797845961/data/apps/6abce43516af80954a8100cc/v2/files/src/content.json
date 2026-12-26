@@ -1,0 +1,145 @@
+{
+  "brand": {
+    "name": "Roast & Relish",
+    "tagline": "Artisanal Brews & Daily Fresh Pastries"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#4A2C11",
+      "secondary": "#C87D55",
+      "background": "#FAF5EF",
+      "text": "#2C1D11",
+      "textMuted": "#7A6858",
+      "border": "#E6D7C3"
+    },
+    "fonts": {
+      "heading": "Playfair Display",
+      "body": "Poppins"
+    },
+    "radius": "12px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Crafted Coffee, Cozy Moments",
+        "subtitle": "Experience single-origin beans roasted in-house, handcrafted drinks, and freshly baked pastries served in a warm, welcoming space.",
+        "ctaLabel": "View Menu",
+        "ctaHref": "#menu"
+      }
+    },
+    {
+      "key": "menu",
+      "data": {
+        "title": "Our Daily Menu",
+        "categories": [
+          {
+            "name": "Espresso & Coffee",
+            "items": [
+              {
+                "name": "House Blend Filter Coffee",
+                "price": "$3.75",
+                "description": "Medium roast with tasting notes of milk chocolate and hazelnut."
+              },
+              {
+                "name": "Flat White",
+                "price": "$4.50",
+                "description": "Double ristretto shot with velvety micro-foam milk."
+              },
+              {
+                "name": "Caramel Sea Salt Latte",
+                "price": "$5.25",
+                "description": "Espresso with steamed milk, house-made caramel, and pink Himalayan salt."
+              },
+              {
+                "name": "Nitro Cold Brew",
+                "price": "$5.00",
+                "description": "Slow-steeped 18 hours, infused with nitrogen for a rich creaminess."
+              }
+            ]
+          },
+          {
+            "name": "Bakery & Sweets",
+            "items": [
+              {
+                "name": "Butter Croissant",
+                "price": "$3.50",
+                "description": "Flaky, multi-layered French croissant baked fresh every morning."
+              },
+              {
+                "name": "Cardamom Cinnamon Bun",
+                "price": "$4.25",
+                "description": "Warm, spiced brioche scroll finished with vanilla glaze."
+              },
+              {
+                "name": "Blueberry Lemon Scone",
+                "price": "$3.75",
+                "description": "Tender scone loaded with wild blueberries and fresh lemon zest."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "hours",
+      "data": {
+        "title": "Opening Hours",
+        "items": [
+          {
+            "day": "Monday - Friday",
+            "hours": "6:30 AM – 6:00 PM"
+          },
+          {
+            "day": "Saturday",
+            "hours": "7:00 AM – 7:00 PM"
+          },
+          {
+            "day": "Sunday",
+            "hours": "8:00 AM – 5:00 PM"
+          }
+        ]
+      }
+    },
+    {
+      "key": "testimonials",
+      "data": {
+        "title": "Loved by Coffee Enthusiasts",
+        "items": [
+          {
+            "text": "Hands down the best oat milk latte in town! The ambiance is cozy, and the staff treat you like family every single morning.",
+            "author": "Elena Rostova",
+            "role": "Local Resident",
+            "initials": "ER"
+          },
+          {
+            "text": "The cardamom cinnamon buns paired with their Nitro Cold Brew is my ultimate weekend treat. Perfect place to read or work.",
+            "author": "Marcus Chen",
+            "role": "Freelance Designer",
+            "initials": "MC"
+          },
+          {
+            "text": "Roast & Relish is a neighborhood gem. Beautiful brown wooden interior, calm music, and world-class coffee beans.",
+            "author": "Sarah Jenkins",
+            "role": "Coffee Blogger",
+            "initials": "SJ"
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Drop By & Say Hello",
+        "ctaText": "Whether you are catching up with friends or picking up your morning brew, we look forward to serving you.",
+        "details": {
+          "email": "hello@roastandrelish.com",
+          "phone": "(555) 382-9102",
+          "address": "482 Maplewood Ave, Historic District, Suite 100"
+        }
+      }
+    }
+  ]
+}

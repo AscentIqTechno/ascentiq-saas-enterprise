@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { productsApi } from '../../api/productsApi.js';
 import { plansApi } from '../../api/plansApi.js';
 import { usePublicConfig } from '../../hooks/usePublicConfig.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 const toRupees = (paise) => Math.round((paise || 0) / 100);
 
 export default function PricingSection() {
+  const { t } = useTranslation();
+  const { locale } = useLanguage();
   const [products, setProducts] = useState([]);
   const [plans, setPlans] = useState({});
   const [selected, setSelected] = useState({});
@@ -21,7 +25,8 @@ export default function PricingSection() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    Promise.all([productsApi.list(), plansApi.list()])
+    setLoading(true);
+    Promise.all([productsApi.list({ locale }), plansApi.list({ locale })])
       .then(([prodRes, planRes]) => {
         const cats = prodRes?.data?.categories || prodRes?.categories || [];
         const flat = cats.flatMap((c) => (c.products || []).map((p) => ({ ...p, categoryName: c.name })));
@@ -48,7 +53,7 @@ export default function PricingSection() {
       })
       .catch((err) => setError(err?.message || 'Failed'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [locale]);
 
   const toggle = (slug) => setSelected((s) => ({ ...s, [slug]: !s[slug] }));
 
@@ -70,7 +75,7 @@ export default function PricingSection() {
 
   const handleStart = () => {
     if (!selectedProducts.length) {
-      setError('Select at least one product');
+      setError(t('pricing.selectError'));
       return;
     }
     sessionStorage.setItem('pricing_selection', JSON.stringify(
@@ -86,22 +91,22 @@ export default function PricingSection() {
   if (loading) {
     return (
       <section className="py-20 bg-background-alt" id="pricing">
-        <div className="max-w-6xl mx-auto px-6 text-center text-theme-muted">Loading pricing…</div>
+        <div className="max-w-6xl mx-auto px-6 text-center text-theme-muted">{t('pricing.loading')}</div>
       </section>
     );
   }
+
+  const priceLabel = billingInterval === 'year' ? t('pricing.perYear') : t('pricing.perMonth');
 
   return (
     <section className="py-20 bg-background-alt" id="pricing">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-10">
           <h2 className="text-3xl md:text-4xl font-bold text-theme-text mb-3">
-            {freeMode ? 'All apps free' : 'Try anything free for ' + trialDays + ' days'}
+            {freeMode ? t('pricing.allFree') : t('pricing.tryFree', { days: trialDays })}
           </h2>
           <p className="text-theme-muted max-w-2xl mx-auto">
-            {freeMode
-              ? 'Free mode is active — every app is available to every tenant.'
-              : 'Pick the apps you need. Uncheck anything you don\'t want. No credit card required for trial.'}
+            {freeMode ? t('pricing.freeModeDesc') : t('pricing.tryFreeDesc')}
           </p>
         </div>
 
@@ -112,15 +117,15 @@ export default function PricingSection() {
                 onClick={() => setBillingInterval('month')}
                 className={'px-6 py-2.5 text-sm font-semibold rounded-lg transition ' + (billingInterval === 'month' ? 'theme-primary text-white' : 'text-theme-muted hover:text-theme-text')}
               >
-                Monthly
+                {t('pricing.monthly')}
               </button>
               <button
                 onClick={() => setBillingInterval('year')}
                 className={'px-6 py-2.5 text-sm font-semibold rounded-lg transition inline-flex items-center gap-2 ' + (billingInterval === 'year' ? 'theme-primary text-white' : 'text-theme-muted hover:text-theme-text')}
               >
-                Yearly
+                {t('pricing.yearly')}
                 <span className={'text-[10px] font-bold px-1.5 py-0.5 rounded ' + (billingInterval === 'year' ? 'theme-primary text-white' : 'theme-bg-alt theme-primary-text')}>
-                  SAVE 17%
+                  {t('pricing.save')}
                 </span>
               </button>
             </div>
@@ -134,7 +139,7 @@ export default function PricingSection() {
         )}
 
         {products.length === 0 && (
-          <div className="text-center text-sm text-theme-muted py-8">No products available</div>
+          <div className="text-center text-sm text-theme-muted py-8">{t('pricing.noProducts')}</div>
         )}
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
@@ -143,7 +148,6 @@ export default function PricingSection() {
             const plan = getPlanFor(p.slug);
             const price = plan?.price || 0;
             const isFree = price === 0;
-            const priceLabel = billingInterval === 'year' ? 'yr' : 'mo';
 
             return (
               <div
@@ -162,7 +166,7 @@ export default function PricingSection() {
 
                 <div className="flex items-baseline gap-1.5">
                   {isFree ? (
-                    <span className="text-xl font-bold theme-primary-text">Free</span>
+                    <span className="text-xl font-bold theme-primary-text">{t('pricing.free')}</span>
                   ) : (
                     <>
                       <span className="text-xl font-bold text-theme-text">₹{toRupees(price).toLocaleString('en-IN')}</span>
@@ -173,7 +177,7 @@ export default function PricingSection() {
 
                 {billingInterval === 'year' && !isFree && (
                   <div className="text-[10px] font-semibold theme-primary-text mt-1">
-                    Save 17% vs monthly
+                    {t('pricing.saveVs')}
                   </div>
                 )}
 
@@ -187,11 +191,13 @@ export default function PricingSection() {
           <div className="max-w-xl mx-auto bg-background rounded-2xl border border-theme-border p-6 shadow-sm">
             <div className="flex items-baseline justify-between mb-4">
               <span className="text-sm text-theme-muted">
-                {selectedProducts.length} app{selectedProducts.length !== 1 ? 's' : ''} selected
+                {selectedProducts.length === 1
+                  ? t('pricing.selectedOne')
+                  : t('pricing.selected', { count: selectedProducts.length })}
               </span>
               <div className="text-3xl font-bold text-theme-text">
                 ₹{toRupees(totalPaise).toLocaleString('en-IN')}
-                <span className="text-sm font-normal text-theme-muted">/{billingInterval === 'year' ? 'yr' : 'mo'}</span>
+                <span className="text-sm font-normal text-theme-muted">/{priceLabel}</span>
               </div>
             </div>
             <button
@@ -199,18 +205,18 @@ export default function PricingSection() {
               disabled={selectedProducts.length === 0}
               className="w-full py-3 text-white font-semibold rounded-xl transition disabled:opacity-50 theme-primary theme-primary-hover"
             >
-              {isAuthenticated ? 'Start ' + trialDays + '-Day Free Trial' : 'Sign up & Start Trial'}
+              {isAuthenticated ? t('pricing.startTrialAuth', { days: trialDays }) : t('pricing.startTrial')}
             </button>
             <p className="text-xs text-theme-muted text-center mt-3">
-              No credit card required. Cancel anytime.
+              {t('pricing.noCard')}
             </p>
           </div>
         )}
 
         {freeMode && (
           <div className="max-w-xl mx-auto theme-bg-alt rounded-2xl border theme-border p-6 text-center">
-            <div className="theme-primary-text font-semibold mb-1">Free Mode Active</div>
-            <p className="text-sm theme-primary-text">All apps are available. Just sign up and start using them.</p>
+            <div className="theme-primary-text font-semibold mb-1">{t('pricing.freeModeActive')}</div>
+            <p className="text-sm theme-primary-text">{t('pricing.freeModeText')}</p>
           </div>
         )}
       </div>

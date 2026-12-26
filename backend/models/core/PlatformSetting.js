@@ -10,6 +10,8 @@ const platformSettingSchema = new mongoose.Schema(
     trialDays: { type: Number, default: 14, min: 0, max: 90 },
     platformName: { type: String, default: 'AscentIQ' },
     tagline: { type: String, default: 'Complete IT Hub Solution' },
+    storage: { type: mongoose.Schema.Types.Mixed, default: {} },
+    payments: { type: mongoose.Schema.Types.Mixed, default: {} },
     announcement: {
       enabled: { type: Boolean, default: false },
       message: { type: String, default: '' },

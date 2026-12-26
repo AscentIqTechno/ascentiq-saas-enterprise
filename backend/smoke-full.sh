@@ -26,7 +26,7 @@ echo ""
 echo "── Auth public ──"
 check "POST login (bad creds)"         401 "$(code -X POST $BASE/api/auth/login -H 'Content-Type: application/json' -d '{\"email\":\"x@x.com\",\"password\":\"bad\"}')"
 
-MASTER_TOKEN=$(curl -s -X POST $BASE/api/auth/login -H "Content-Type: application/json" -d '{"email":"admin@ascentiq.com","password":"admin123"}' | python3 -c "import sys,json; print(json.load(sys.stdin).get('data',{}).get('accessToken',''))")
+MASTER_TOKEN=$(curl -s -X POST $BASE/api/auth/login -H "Content-Type: application/json" -d '{"email":"ascentiqtechno@gmail.com","password":"admin123"}' | python3 -c "import sys,json; print(json.load(sys.stdin).get('data',{}).get('accessToken',''))")
 if [[ -z "$MASTER_TOKEN" ]]; then echo "❌ Master login failed"; exit 1; fi
 echo "  ✅ Master login OK (${MASTER_TOKEN:0:24}...)"
 A="Authorization: Bearer $MASTER_TOKEN"

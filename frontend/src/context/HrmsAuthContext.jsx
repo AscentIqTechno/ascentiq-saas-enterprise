@@ -43,8 +43,8 @@ export function HrmsAuthProvider({ children }) {
     return () => { cancelled = true; };
   }, []);   // ← run once
 
-  const login = useCallback(async (email, password) => {
-    const res = await hrmsAuthApi.login({ email, password });
+  const login = useCallback(async (email, password, slug) => {
+    const res = await hrmsAuthApi.login({ email, password, ...(slug ? { slug } : {}) });
     const payload = res?.data || res;
     if (payload?.token) hrmsAuthApi.setToken(payload.token);
     setUser(payload?.user || null);

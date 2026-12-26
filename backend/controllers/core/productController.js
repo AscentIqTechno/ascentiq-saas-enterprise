@@ -3,8 +3,30 @@ import { Category } from '../../models/core/Category.js';
 import { ok, fail, created } from '../../utils/apiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 
+const SUPPORTED = ['en', 'zh', 'ja', 'hi'];
+
+const applyLocale = (doc, locale) => {
+  if (locale === 'en' || !doc?.translations?.[locale]) return doc;
+  const tr = doc.translations[locale];
+  return {
+    ...doc,
+    name: tr.name || doc.name,
+    tagline: tr.tagline || doc.tagline,
+    description: tr.description || doc.description,
+    pricingLabel: tr.pricingLabel || doc.pricingLabel,
+    badge: tr.badge || doc.badge,
+    features: tr.features || doc.features,
+  };
+};
+
+const getLocale = (req) => {
+  const l = (req.query.locale || 'en').toLowerCase();
+  return SUPPORTED.includes(l) ? l : 'en';
+};
+
 // ── PUBLIC: list all public products grouped by category ──
 export const listPublicProducts = asyncHandler(async (req, res) => {
+  const locale = getLocale(req);
   const { category, type, q, featured } = req.query;
 
   const filter = { isActive: true };
@@ -18,14 +40,14 @@ export const listPublicProducts = asyncHandler(async (req, res) => {
   ];
 
   const products = await Product.find(filter).sort({ category: 1, sortOrder: 1 }).lean();
-
-  // Fetch categories
   const cats = await Category.find({ isActive: true }).sort({ sortOrder: 1 }).lean();
 
-  // Group products by category
-  const grouped = cats.map((c) => ({
+  const locCats = cats.map((c) => applyLocale(c, locale));
+  const locProducts = products.map((p) => applyLocale(p, locale));
+
+  const grouped = locCats.map((c) => ({
     ...c,
-    products: products.filter((p) => p.category === c.slug),
+    products: locProducts.filter((p) => p.category === c.slug),
   }));
 
   return ok(res, {
@@ -36,10 +58,11 @@ export const listPublicProducts = asyncHandler(async (req, res) => {
 
 // ── PUBLIC: single product by slug ──
 export const getPublicProduct = asyncHandler(async (req, res) => {
+  const locale = getLocale(req);
   const { slug } = req.params;
   const product = await Product.findOne({ slug, isActive: true, isPublic: true }).lean();
   if (!product) return fail(res, 'Product not found', 404);
-  return ok(res, { product });
+  return ok(res, { product: applyLocale(product, locale) });
 });
 
 // ── ADMIN: list all (includes inactive) ──
@@ -73,11 +96,12 @@ export const deleteProduct = asyncHandler(async (req, res) => {
 });
 
 // ── PUBLIC: list categories ──
-export const listPublicCategories = asyncHandler(async (_req, res) => {
+export const listPublicCategories = asyncHandler(async (req, res) => {
+  const locale = getLocale(req);
   const categories = await Category.find({ isActive: true })
     .sort({ sortOrder: 1, name: 1 })
     .lean();
-  return ok(res, { categories });
+  return ok(res, { categories: categories.map((c) => applyLocale(c, locale)) });
 });
 
 // ═══ CATEGORY ADMIN CRUD ═══
@@ -88,27 +112,24 @@ export const createCategory = asyncHandler(async (req, res) => {
   return created(res, category, 'Category created');
 });
 
-export const updateCategory = asyncHandler(async (req, res) => {
-  const { slug } = req.params;
-  const category = await Category.findOneAndUpdate(
-    { slug }, { $set: req.body }, { new: true, runValidators: true }
-  );
-  if (!category) return fail(res, 'Category not found', 404);
-  return ok(res, category, 'Category updated');
+// ═══ CATEGORY ADMIN: list all (includes inactive) ═══
+export const listAllCategories = asyncHandler(async (_req, res) => {
+  const categories = await Category.find().sort({ sortOrder: 1, name: 1 }).lean();
+  return ok(res, { categories, count: categories.length });
 });
 
+// ═══ CATEGORY ADMIN: update ═══
+export const updateCategory = asyncHandler(async (req, res) => {
+  const { slug } = req.params;
+  const category = await Category.findOneAndUpdate({ slug }, req.body, { new: true, runValidators: true });
+  if (!category) return fail(res, 'Category not found', 404);
+  return ok(res, { category }, 'Category updated');
+});
+
+// ═══ CATEGORY ADMIN: delete ═══
 export const deleteCategory = asyncHandler(async (req, res) => {
   const { slug } = req.params;
   const category = await Category.findOneAndDelete({ slug });
   if (!category) return fail(res, 'Category not found', 404);
-  return ok(res, { slug }, 'Category deleted');
-});
-
-
-// ═══ ADMIN — LIST ALL CATEGORIES (includes inactive) ═══
-export const listAllCategories = asyncHandler(async (_req, res) => {
-  const categories = await Category.find({})
-    .sort({ sortOrder: 1, name: 1 })
-    .lean();
-  return ok(res, { categories });
+  return ok(res, null, 'Category deleted');
 });

@@ -5,31 +5,43 @@ import { Plan } from '../../models/core/Plan.js';
 
 const router = Router();
 
-/**
- * GET /api/plans
- * Public endpoint — returns all active plans.
- * Query: ?productSlug=ascentiq-hrms&interval=month
- */
+const SUPPORTED = ['en', 'zh', 'ja', 'hi'];
+
+const getLocale = (req) => {
+  const l = (req.query.locale || 'en').toLowerCase();
+  return SUPPORTED.includes(l) ? l : 'en';
+};
+
+const applyLocale = (plan, locale) => {
+  if (locale === 'en' || !plan?.translations?.[locale]) return plan;
+  const tr = plan.translations[locale];
+  return {
+    ...plan,
+    name: tr.name || plan.name,
+    description: tr.description || plan.description,
+    features: tr.features || plan.features,
+  };
+};
+
 router.get('/', asyncHandler(async (req, res) => {
+  const locale = getLocale(req);
   const filter = { isActive: true };
   if (req.query.productSlug) filter.productSlug = req.query.productSlug;
   if (req.query.interval) filter.interval = req.query.interval;
 
   const plans = await Plan.find(filter)
-    .select('slug productSlug name description price currency interval features limits trialDays isPopular sortOrder')
+    .select('slug productSlug name description price currency interval features limits trialDays isPopular sortOrder translations')
     .sort({ productSlug: 1, interval: 1, sortOrder: 1 })
     .lean();
 
-  return ok(res, { plans });
+  return ok(res, { plans: plans.map((p) => applyLocale(p, locale)) });
 }));
 
-/**
- * GET /api/plans/:slug
- */
 router.get('/:slug', asyncHandler(async (req, res) => {
+  const locale = getLocale(req);
   const plan = await Plan.findOne({ slug: req.params.slug, isActive: true }).lean();
   if (!plan) return fail(res, 'Plan not found', 404);
-  return ok(res, { plan });
+  return ok(res, { plan: applyLocale(plan, locale) });
 }));
 
 export default router;

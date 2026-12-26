@@ -1,4 +1,5 @@
 import { razorpayGateway } from './gateways/razorpay.js';
+import { getSettings } from '../platform/index.js';
 import { Payment } from '../../models/core/Payment.js';
 import { Subscription } from '../../models/core/Subscription.js';
 import { Tenant } from '../../models/core/Tenant.js';
@@ -7,10 +8,13 @@ import { Product } from '../../models/core/Product.js';
 import { activateTenantApp } from '../subscription/subscriptionService.js';
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
+import { encryptSecret } from '../../utils/secretCrypto.js';
+import mongoose from 'mongoose';
+import { provisionTenantDb } from '../tenant/tenantProvision.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export async function createSubscriptionOrder({ tenantId, userId, products = [] }) {
+export async function createSubscriptionOrder({ tenantId, userId, products = [], dbMode = 'platform', dbUri = '' }) {
   if (!products.length) throw Object.assign(new Error('At least one product required'), { statusCode: 400 });
 
   let totalAmount = 0;
@@ -43,7 +47,7 @@ export async function createSubscriptionOrder({ tenantId, userId, products = [] 
     amount: totalAmount,
     currency: lineItems[0].currency,
     receipt: `sub_${tenantId}_${Date.now()}`,
-    notes: { tenantId: String(tenantId), userId: String(userId), productCount: lineItems.length },
+    notes: { tenantId: String(tenantId), userId: String(userId), productCount: lineItems.length, dbMode },
   });
 
   const payment = await Payment.create({
@@ -54,14 +58,14 @@ export async function createSubscriptionOrder({ tenantId, userId, products = [] 
     gatewayOrderId: order.id,
     status: 'created',
     description: `Subscription for ${lineItems.length} app(s)`,
-    raw: { order, lineItems },
+    raw: { order, lineItems, dbMode, dbUri },
   });
 
   return {
     orderId: order.id,
     amount: totalAmount,
     currency: lineItems[0].currency,
-    keyId: env.razorpay.keyId,
+    keyId: (await getSettings({ useCache: false }))?.payments?.apiKey,
     paymentId: payment._id,
     lineItems,
   };
@@ -72,7 +76,7 @@ export async function verifyAndActivate({ orderId, paymentId, signature, tenantI
   if (!payment) throw Object.assign(new Error('Payment record not found'), { statusCode: 404 });
   if (payment.status === 'captured') return { alreadyCaptured: true, payment };
 
-  const valid = razorpayGateway.verifyPaymentSignature({ orderId, paymentId, signature });
+  const valid = await razorpayGateway.verifyPaymentSignature({ orderId, paymentId, signature });
   if (!valid) {
     payment.status = 'failed';
     await payment.save();
@@ -91,6 +95,26 @@ export async function verifyAndActivate({ orderId, paymentId, signature, tenantI
   const now = new Date();
   const tenant = await Tenant.findById(tenantId || payment.tenantId);
   if (!tenant) throw new Error('Tenant not found');
+
+  const chosenMode = payment.raw?.dbMode || 'platform';
+  const chosenUri = payment.raw?.dbUri || '';
+  if (chosenMode === 'byodb') {
+    if (!chosenUri) throw Object.assign(new Error('BYODB selected but no database URI provided'), { statusCode: 400 });
+    const testConn = await mongoose.createConnection(chosenUri, { serverSelectionTimeoutMS: 10000 }).asPromise();
+    await testConn.close();
+    tenant.dbMode = 'byodb';
+    tenant.dbUriEnc = encryptSecret(chosenUri);
+    tenant.dbName = (chosenUri.match(/\/([^/?]+)(\?|$)/) || [])[1] || '';
+  } else {
+    tenant.dbMode = 'platform';
+  }
+  tenant.dbStatus = 'ready';
+  await tenant.save();
+  await provisionTenantDb(tenant._id);
+  if (payment.raw && payment.raw.dbUri) {
+    payment.raw.dbUri = '';
+    await payment.save();
+  }
 
   const subscriptions = [];
   for (const item of lineItems) {

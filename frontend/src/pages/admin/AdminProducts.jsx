@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { productsApi } from '../../api/productsApi.js';
 import Spinner from '../../components/shared/Spinner.jsx';
 import Modal from '../../components/shared/Modal.jsx';
@@ -10,7 +12,24 @@ const EMPTY = {
   currency: 'INR', isActive: true, isPublic: true,
 };
 
+function localizeProduct(product, locale) {
+  if (!product) return product;
+  if (locale === 'en' || !product.translations?.[locale]) return product;
+  const tr = product.translations[locale];
+  return {
+    ...product,
+    name: tr.name || product.name,
+    tagline: tr.tagline || product.tagline,
+    description: tr.description || product.description,
+    badge: tr.badge || product.badge,
+    pricingLabel: tr.pricingLabel || product.pricingLabel,
+  };
+}
+
 export default function AdminProducts() {
+  const { t } = useTranslation();
+  const { locale } = useLanguage();
+  const [rawProducts, setRawProducts] = useState([]);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,16 +49,21 @@ export default function AdminProducts() {
       ]);
       const p = prodRes?.data?.products || prodRes?.products || prodRes?.data || [];
       const c = catRes?.data?.categories || catRes?.categories || [];
-      setProducts(Array.isArray(p) ? p : []);
+      setProducts(Array.isArray(p) ? p.map((item) => localizeProduct(item, locale)) : []);
       setCategories(Array.isArray(c) ? c : []);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to load products');
+      setError(err?.response?.data?.message || t('adminProducts.failedLoad'));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    if (rawProducts.length > 0) {
+      setProducts(rawProducts.map((item) => localizeProduct(item, locale)));
+    }
+  }, [locale]);
 
   const openCreate = () => {
     setEditing(null);
@@ -48,8 +72,9 @@ export default function AdminProducts() {
   };
 
   const openEdit = (p) => {
-    setEditing(p);
-    setForm({ ...EMPTY, ...p });
+    const raw = rawProducts.find((r) => r.slug === p.slug) || p;
+    setEditing(raw);
+    setForm({ ...EMPTY, ...raw });
     setModalOpen(true);
   };
 
@@ -66,7 +91,7 @@ export default function AdminProducts() {
       setModalOpen(false);
       await load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Save failed');
+      setError(err?.response?.data?.message || t('adminProducts.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -79,7 +104,7 @@ export default function AdminProducts() {
       setDeleteTarget(null);
       await load();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Delete failed');
+      setError(err?.response?.data?.message || t('adminProducts.deleteFailed'));
     }
   };
 
@@ -91,14 +116,14 @@ export default function AdminProducts() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-theme-text mb-1">Products</h1>
-          <p className="text-sm text-theme-muted">{products.length} products across all categories</p>
+          <h1 className="text-2xl font-bold text-theme-text mb-1">{t('adminProducts.title')}</h1>
+          <p className="text-sm text-theme-muted">{t('adminProducts.subtitle', { count: products.length })}</p>
         </div>
         <button
           onClick={openCreate}
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-xl transition"
         >
-          + New Product
+          {t('adminProducts.newProduct')}
         </button>
       </div>
 
@@ -110,12 +135,12 @@ export default function AdminProducts() {
         <table className="w-full">
           <thead className="bg-background-alt border-b border-theme-border">
             <tr>
-              <th className="text-left text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">Product</th>
-              <th className="text-left text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">Category</th>
-              <th className="text-left text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">Type</th>
-              <th className="text-left text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">Status</th>
-              <th className="text-right text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">Price</th>
-              <th className="text-right text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">Actions</th>
+              <th className="text-left text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">{t('adminProducts.product')}</th>
+              <th className="text-left text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">{t('adminProducts.category')}</th>
+              <th className="text-left text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">{t('adminProducts.type')}</th>
+              <th className="text-left text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">{t('adminProducts.status')}</th>
+              <th className="text-right text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">{t('adminProducts.price')}</th>
+              <th className="text-right text-xs font-semibold text-theme-muted uppercase tracking-wider px-6 py-3">{t('adminProducts.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -144,47 +169,47 @@ export default function AdminProducts() {
                   </span>
                 </td>
                 <td className="px-6 py-4 text-right text-sm font-semibold text-theme-text">
-                  {p.pricingLabel || 'Free'}
+                  {p.pricingLabel || t('adminProducts.free')}
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <button onClick={() => openEdit(p)} className="text-xs font-semibold text-blue-600 hover:text-blue-800 mr-3">Edit</button>
-                  <button onClick={() => setDeleteTarget(p)} className="text-xs font-semibold text-red-500 hover:text-red-700">Delete</button>
+                  <button onClick={() => openEdit(p)} className="text-xs font-semibold text-blue-600 hover:text-blue-800 mr-3">{t('adminProducts.edit')}</button>
+                  <button onClick={() => setDeleteTarget(p)} className="text-xs font-semibold text-red-500 hover:text-red-700">{t('adminProducts.delete')}</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
         {products.length === 0 && (
-          <div className="text-center py-16 text-sm text-theme-muted">No products yet</div>
+          <div className="text-center py-16 text-sm text-theme-muted">{t('adminProducts.noProducts')}</div>
         )}
       </div>
 
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Product' : 'Add Product'}
+        title={editing ? t('adminProducts.editProduct') : t('adminProducts.addProduct')}
         size="lg"
         footer={
           <>
-            <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text">Cancel</button>
+            <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text">{t('adminProducts.cancel')}</button>
             <button onClick={handleSave} disabled={saving} className="px-5 py-2 bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold rounded-xl disabled:opacity-50">
-              {saving ? 'Saving…' : 'Save Product'}
+              {saving ? t('adminProducts.saving') : t('adminProducts.saveProduct')}
             </button>
           </>
         }
       >
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Slug *"><input value={form.slug} onChange={(e)=>set('slug',e.target.value)} disabled={!!editing} className="inp" /></Field>
-          <Field label="Name *"><input value={form.name} onChange={(e)=>set('name',e.target.value)} className="inp" /></Field>
-          <Field label="Short Name"><input value={form.shortName} onChange={(e)=>set('shortName',e.target.value)} className="inp" /></Field>
-          <Field label="Tagline"><input value={form.tagline} onChange={(e)=>set('tagline',e.target.value)} className="inp" /></Field>
-          <Field label="Category *">
+          <Field label={t('adminProducts.slug')}><input value={form.slug} onChange={(e)=>set('slug',e.target.value)} disabled={!!editing} className="inp" /></Field>
+          <Field label={t('adminProducts.name')}><input value={form.name} onChange={(e)=>set('name',e.target.value)} className="inp" /></Field>
+          <Field label={t('adminProducts.shortName')}><input value={form.shortName} onChange={(e)=>set('shortName',e.target.value)} className="inp" /></Field>
+          <Field label={t('adminProducts.tagline')}><input value={form.tagline} onChange={(e)=>set('tagline',e.target.value)} className="inp" /></Field>
+          <Field label={t('adminProducts.categoryLabel')}>
             <select value={form.category} onChange={(e)=>set('category',e.target.value)} className="inp">
               {categories.length === 0 && <option value="development">development</option>}
               {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           </Field>
-          <Field label="Type">
+          <Field label={t('adminProducts.typeLabel')}>
             <select value={form.type} onChange={(e)=>set('type',e.target.value)} className="inp">
               <option value="saas">saas</option>
               <option value="standalone">standalone</option>
@@ -192,18 +217,18 @@ export default function AdminProducts() {
               <option value="ai-agent">ai-agent</option>
             </select>
           </Field>
-          <Field label="Status">
+          <Field label={t('adminProducts.statusLabel')}>
             <select value={form.status} onChange={(e)=>set('status',e.target.value)} className="inp">
               <option value="available">available</option>
               <option value="beta">beta</option>
               <option value="soon">soon</option>
             </select>
           </Field>
-          <Field label="Icon (emoji)"><input value={form.icon} onChange={(e)=>set('icon',e.target.value)} className="inp" /></Field>
-          <Field label="Pricing Label"><input value={form.pricingLabel} onChange={(e)=>set('pricingLabel',e.target.value)} placeholder="From ₹999/mo" className="inp" /></Field>
-          <Field label="Starting Price"><input type="number" value={form.startingPrice} onChange={(e)=>set('startingPrice',Number(e.target.value))} className="inp" /></Field>
+          <Field label={t('adminProducts.icon')}><input value={form.icon} onChange={(e)=>set('icon',e.target.value)} className="inp" /></Field>
+          <Field label={t('adminProducts.pricingLabel')}><input value={form.pricingLabel} onChange={(e)=>set('pricingLabel',e.target.value)} placeholder="From ₹999/mo" className="inp" /></Field>
+          <Field label={t('adminProducts.startingPrice')}><input type="number" value={form.startingPrice} onChange={(e)=>set('startingPrice',Number(e.target.value))} className="inp" /></Field>
           <div className="col-span-2">
-            <Field label="Description">
+            <Field label={t('adminProducts.description')}>
               <textarea value={form.description} onChange={(e)=>set('description',e.target.value)} rows={3} className="inp" />
             </Field>
           </div>
@@ -214,16 +239,18 @@ export default function AdminProducts() {
       <Modal
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
-        title="Delete Product?"
+        title={t('adminProducts.deleteConfirmTitle')}
         size="sm"
         footer={
           <>
-            <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text">Cancel</button>
-            <button onClick={handleDelete} className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl">Delete</button>
+            <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 text-sm font-semibold text-theme-muted hover:text-theme-text">{t('adminProducts.cancel')}</button>
+            <button onClick={handleDelete} className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl">{t('adminProducts.delete')}</button>
           </>
         }
       >
-        <p className="text-sm text-theme-muted">Are you sure you want to delete <strong>{deleteTarget?.name}</strong>? This cannot be undone.</p>
+        <p className="text-sm text-theme-muted">
+          {t('adminProducts.deleteConfirmDesc', { name: deleteTarget?.name })}
+        </p>
       </Modal>
     </div>
   );

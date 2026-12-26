@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
-  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
+  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
 import {
-  Users, Building2, Package, IndianRupee, TrendingUp,
-  ArrowRight, Activity, CreditCard, Globe,
+  Users, Building2, Package, IndianRupee, ArrowRight, Activity,
 } from 'lucide-react';
 import { adminApi } from '../../api/adminApi.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -22,6 +22,7 @@ const COLORS = {
 };
 
 export default function AdminDashboard() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -33,7 +34,7 @@ export default function AdminDashboard() {
       setStats(res?.data || res);
       setError(null);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to load stats');
+      setError(err?.response?.data?.message || t('adminDash.failedLoad'));
     } finally {
       setLoading(false);
     }
@@ -41,7 +42,6 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     load();
-    // Auto-refresh every 30s
     const interval = setInterval(load, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -67,10 +67,10 @@ export default function AdminDashboard() {
     return (
       <div className="max-w-7xl mx-auto">
         <div className="p-6 rounded-2xl bg-red-50 border border-red-200">
-          <div className="text-sm font-semibold text-red-800 mb-1">Failed to load</div>
+          <div className="text-sm font-semibold text-red-800 mb-1">{t('adminDash.failedLoad')}</div>
           <p className="text-sm text-red-600 mb-4">{error}</p>
           <button onClick={load} className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg">
-            Retry
+            {t('adminDash.retry')}
           </button>
         </div>
       </div>
@@ -79,47 +79,33 @@ export default function AdminDashboard() {
 
   const firstName = (user?.name || '').split(' ')[0] || 'Admin';
 
-  // KPI cards
   const KPIS = [
     {
-      label: 'Total Users',
+      label: t('adminDash.totalUsers'),
       value: stats?.counts?.users || 0,
-      growth: `+${stats?.growth?.usersLast7Days || 0} last 7d`,
-      icon: Users,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
-      ring: 'ring-blue-100',
+      growth: t('adminDash.last7d', { count: stats?.growth?.usersLast7Days || 0 }),
+      icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', ring: 'ring-blue-100',
     },
     {
-      label: 'Tenants',
+      label: t('adminDash.tenants'),
       value: stats?.counts?.tenants || 0,
-      growth: `+${stats?.growth?.tenantsLast7Days || 0} last 7d`,
-      icon: Building2,
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-50',
-      ring: 'ring-emerald-100',
+      growth: t('adminDash.last7d', { count: stats?.growth?.tenantsLast7Days || 0 }),
+      icon: Building2, color: 'text-emerald-600', bg: 'bg-emerald-50', ring: 'ring-emerald-100',
     },
     {
-      label: 'Products',
+      label: t('adminDash.products'),
       value: stats?.counts?.products || 0,
-      growth: `${stats?.counts?.publishedSites || 0} sites built`,
-      icon: Package,
-      color: 'text-purple-600',
-      bg: 'bg-purple-50',
-      ring: 'ring-purple-100',
+      growth: t('adminDash.sitesBuilt', { count: stats?.counts?.publishedSites || 0 }),
+      icon: Package, color: 'text-purple-600', bg: 'bg-purple-50', ring: 'ring-purple-100',
     },
     {
-      label: 'Revenue (30d)',
+      label: t('adminDash.revenue30d'),
       value: '₹' + toRupees(stats?.revenue?.totalLast30Days).toLocaleString('en-IN'),
-      growth: `${stats?.revenue?.paymentCount || 0} payments`,
-      icon: IndianRupee,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50',
-      ring: 'ring-amber-100',
+      growth: t('adminDash.payments', { count: stats?.revenue?.paymentCount || 0 }),
+      icon: IndianRupee, color: 'text-amber-600', bg: 'bg-amber-50', ring: 'ring-amber-100',
     },
   ];
 
-  // Prepare chart data
   const revChartData = (stats?.charts?.dailyRevenue || []).map(d => ({
     date: d._id?.slice(5) || '',
     amount: toRupees(d.amount),
@@ -132,26 +118,28 @@ export default function AdminDashboard() {
   }));
 
   const subsData = [
-    { name: 'Active', value: stats?.subscriptions?.active || 0, color: COLORS.active },
-    { name: 'Trial', value: stats?.subscriptions?.trialing || 0, color: COLORS.trialing },
-    { name: 'Expired', value: stats?.subscriptions?.expired || 0, color: COLORS.expired },
+    { name: t('adminDash.active'), value: stats?.subscriptions?.active || 0, color: COLORS.active },
+    { name: t('adminDash.trial'), value: stats?.subscriptions?.trialing || 0, color: COLORS.trialing },
+    { name: t('adminDash.expired'), value: stats?.subscriptions?.expired || 0, color: COLORS.expired },
   ].filter(d => d.value > 0);
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      {/* Welcome */}
       <div className="bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 rounded-2xl p-6 text-white relative overflow-hidden">
         <div className="relative z-10">
-          <div className="text-xs font-semibold text-emerald-400 mb-2 uppercase tracking-wider">Admin Console</div>
-          <h1 className="text-2xl font-bold mb-1 text-white">Welcome back, {firstName}</h1>
+          <div className="text-xs font-semibold text-emerald-400 mb-2 uppercase tracking-wider">{t('adminDash.adminConsole')}</div>
+          <h1 className="text-2xl font-bold mb-1 text-white">{t('adminDash.welcomeBack', { name: firstName })}</h1>
           <p className="text-sm text-gray-200">
-            {stats?.subscriptions?.active || 0} active subscriptions · {stats?.subscriptions?.trialing || 0} in trial · ₹{toRupees(stats?.revenue?.totalLast30Days || 0).toLocaleString('en-IN')} revenue (30d)
+            {t('adminDash.activeSubs', {
+              active: stats?.subscriptions?.active || 0,
+              trial: stats?.subscriptions?.trialing || 0,
+              revenue: toRupees(stats?.revenue?.totalLast30Days || 0).toLocaleString('en-IN'),
+            })}
           </p>
         </div>
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
       </div>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {KPIS.map((kpi) => {
           const Icon = kpi.icon;
@@ -170,18 +158,16 @@ export default function AdminDashboard() {
         })}
       </div>
 
-      {/* Charts row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Revenue chart */}
         <div className="lg:col-span-2 bg-background rounded-2xl border border-theme-border p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-semibold text-theme-text">Revenue</h2>
-              <p className="text-xs text-theme-muted">Last 30 days</p>
+              <h2 className="text-base font-semibold text-theme-text">{t('adminDash.revenue')}</h2>
+              <p className="text-xs text-theme-muted">{t('adminDash.last30Days')}</p>
             </div>
             <div className="text-right">
               <div className="text-lg font-bold text-theme-text">₹{toRupees(stats?.revenue?.totalLast30Days || 0).toLocaleString('en-IN')}</div>
-              <div className="text-xs text-emerald-600 font-medium">{stats?.revenue?.paymentCount || 0} payments</div>
+              <div className="text-xs text-emerald-600 font-medium">{t('adminDash.payments', { count: stats?.revenue?.paymentCount || 0 })}</div>
             </div>
           </div>
           <ResponsiveContainer width="100%" height={220}>
@@ -197,49 +183,31 @@ export default function AdminDashboard() {
               <YAxis tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
               <Tooltip
                 contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', fontSize: 12 }}
-                formatter={(value) => ['₹' + value.toLocaleString('en-IN'), 'Revenue']}
+                formatter={(value) => ['₹' + value.toLocaleString('en-IN'), t('adminDash.revenue')]}
               />
-              <Line
-                type="monotone"
-                dataKey="amount"
-                stroke={COLORS.revenue}
-                strokeWidth={2.5}
-                dot={{ fill: COLORS.revenue, r: 4 }}
-                activeDot={{ r: 6 }}
-              />
+              <Line type="monotone" dataKey="amount" stroke={COLORS.revenue} strokeWidth={2.5} dot={{ fill: COLORS.revenue, r: 4 }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Subscriptions donut */}
         <div className="bg-background rounded-2xl border border-theme-border p-6">
-          <h2 className="text-base font-semibold text-theme-text mb-1">Subscriptions</h2>
-          <p className="text-xs text-theme-muted mb-4">Status breakdown</p>
+          <h2 className="text-base font-semibold text-theme-text mb-1">{t('adminDash.subscriptions')}</h2>
+          <p className="text-xs text-theme-muted mb-4">{t('adminDash.statusBreakdown')}</p>
 
           {subsData.length === 0 ? (
             <div className="h-[220px] flex items-center justify-center text-sm text-theme-muted">
-              No subscriptions yet
+              {t('adminDash.noSubs')}
             </div>
           ) : (
             <>
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
-                  <Pie
-                    data={subsData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={75}
-                    paddingAngle={3}
-                    dataKey="value"
-                  >
+                  <Pie data={subsData} cx="50%" cy="50%" innerRadius={50} outerRadius={75} paddingAngle={3} dataKey="value">
                     {subsData.map((entry, idx) => (
                       <Cell key={idx} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip
-                    contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB', fontSize: 12 }}
-                  />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB', fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
 
@@ -259,12 +227,10 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Second row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* User signups */}
         <div className="bg-background rounded-2xl border border-theme-border p-6">
-          <h2 className="text-base font-semibold text-theme-text mb-1">Signups</h2>
-          <p className="text-xs text-theme-muted mb-4">Last 30 days</p>
+          <h2 className="text-base font-semibold text-theme-text mb-1">{t('adminDash.signups')}</h2>
+          <p className="text-xs text-theme-muted mb-4">{t('adminDash.last30Days')}</p>
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={userChartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
@@ -276,9 +242,8 @@ export default function AdminDashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* Top products */}
         <div className="bg-background rounded-2xl border border-theme-border p-6">
-          <h2 className="text-base font-semibold text-theme-text mb-4">Top Products</h2>
+          <h2 className="text-base font-semibold text-theme-text mb-4">{t('adminDash.topProducts')}</h2>
           <div className="space-y-3">
             {(stats?.topProducts || []).slice(0, 5).map((p, idx) => (
               <div key={p._id} className="flex items-center gap-3">
@@ -292,14 +257,13 @@ export default function AdminDashboard() {
               </div>
             ))}
             {(!stats?.topProducts || stats.topProducts.length === 0) && (
-              <div className="text-sm text-theme-muted text-center py-8">No products yet</div>
+              <div className="text-sm text-theme-muted text-center py-8">{t('adminDash.noProducts')}</div>
             )}
           </div>
         </div>
 
-        {/* Recent activity */}
         <div className="bg-background rounded-2xl border border-theme-border p-6">
-          <h2 className="text-base font-semibold text-theme-text mb-4">Recent Users</h2>
+          <h2 className="text-base font-semibold text-theme-text mb-4">{t('adminDash.recentUsers')}</h2>
           <div className="space-y-3">
             {(stats?.recentUsers || []).map((u) => (
               <div key={u._id} className="flex items-center gap-3">
@@ -319,31 +283,30 @@ export default function AdminDashboard() {
               </div>
             ))}
             {(!stats?.recentUsers || stats.recentUsers.length === 0) && (
-              <div className="text-sm text-theme-muted text-center py-8">No users yet</div>
+              <div className="text-sm text-theme-muted text-center py-8">{t('adminDash.noUsers')}</div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Quick actions */}
       <div className="bg-background rounded-2xl border border-theme-border p-6">
-        <h2 className="text-base font-semibold text-theme-text mb-4">Quick Actions</h2>
+        <h2 className="text-base font-semibold text-theme-text mb-4">{t('adminDash.quickActions')}</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Link to="/admin/products" className="flex items-center gap-3 p-4 rounded-xl border border-theme-border hover:border-secondary hover:shadow-md transition group">
             <Package className="w-5 h-5 text-theme-muted group-hover:text-theme-text" />
-            <span className="text-sm font-medium text-theme-text group-hover:text-theme-text">Manage Products</span>
+            <span className="text-sm font-medium text-theme-text group-hover:text-theme-text">{t('adminDash.manageProducts')}</span>
           </Link>
           <Link to="/admin/tenants" className="flex items-center gap-3 p-4 rounded-xl border border-theme-border hover:border-secondary hover:shadow-md transition group">
             <Building2 className="w-5 h-5 text-theme-muted group-hover:text-theme-text" />
-            <span className="text-sm font-medium text-theme-text group-hover:text-theme-text">View Tenants</span>
+            <span className="text-sm font-medium text-theme-text group-hover:text-theme-text">{t('adminDash.viewTenants')}</span>
           </Link>
           <Link to="/admin/users" className="flex items-center gap-3 p-4 rounded-xl border border-theme-border hover:border-secondary hover:shadow-md transition group">
             <Users className="w-5 h-5 text-theme-muted group-hover:text-theme-text" />
-            <span className="text-sm font-medium text-theme-text group-hover:text-theme-text">All Users</span>
+            <span className="text-sm font-medium text-theme-text group-hover:text-theme-text">{t('adminDash.allUsers')}</span>
           </Link>
           <Link to="/admin/settings" className="flex items-center gap-3 p-4 rounded-xl border border-theme-border hover:border-secondary hover:shadow-md transition group">
             <Activity className="w-5 h-5 text-theme-muted group-hover:text-theme-text" />
-            <span className="text-sm font-medium text-theme-text group-hover:text-theme-text">Platform Flags</span>
+            <span className="text-sm font-medium text-theme-text group-hover:text-theme-text">{t('adminDash.platformFlags')}</span>
           </Link>
         </div>
       </div>

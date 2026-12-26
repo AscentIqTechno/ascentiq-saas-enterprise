@@ -15,6 +15,7 @@ const categorySchema = new mongoose.Schema(
     sortOrder: { type: Number, default: 0 },
 
     meta: { type: mongoose.Schema.Types.Mixed, default: {} },
+    translations: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

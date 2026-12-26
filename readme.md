@@ -10,8 +10,8 @@
 ## 🔑 Default Credentials
 
 ### 1. Master Admin (Platform Level)
-- **Email:** `admin@ascentiq.com`
-- **Password:** `admin123`
+- **Email:** `ascentiqtechno@gmail.com`
+- **Password:** `Test@12345`
 - **Redirects to:** `/admin`
 
 ### 2. Tenant Admin (Test User)
@@ -32,3 +32,15 @@ Open a terminal and run:
 cd backend
 npm install
 npm run dev
+
+npx netlify-cli deploy --build --prod
+
+
+
+Profile Tester's Workspace — HRMS logins
+Email	Role	Password
+kumarashutoshlkct@gmail.com	hrms_admin	ProfilePass123
+one@gmail.com	hrms_employee	Test12345
+Oracleeeee — HRMS login
+Email	Role	Password
+kumarashutoshlkct@gmail.com	hrms_admin	OraclePass123

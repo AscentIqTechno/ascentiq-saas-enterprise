@@ -1,12 +1,14 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, created, fail, paginated } from '../../../utils/apiResponse.js';
 import { getPagination, getSort } from '../../../utils/pagination.js';
-import { LeaveRequest } from '../../../models/apps/ascentiq-hrms/LeaveRequest.js';
+import { LeaveRequest as BaseLeaveRequest } from '../../../models/apps/ascentiq-hrms/LeaveRequest.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 
 export const listLeaves = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const LeaveRequest = await resolveModel(tenantId, 'LeaveRequest', BaseLeaveRequest);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const { page, limit, skip } = getPagination(req.query);
@@ -32,6 +34,7 @@ export const listLeaves = asyncHandler(async (req, res) => {
 
 export const createLeave = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const LeaveRequest = await resolveModel(tenantId, 'LeaveRequest', BaseLeaveRequest);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const leave = await LeaveRequest.create({
@@ -44,6 +47,7 @@ export const createLeave = asyncHandler(async (req, res) => {
 
 export const approveLeave = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const LeaveRequest = await resolveModel(tenantId, 'LeaveRequest', BaseLeaveRequest);
   const leave = await LeaveRequest.findOneAndUpdate(
     { _id: req.params.id, tenantId },
     {
@@ -61,6 +65,7 @@ export const approveLeave = asyncHandler(async (req, res) => {
 
 export const rejectLeave = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const LeaveRequest = await resolveModel(tenantId, 'LeaveRequest', BaseLeaveRequest);
   const leave = await LeaveRequest.findOneAndUpdate(
     { _id: req.params.id, tenantId },
     {
@@ -79,6 +84,7 @@ export const rejectLeave = asyncHandler(async (req, res) => {
 
 export const deleteLeave = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const LeaveRequest = await resolveModel(tenantId, 'LeaveRequest', BaseLeaveRequest);
   const leave = await LeaveRequest.findOneAndUpdate(
     { _id: req.params.id, tenantId },
     { $set: { isActive: false, deletedAt: new Date() } },
@@ -93,6 +99,7 @@ export const deleteLeave = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const listMyLeaves = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const LeaveRequest = await resolveModel(tenantId, 'LeaveRequest', BaseLeaveRequest);
   const employeeId = req.hrmsUser?.employeeId;
 
   if (!employeeId) {
@@ -113,6 +120,7 @@ export const listMyLeaves = asyncHandler(async (req, res) => {
 
 export const createMyLeave = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const LeaveRequest = await resolveModel(tenantId, 'LeaveRequest', BaseLeaveRequest);
   const employeeId = req.hrmsUser?.employeeId;
   if (!employeeId) return fail(res, 'No linked employee record for this account', 400);
 

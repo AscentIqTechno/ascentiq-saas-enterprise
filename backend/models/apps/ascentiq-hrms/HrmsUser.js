@@ -46,7 +46,7 @@ const hrmsUserSchema = new mongoose.Schema(
     // Profile
     avatar: { type: String, default: '' },
     designation: { type: String, default: '' },
-    locale: { type: String, default: 'en' },
+    locale: { type: String, enum: ['en', 'hi', 'zh', 'ja'], default: 'en' },
 
     // Security
     loginAttempts: { type: Number, default: 0, select: false },

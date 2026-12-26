@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import hrmsI18n from "./i18n";
 import { useEffect, useState, useCallback } from 'react';
 import {
   Wallet, Plus, AlertCircle, Clock, CheckCircle2, Loader2, Trash2,
@@ -10,11 +12,11 @@ const INPUT =
   'w-full px-3 py-2 text-sm bg-background border border-theme-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500';
 
 const STATUS_STYLES = {
-  draft:      { cls: 'bg-gray-100 text-gray-700 border-gray-200',       icon: Clock,        label: 'Draft' },
-  processing: { cls: 'bg-amber-50 text-amber-700 border-amber-200',     icon: Loader2,      label: 'Processing' },
-  approved:   { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: CheckCircle2, label: 'Approved' },
-  paid:       { cls: 'bg-blue-50 text-blue-700 border-blue-200',        icon: CheckCircle2, label: 'Paid' },
-  cancelled:  { cls: 'bg-red-50 text-red-700 border-red-200',           icon: X,            label: 'Cancelled' },
+  draft:      { cls: 'bg-gray-100 text-gray-700 border-gray-200',       icon: Clock,        labelKey: "payroll.statusDraft" },
+  processing: { cls: 'bg-amber-50 text-amber-700 border-amber-200',     icon: Loader2,      labelKey: "payroll.statusProcessing" },
+  approved:   { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: CheckCircle2, labelKey: "payroll.statusApproved" },
+  paid:       { cls: 'bg-blue-50 text-blue-700 border-blue-200',        icon: CheckCircle2, labelKey: "payroll.statusPaid" },
+  cancelled:  { cls: 'bg-red-50 text-red-700 border-red-200',           icon: X,            labelKey: "payroll.statusCancelled" },
 };
 
 const fmtMoney = (paise) => {
@@ -29,6 +31,7 @@ const thisMonth = () => {
 };
 
 export default function HRMSPayroll() {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -104,19 +107,19 @@ export default function HRMSPayroll() {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5">
+    <div className="max-w-6xl mx-auto space-y-5 px-6 py-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-theme-text">Payroll</h1>
+          <h1 className="text-xl font-bold text-theme-text">{t("pages.payroll")}</h1>
           <p className="text-xs text-theme-muted mt-0.5">
-            {total === 0 ? 'No payroll runs yet' : `${total} payroll runs`}
+            {total === 0 ? t("payroll.noRuns") : t("payroll.totalRuns", { count: total })}
           </p>
         </div>
         <button
           onClick={() => setCreating(true)}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg shadow-sm"
         >
-          <Plus className="w-4 h-4" /> New payroll
+          <Plus className="w-4 h-4" /> {t("payroll.newPayroll")}
         </button>
       </div>
 
@@ -133,13 +136,13 @@ export default function HRMSPayroll() {
         ) : items.length === 0 ? (
           <div className="py-16 text-center">
             <Wallet className="w-12 h-12 text-theme-muted mx-auto mb-3 opacity-50" />
-            <p className="text-sm font-semibold text-theme-text">No payroll runs</p>
-            <p className="text-xs text-theme-muted mt-1 mb-4">Create a monthly run to generate slips for all employees</p>
+            <p className="text-sm font-semibold text-theme-text">{t("payroll.noRuns")}</p>
+            <p className="text-xs text-theme-muted mt-1 mb-4">{t("payroll.noRunsHint")}</p>
             <button
               onClick={() => setCreating(true)}
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg"
             >
-              <Plus className="w-4 h-4" /> New payroll
+              <Plus className="w-4 h-4" /> {t("payroll.newPayroll")}
             </button>
           </div>
         ) : (
@@ -148,13 +151,13 @@ export default function HRMSPayroll() {
               <table className="w-full text-sm">
                 <thead className="bg-background-alt text-xs uppercase tracking-wider text-theme-muted">
                   <tr>
-                    <th className="text-left px-5 py-3 font-semibold">Month</th>
-                    <th className="text-left px-5 py-3 font-semibold">Status</th>
-                    <th className="text-right px-5 py-3 font-semibold">Employees</th>
-                    <th className="text-right px-5 py-3 font-semibold">Gross</th>
-                    <th className="text-right px-5 py-3 font-semibold">Deductions</th>
-                    <th className="text-right px-5 py-3 font-semibold">Net</th>
-                    <th className="text-right px-5 py-3 font-semibold">Actions</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("payroll.month")}</th>
+                    <th className="text-left px-5 py-3 font-semibold">{t("payroll.status")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("payroll.employees")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("payroll.gross")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("payroll.deductions")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("payroll.net")}</th>
+                    <th className="text-right px-5 py-3 font-semibold">{t("payroll.actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-theme-border">
@@ -175,7 +178,7 @@ export default function HRMSPayroll() {
                         <td className="px-5 py-3">
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${st.cls}`}>
                             <Icon className={`w-3 h-3 ${p.status === 'processing' ? 'animate-spin' : ''}`} />
-                            {st.label}
+                            {t(st.labelKey)}
                           </span>
                         </td>
                         <td className="px-5 py-3 text-right text-theme-text">{p.employeeCount || 0}</td>
@@ -191,7 +194,7 @@ export default function HRMSPayroll() {
                                 className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md disabled:opacity-50"
                               >
                                 {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3" />}
-                                Process
+                                {t("payroll.process")}
                               </button>
                             )}
                             {p.status === 'processing' && (
@@ -201,7 +204,7 @@ export default function HRMSPayroll() {
                                 className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-md disabled:opacity-50"
                               >
                                 <CheckCircle2 className="w-3 h-3" />
-                                Approve
+                                {t("payroll.approve")}
                               </button>
                             )}
                             {p.status !== 'paid' && (
@@ -258,6 +261,7 @@ export default function HRMSPayroll() {
 }
 
 function CreatePayrollModal({ onClose, onSaved }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [month, setMonth] = useState(thisMonth());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -281,7 +285,7 @@ function CreatePayrollModal({ onClose, onSaved }) {
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-md bg-background rounded-2xl shadow-2xl border border-theme-border overflow-hidden">
         <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
-          <h3 className="text-base font-semibold text-theme-text">New payroll run</h3>
+          <h3 className="text-base font-semibold text-theme-text">{t("payroll.newRun")}</h3>
           <button onClick={onClose} className="text-theme-muted hover:text-theme-text p-1 rounded-md hover:bg-background-alt">
             <X className="w-4 h-4" />
           </button>
@@ -299,13 +303,13 @@ function CreatePayrollModal({ onClose, onSaved }) {
               <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className={INPUT} required />
             </label>
             <p className="text-xs text-theme-muted">
-              Creates a <strong>draft</strong> payroll. Next steps: <strong>Process</strong> → generates slips. <strong>Approve</strong> → locks it. Slips can then be marked paid individually.
+               {t("payroll.draftNote")} 
             </p>
           </div>
           <div className="px-6 py-4 border-t border-theme-border flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">Cancel</button>
+            <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">{t("payroll.cancel")}</button>
             <button type="submit" disabled={saving} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg disabled:opacity-50">
-              {saving ? 'Creating…' : 'Create draft'}
+              {saving ? t("payroll.creating") : t("payroll.createDraft")}
             </button>
           </div>
         </form>
@@ -315,6 +319,7 @@ function CreatePayrollModal({ onClose, onSaved }) {
 }
 
 function PayrollDetailModal({ payroll, onClose }) {
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -350,18 +355,18 @@ function PayrollDetailModal({ payroll, onClose }) {
           ) : slips.length === 0 ? (
             <div className="py-12 text-center">
               <Users className="w-10 h-10 text-theme-muted mx-auto mb-3 opacity-50" />
-              <p className="text-sm text-theme-muted">No slips yet — click <strong>Process</strong> to generate</p>
+              <p className="text-sm text-theme-muted">{t("payroll.noSlipsProcess")}</p>
             </div>
           ) : (
             <table className="w-full text-sm">
               <thead className="bg-background-alt text-xs uppercase tracking-wider text-theme-muted">
                 <tr>
-                  <th className="text-left px-4 py-2 font-semibold">Employee</th>
+                  <th className="text-left px-4 py-2 font-semibold">{t("payroll.employee")}</th>
                   <th className="text-left px-4 py-2 font-semibold">Slip #</th>
-                  <th className="text-right px-4 py-2 font-semibold">Gross</th>
-                  <th className="text-right px-4 py-2 font-semibold">Deductions</th>
-                  <th className="text-right px-4 py-2 font-semibold">Net</th>
-                  <th className="text-left px-4 py-2 font-semibold">Status</th>
+                  <th className="text-right px-4 py-2 font-semibold">{t("payroll.gross")}</th>
+                  <th className="text-right px-4 py-2 font-semibold">{t("payroll.deductions")}</th>
+                  <th className="text-right px-4 py-2 font-semibold">{t("payroll.net")}</th>
+                  <th className="text-left px-4 py-2 font-semibold">{t("payroll.status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-theme-border">

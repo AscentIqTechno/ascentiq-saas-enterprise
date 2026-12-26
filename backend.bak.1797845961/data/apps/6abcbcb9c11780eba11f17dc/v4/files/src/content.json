@@ -1,0 +1,83 @@
+{
+  "brand": {
+    "name": "Your Name",
+    "tagline": "Designer · Developer"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#8B5CF6",
+      "secondary": "#1F1B3A",
+      "background": "#FAFAFA",
+      "text": "#1F1B3A",
+      "textMuted": "#6B7280",
+      "border": "#E5E7EB"
+    },
+    "fonts": {
+      "heading": "Poppins, sans-serif",
+      "body": "Inter, sans-serif"
+    },
+    "radius": "14px",
+    "spacing": "relaxed",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Hi, I'm Your Name",
+        "subtitle": "I design and build for the web.",
+        "ctaLabel": "Hire Me",
+        "ctaHref": "#contact"
+      }
+    },
+    {
+      "key": "about",
+      "data": {
+        "tagline": "About Me",
+        "title": "Designing with purpose",
+        "paragraphs": [
+          "I'm a designer with a passion for clean interfaces.",
+          "I love solving real problems."
+        ],
+        "highlights": [
+          "UI/UX",
+          "Branding",
+          "Mobile"
+        ]
+      }
+    },
+    {
+      "key": "services",
+      "data": {
+        "title": "What I Do",
+        "items": [
+          {
+            "icon": "🎨",
+            "title": "UI/UX Design",
+            "description": "Interfaces people love."
+          },
+          {
+            "icon": "✨",
+            "title": "Brand Identity",
+            "description": "Visual systems that stand out."
+          },
+          {
+            "icon": "📱",
+            "title": "Mobile Apps",
+            "description": "iOS & Android experiences."
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Let's Work Together",
+        "ctaText": "Have a project in mind?",
+        "details": {
+          "email": "you@example.com"
+        }
+      }
+    }
+  ]
+}

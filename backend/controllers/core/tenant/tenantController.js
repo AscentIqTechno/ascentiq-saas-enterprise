@@ -49,6 +49,30 @@ export const updateTenant = asyncHandler(async (req, res) => {
   const allowed = ['name'];
   for (const k of allowed) if (k in req.body) req.tenant[k] = req.body[k];
 
+  // Sync slug from name when name changes (slugify + uniqueness)
+  if (typeof req.body.name === 'string' && req.body.name.trim()) {
+    const base = req.body.name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'workspace';
+
+    if (base !== req.tenant.slug) {
+      let candidate = base;
+      let n = 1;
+      while (await Tenant.findOne({ slug: candidate, _id: { $ne: req.tenant._id } })) {
+        candidate = `${base}-${++n}`;
+        if (n > 50) break;
+      }
+      const prev = req.tenant.slug;
+      if (prev && prev !== candidate) {
+        req.tenant.oldSlugs = Array.from(new Set([...(req.tenant.oldSlugs || []), prev]));
+      }
+      req.tenant.slug = candidate;
+    }
+  }
+
   if (req.body.branding) {
     req.tenant.branding = {
       ...req.tenant.branding.toObject?.() ?? req.tenant.branding,

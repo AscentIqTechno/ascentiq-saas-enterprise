@@ -9,7 +9,7 @@ import { SiteContentRevision } from '../models/core/SiteContentRevision.js';
 import { PLATFORM_ROLES, CMS_KEYS } from '../config/constants.js';
 import { PlatformSetting } from '../models/core/PlatformSetting.js';
 
-const MASTER = { name: 'Master Admin', email: 'admin@ascentiq.com', password: 'admin123' };
+const MASTER = { name: 'Master Admin', email: 'ascentiqtechno@gmail.com', password: 'admin123' };
 
 const CATEGORIES = [
   { slug: 'development', name: 'Development', description: 'Team productivity, code, docs, and collaboration.', icon: '��️', color: '#3B82F6', sortOrder: 1, isFeatured: true },

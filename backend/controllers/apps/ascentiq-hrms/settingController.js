@@ -1,9 +1,12 @@
+import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, fail } from '../../../utils/apiResponse.js';
-import { HrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
+import { HrmsSetting as BaseHrmsSetting } from '../../../models/apps/ascentiq-hrms/HrmsSetting.js';
 import { cloudinaryService } from '../../../services/upload/cloudinaryService.js';
 import { encryptSecret, decryptSecret, maskSecret } from '../../../utils/crypto.js';
 import { env } from '../../../config/env.js';
+import { TenantAppConfig } from '../../../models/core/TenantAppConfig.js';
+import { Tenant } from '../../../models/core/Tenant.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 
@@ -12,6 +15,7 @@ const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 // ════════════════════════════════════════════════════════════════════
 export const getSettings = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
   const settings = await HrmsSetting.getForTenant(tenantId);
   return ok(res, { settings });
@@ -19,6 +23,7 @@ export const getSettings = asyncHandler(async (req, res) => {
 
 export const updateSettings = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   // Strip anything payout-related from the general update — those use
@@ -53,6 +58,7 @@ const toSafeGateway = (g = {}) => ({
 
 export const getPayoutGateway = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const settings = await HrmsSetting.getForTenant(tenantId);
@@ -63,6 +69,7 @@ export const getPayoutGateway = asyncHandler(async (req, res) => {
 
 export const updatePayoutGateway = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const settings = await HrmsSetting.getForTenant(tenantId);
@@ -99,6 +106,7 @@ export const updatePayoutGateway = asyncHandler(async (req, res) => {
 
 export const testPayoutConnection = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const settings = await HrmsSetting.getForTenant(tenantId);
@@ -157,6 +165,7 @@ export const testPayoutConnection = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const uploadCompanyLogo = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
   if (!req.file) return fail(res, 'No file uploaded', 400);
 
@@ -164,11 +173,12 @@ export const uploadCompanyLogo = asyncHandler(async (req, res) => {
 
   // Delete previous logo from Cloudinary
   if (settings.companyLogoPublicId) {
-    await cloudinaryService.deleteAsset(settings.companyLogoPublicId).catch(() => {});
+    await cloudinaryService.deleteAsset(settings.companyLogoPublicId, { tenantId }).catch(() => {});
   }
 
   const result = await cloudinaryService.uploadBuffer(req.file.buffer, {
-    folder: 'hrms/company-logos',
+      tenantId,
+      folder: 'hrms/company-logos',
     publicId: `logo_${tenantId}_${Date.now()}`,
     transformation: [{ width: 400, height: 400, crop: 'fit' }],
   });
@@ -178,6 +188,17 @@ export const uploadCompanyLogo = asyncHandler(async (req, res) => {
   settings.updatedBy = req.hrmsUser._id;
   await settings.save();
 
+  try {
+    await Tenant.updateOne({ _id: tenantId }, { $set: { 'branding.logoUrl': result.secure_url } });
+    await TenantAppConfig.updateOne(
+      { tenantId, appSlug: 'ascentiq-hrms' },
+      { $set: { 'theme.logoUrl': result.secure_url, 'publishConfig.logoUrl': result.secure_url } },
+      { upsert: true }
+    );
+  } catch (e) {
+    console.warn('[uploadCompanyLogo] branding sync failed:', e.message);
+  }
+
   return ok(res, { logoUrl: result.secure_url, settings }, 'Logo uploaded');
 });
 
@@ -186,12 +207,13 @@ export const uploadCompanyLogo = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const deleteCompanyLogo = asyncHandler(async (req, res) => {
   const tenantId = getTenantId(req);
+  const HrmsSetting = await resolveModel(tenantId, 'HrmsSetting', BaseHrmsSetting);
   if (!tenantId) return fail(res, 'No active tenant', 400);
 
   const settings = await HrmsSetting.getForTenant(tenantId);
 
   if (settings.companyLogoPublicId) {
-    await cloudinaryService.deleteAsset(settings.companyLogoPublicId).catch(() => {});
+    await cloudinaryService.deleteAsset(settings.companyLogoPublicId, { tenantId }).catch(() => {});
   }
 
   settings.companyLogo = '';
