@@ -21,7 +21,8 @@
     "mySlips": "我的工资单",
     "myProfile": "我的资料",
     "logout": "退出登录",
-    "back": "返回"
+    "back": "返回",
+    "profile": "个人资料"
   },
   "common": {
     "save": "保存",
@@ -84,7 +85,7 @@
     "failedLoad": "加载失败"
   },
   "auth": {
-    "hrManagement": "HR 管理",
+    "hrManagement": "人力资源管理",
     "login": "登录",
     "startFreeTrial": "开始免费试用",
     "allRightsReserved": "保留所有权利。",
@@ -108,7 +109,30 @@
     "landingTitle": "让 HRMS 变得简单",
     "landingSubtitle": "从一个仪表盘管理人 员、考勤、请假和薪资。",
     "logout": "退出登录",
-    "logoutConfirm": "退出 HRMS 登录?"
+    "logoutConfirm": "退出 HRMS 登录?",
+    "workspace": "工作区",
+    "managedBy": "由 {{ws}} 管理。请联系您的工作区管理员获取访问权限。",
+    "forgotPassword": "忘记密码？",
+    "emailLabel": "邮箱",
+    "emailPlaceholder": "you@company.com",
+    "forgotPasswordTitle": "忘记密码",
+    "forgotPasswordSubtitle": "输入您的邮箱，我们将发送重置链接。",
+    "sendResetLink": "发送重置链接",
+    "sendingResetLink": "发送中…",
+    "resetLinkSent": "如果此邮箱存在，重置链接已发送",
+    "resetLinkFailed": "无法发送重置链接",
+    "resetPasswordTitle": "重置密码",
+    "resetPasswordSubtitle": "输入您的新密码",
+    "resetPasswordSubmit": "重置密码",
+    "resetting": "重置中…",
+    "newPassword": "新密码",
+    "confirmPassword": "确认密码",
+    "passwordTooShort": "密码至少需要 8 个字符",
+    "passwordsDoNotMatch": "密码不匹配",
+    "passwordResetSuccess": "密码重置成功",
+    "passwordResetFailed": "重置密码失败",
+    "backToLogin": "返回登录",
+    "contactAdmin": "请联系您的管理员获取访问权限。"
   },
   "landing": {
     "badgeNew": "新功能：",
@@ -385,7 +409,7 @@
   },
   "profile": {
     "title": "我的资料",
-    "subtitle": "管理您的账户信息",
+    "subtitle": "管理您的个人信息和密码",
     "failedLoad": "加载资料失败",
     "details": "个人资料详情",
     "updated": "资料已更新",
@@ -409,7 +433,13 @@
     "errMatch": "两次输入的密码不一致",
     "errChangeFailed": "修改密码失败",
     "save": "保存更改",
-    "passwordHint": "如果 HR 给了您临时密码，请在此设置您自己的密码。"
+    "passwordHint": "如果 HR 给了您临时密码，请在此设置您自己的密码。",
+    "name": "姓名",
+    "language": "语言",
+    "saved": "资料已更新",
+    "pwMismatch": "密码不一致",
+    "pwChanged": "密码已修改",
+    "updatePassword": "更新密码"
   },
   "pages": {
     "departments": "部门",

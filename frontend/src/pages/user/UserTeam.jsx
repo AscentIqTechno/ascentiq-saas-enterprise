@@ -14,7 +14,7 @@ export default function UserTeam() {
   const [inviteLink, setInviteLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [apps, setApps] = useState([]);
-  const [selectedApps, setSelectedApps] = useState([]);
+  const [selectedApp, setSelectedApp] = useState('');
   const [pendingInvites, setPendingInvites] = useState([]);
   const [resetLinks, setResetLinks] = useState({});
 
@@ -52,13 +52,13 @@ export default function UserTeam() {
         email: inviteEmail,
         name: inviteName.trim() || undefined,
         role: 'tenant_staff',
-        appSlugs: selectedApps,
+        appSlugs: selectedApp ? [selectedApp] : [],
       });
       const data = res?.data || res;
       setInviteLink(data?.inviteUrl || '');
       setInviteEmail('');
       setInviteName('');
-      setSelectedApps([]);
+      setSelectedApp('');
       setShowForm(false);
       load();
     } catch (err) {
@@ -67,9 +67,7 @@ export default function UserTeam() {
     setInviting(false);
   };
 
-  const toggleApp = (slug) => {
-    setSelectedApps(prev => prev.includes(slug) ? prev.filter(x => x !== slug) : [...prev, slug]);
-  };
+  const toggleApp = (slug) => setSelectedApp(prev => prev === slug ? '' : slug);
 
   const copyLink = async () => {
     try {
@@ -197,7 +195,7 @@ export default function UserTeam() {
                     type="button"
                     onClick={() => toggleApp(a.appSlug)}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition ${
-                      selectedApps.includes(a.appSlug)
+                      selectedApp === a.appSlug
                         ? 'bg-emerald-500 text-white border-emerald-500'
                         : 'bg-white text-theme-muted border-theme-border hover:border-emerald-400'
                     }`}
@@ -211,7 +209,7 @@ export default function UserTeam() {
           <div className="flex gap-2">
             <button
               onClick={invite}
-              disabled={inviting || !inviteEmail}
+              disabled={inviting || !inviteEmail.trim() || !inviteName.trim() || !selectedApp}
               className="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50"
             >
               {inviting ? t('team.sending') : t('team.sendInvite')}

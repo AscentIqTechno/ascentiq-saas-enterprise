@@ -16,12 +16,16 @@ const tenantSlice = createSlice({
   reducers: {
     setTenants: (state, action) => {
       state.tenants = action.payload;
-      // Auto-select first if none active
-      if (!state.activeTenantId && action.payload.length > 0) {
-        state.activeTenantId = action.payload[0]._id;
-        state.activeTenant = action.payload[0];
-        localStorage.setItem(TENANT_KEY, action.payload[0]._id);
+      const list = action.payload || [];
+      // If no active, or the stored id is stale (not in list), select first
+      const hasActive = list.some((t) => t._id === state.activeTenantId);
+      if (!hasActive && list.length > 0) {
+        state.activeTenantId = list[0]._id;
+        localStorage.setItem(TENANT_KEY, list[0]._id);
       }
+      // Always re-sync activeTenant to the fresh object from the list
+      const fresh = list.find((t) => t._id === state.activeTenantId);
+      if (fresh) state.activeTenant = fresh;
     },
     setActiveTenant: (state, action) => {
       state.activeTenant = action.payload;

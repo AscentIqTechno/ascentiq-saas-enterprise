@@ -55,12 +55,12 @@ export default function MyLeaves() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
+    <div className="max-w-4xl mx-auto p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-theme-text">{t('leaves.title')}</h1>
+          <h1 className="text-xl font-bold text-theme-text">{t('leaves.Title')}</h1>
           <p className="text-xs text-theme-muted mt-0.5">
-            {total === 0 ? t('leaves.noRequestsYet') : t('leaves.requests', { count: total })}
+            {total === 0 ? t('leaves.NoRequestsYet') : t('leaves.Requests', { count: total })}
           </p>
         </div>
         <button
@@ -97,7 +97,7 @@ export default function MyLeaves() {
           <div className="py-16 text-center">
             <FileText className="w-12 h-12 text-theme-muted mx-auto mb-3 opacity-50" />
             <p className="text-sm font-semibold text-theme-text">{t('leaves.noRequests')}</p>
-            <p className="text-xs text-theme-muted mt-1 mb-4">{t('leaves.applyFirst')}</p>
+            <p className="text-xs text-theme-muted mt-1 mb-4">{t('leaves.ApplyFirst')}</p>
             <button onClick={() => setShowApply(true)} className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg">
               <Plus className="w-4 h-4" /> Apply
             </button>
@@ -112,7 +112,7 @@ export default function MyLeaves() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-theme-text capitalize">{l.leaveType || t('leaves.leaveFallback')}</span>
+                        <span className="font-semibold text-theme-text capitalize">{l.leaveType || t('leaves.LeaveFallback')}</span>
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${st.cls}`}>
                           <Icon className="w-3 h-3" /> {t('leaves.' + st.labelKey)}
                         </span>
@@ -124,7 +124,7 @@ export default function MyLeaves() {
                       </div>
                       {l.reason && <p className="mt-2 text-xs text-theme-muted line-clamp-2">{l.reason}</p>}
                       {l.status === 'rejected' && l.rejectionReason && (
-                        <p className="mt-2 text-xs text-red-600">{t('leaves.rejectionReason')}: {l.rejectionReason}</p>
+                        <p className="mt-2 text-xs text-red-600">{t('leaves.RejectionReason')}: {l.rejectionReason}</p>
                       )}
                     </div>
                   </div>
@@ -166,7 +166,7 @@ function ApplyLeaveModal({ onClose, onSaved }) {
       await hrmsApi.createMyLeave(form);
       onSaved();
     } catch (err) {
-      setError(err?.response?.data?.message || t('leaves.failedSubmit'));
+      setError(err?.response?.data?.message || t('leaves.FailedSubmit'));
     } finally {
       setSaving(false);
     }
@@ -177,7 +177,7 @@ function ApplyLeaveModal({ onClose, onSaved }) {
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-background rounded-2xl shadow-2xl border border-theme-border overflow-hidden">
         <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
-          <h3 className="text-base font-semibold text-theme-text">{t('leaves.apply')}</h3>
+          <h3 className="text-base font-semibold text-theme-text">{t('leaves.ApplyShort')}</h3>
           <button onClick={onClose} className="text-theme-muted hover:text-theme-text p-1 rounded-md hover:bg-background-alt">
             <X className="w-4 h-4" />
           </button>
@@ -198,23 +198,23 @@ function ApplyLeaveModal({ onClose, onSaved }) {
             </label>
             <div className="grid grid-cols-2 gap-4">
               <label className="block">
-                <span className="block text-xs font-semibold text-theme-text mb-1.5">{t('leaves.startDate')}</span>
+                <span className="block text-xs font-semibold text-theme-text mb-1.5">{t('leaves.StartDate')}</span>
                 <input type="date" value={form.startDate} onChange={(e) => set('startDate', e.target.value)} className={INPUT} required />
               </label>
               <label className="block">
-                <span className="block text-xs font-semibold text-theme-text mb-1.5">{t('leaves.endDate')}</span>
+                <span className="block text-xs font-semibold text-theme-text mb-1.5">{t('leaves.EndDate')}</span>
                 <input type="date" value={form.endDate} onChange={(e) => set('endDate', e.target.value)} className={INPUT} required />
               </label>
             </div>
             <label className="block">
-              <span className="block text-xs font-semibold text-theme-text mb-1.5">{t('leaves.reasonLabel')}</span>
-              <textarea value={form.reason} onChange={(e) => set('reason', e.target.value)} rows={3} className={INPUT} placeholder={t('leaves.reasonPlaceholder')} />
+              <span className="block text-xs font-semibold text-theme-text mb-1.5">{t('leaves.ReasonLabel')}</span>
+              <textarea value={form.reason} onChange={(e) => set('reason', e.target.value)} rows={3} className={INPUT} placeholder={t('leaves.ReasonPlaceholder')} />
             </label>
           </div>
           <div className="px-6 py-4 border-t border-theme-border flex justify-end gap-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-semibold text-theme-text rounded-lg hover:bg-background-alt">{t('leaves.cancel')}</button>
             <button type="submit" disabled={saving} className="px-4 py-2 text-sm font-semibold text-white bg-blue-500 hover:bg-blue-600 rounded-lg disabled:opacity-50">
-              {saving ? t('leaves.submitting') : t('leaves.submit')}
+              {saving ? t('leaves.Submitting') : t('leaves.Submit')}
             </button>
           </div>
         </form>

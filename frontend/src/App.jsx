@@ -21,6 +21,7 @@ import AdminNotifications from './pages/admin/AdminNotifications.jsx';
 
 import UserDashboard from './pages/user/UserDashboard.jsx';
 import UserApps from './pages/user/UserApps.jsx';
+import PublishApps from './pages/user/PublishApps.jsx';
 import UserBilling from './pages/user/UserBilling.jsx';
 import UserTeam from './pages/user/UserTeam.jsx';
 import UserSettings from './pages/user/UserSettings.jsx';
@@ -56,6 +57,7 @@ import HRMSPayouts from './pages/apps/hrms/HRMSPayouts.jsx';
 import HRMSReports from './pages/apps/hrms/HRMSReports.jsx';
 import HRMSEmployeeView from './pages/apps/hrms/HRMSEmployeeView.jsx';
 import HRMSSettings from './pages/apps/hrms/HRMSSettings.jsx';
+import HRMSProfile from './pages/apps/hrms/HRMSProfile.jsx';
 import MyAttendance from './pages/apps/hrms/ess/MyAttendance.jsx';
 import MyLeaves from './pages/apps/hrms/ess/MyLeaves.jsx';
 import MySlips from './pages/apps/hrms/ess/MySlips.jsx';
@@ -88,7 +90,7 @@ export default function App() {
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/invite/:token" element={<InviteAccept />} />
-        <Route path="/apps/hrms/invite/:token" element={<InviteAccept />} />
+        <Route path="/apps/:tenantSlug/:appSlug/invite/:token" element={<InviteAccept />} />
         <Route path="/apps/jira/invite/:token" element={<InviteAccept />} />
         <Route path="/apps/follow/invite/:token" element={<InviteAccept />} />
         <Route path="/apps/builder/invite/:token" element={<InviteAccept />} />
@@ -97,7 +99,7 @@ export default function App() {
       {/* ═══ HRMS STANDALONE (own auth, own layout) ═══ */}
       <Route element={<HRMSI18nLayout />}>
       <Route
-        path="/apps/hrms"
+        path="/apps/:tenantSlug/:appSlug"
         element={
           <HrmsPublicOnlyRoute>
             <HRMSLanding />
@@ -105,7 +107,7 @@ export default function App() {
         }
       />
       <Route
-        path="/apps/hrms/register"
+        path="/apps/:tenantSlug/:appSlug/register"
         element={
           <HrmsPublicOnlyRoute>
             <HRMSRegister />
@@ -113,7 +115,7 @@ export default function App() {
         }
       />
       <Route
-        path="/apps/hrms/login"
+        path="/apps/:tenantSlug/:appSlug/login"
         element={
           <HrmsPublicOnlyRoute>
             <HRMSLogin />
@@ -121,7 +123,7 @@ export default function App() {
         }
       />
       <Route
-        path="/apps/hrms/forgot-password"
+        path="/apps/:tenantSlug/:appSlug/forgot-password"
         element={
           <HrmsPublicOnlyRoute>
             <HRMSForgotPassword />
@@ -129,7 +131,7 @@ export default function App() {
         }
       />
       <Route
-        path="/apps/hrms/reset-password/:token"
+        path="/apps/:tenantSlug/:appSlug/reset-password/:token"
         element={
           <HrmsPublicOnlyRoute>
             <HRMSResetPassword />
@@ -137,7 +139,7 @@ export default function App() {
         }
       />
       <Route
-        path="/apps/hrms/dashboard"
+        path="/apps/:tenantSlug/:appSlug/dashboard"
         element={
           <HrmsProtectedRoute>
             <HRMSAdminLayout />
@@ -156,12 +158,13 @@ export default function App() {
         <Route path="payouts" element={<HRMSPayouts />} />
         <Route path="reports" element={<HRMSReports />} />
         <Route path="settings" element={<HRMSSettings />} />
+        <Route path="profile" element={<HRMSProfile />} />
 
         {/* Employee Self-Service */}
-        <Route path="my-attendance" element={<MyAttendance />} />
-        <Route path="my-leaves" element={<MyLeaves />} />
-        <Route path="my-slips" element={<MySlips />} />
-        <Route path="my-profile" element={<MyProfile />} />
+        <Route path="me/attendance" element={<MyAttendance />} />
+        <Route path="me/leaves" element={<MyLeaves />} />
+        <Route path="me/slips" element={<MySlips />} />
+        <Route path="me/profile" element={<MyProfile />} />
       </Route>
       </Route>
 
@@ -202,6 +205,7 @@ export default function App() {
       >
         <Route index element={<UserDashboard />} />
         <Route path="apps" element={<UserApps />} />
+        <Route path="publish" element={<PublishApps />} />
         <Route path="builder" element={<BuilderHome />} />
         <Route path="builder/new" element={<BuilderCreate />} />
         <Route path="builder/:id" element={<BuilderEdit />} />

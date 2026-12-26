@@ -21,7 +21,8 @@
     "mySlips": "私の給与明細",
     "myProfile": "私のプロフィール",
     "logout": "ログアウト",
-    "back": "戻る"
+    "back": "戻る",
+    "profile": "プロフィール"
   },
   "common": {
     "save": "保存",
@@ -84,10 +85,10 @@
     "failedLoad": "読み込み失敗"
   },
   "auth": {
-    "hrManagement": "HR 管理",
+    "hrManagement": "人事管理",
     "login": "ログイン",
     "startFreeTrial": "無料トライアルを開始",
-    "allRightsReserved": "全著作権所有。",
+    "allRightsReserved": "無断転載を禁じます。",
     "home": "ホーム",
     "signUp": "サインアップ",
     "welcomeBack": "おかえりなさい",
@@ -108,7 +109,30 @@
     "landingTitle": "HRMS をシンプルに",
     "landingSubtitle": "人材、勤怠、休暇、給与を1つのダッシュボードから管理。",
     "logout": "ログアウト",
-    "logoutConfirm": "HRMSからログアウトしますか?"
+    "logoutConfirm": "HRMSからログアウトしますか?",
+    "workspace": "ワークスペース",
+    "managedBy": "{{ws}} により管理されています。アクセスするにはワークスペース管理者に連絡してください。",
+    "forgotPassword": "パスワードをお忘れですか？",
+    "emailLabel": "メールアドレス",
+    "emailPlaceholder": "you@company.com",
+    "forgotPasswordTitle": "パスワードの再設定",
+    "forgotPasswordSubtitle": "メールアドレスを入力すると、リセットリンクを送信します。",
+    "sendResetLink": "リセットリンクを送信",
+    "sendingResetLink": "送信中…",
+    "resetLinkSent": "そのメールアドレスが存在する場合、リセットリンクが送信されました",
+    "resetLinkFailed": "リセットリンクを送信できませんでした",
+    "resetPasswordTitle": "パスワードの再設定",
+    "resetPasswordSubtitle": "新しいパスワードを入力してください",
+    "resetPasswordSubmit": "パスワードを再設定",
+    "resetting": "再設定中…",
+    "newPassword": "新しいパスワード",
+    "confirmPassword": "パスワードの確認",
+    "passwordTooShort": "パスワードは 8 文字以上で入力してください",
+    "passwordsDoNotMatch": "パスワードが一致しません",
+    "passwordResetSuccess": "パスワードの再設定に成功しました",
+    "passwordResetFailed": "パスワードを再設定できませんでした",
+    "backToLogin": "ログインに戻る",
+    "contactAdmin": "管理者に連絡してください。"
   },
   "landing": {
     "badgeNew": "新機能：",
@@ -385,7 +409,7 @@
   },
   "profile": {
     "title": "マイプロフィール",
-    "subtitle": "アカウント情報を管理",
+    "subtitle": "個人情報とパスワードを管理する",
     "failedLoad": "プロフィールの読み込みに失敗しました",
     "details": "プロフィール詳細",
     "updated": "プロフィールを更新しました",
@@ -396,7 +420,7 @@
     "email": "メール",
     "phone": "電話",
     "designation": "役職",
-    "changePassword": "パスワードを変更",
+    "changePassword": "パスワード変更",
     "changePasswordHint": "HR から一時パスワードが発行された場合は、ここで自分のパスワードを設定してください。",
     "currentPassword": "現在のパスワード",
     "newPassword": "新しいパスワード",
@@ -409,7 +433,13 @@
     "errMatch": "パスワードが一致しません",
     "errChangeFailed": "パスワードの変更に失敗しました",
     "save": "変更を保存",
-    "passwordHint": "HRから仮パスワードを受け取った場合は、ここでパスワードを設定してください。"
+    "passwordHint": "HRから仮パスワードを受け取った場合は、ここでパスワードを設定してください。",
+    "name": "名前",
+    "language": "言語",
+    "saved": "プロフィールを更新しました",
+    "pwMismatch": "パスワードが一致しません",
+    "pwChanged": "パスワードを変更しました",
+    "updatePassword": "パスワードを更新"
   },
   "pages": {
     "departments": "部署",

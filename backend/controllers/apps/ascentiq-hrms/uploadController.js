@@ -17,14 +17,15 @@ export const uploadMyAvatar = asyncHandler(async (req, res) => {
   if (!req.file) return fail(res, 'No file uploaded', 400);
 
   const result = await cloudinaryService.uploadBuffer(req.file.buffer, {
-    folder: 'hrms/avatars',
+      tenantId,
+      folder: 'hrms/avatars',
     publicId: `hrms_user_${req.hrmsUser._id}_${Date.now()}`,
     transformation: AVATAR_TRANSFORM,
   });
 
   if (req.hrmsUser.avatar) {
     const oldId = cloudinaryService.extractPublicId(req.hrmsUser.avatar);
-    if (oldId) await cloudinaryService.deleteAsset(oldId).catch(() => {});
+    if (oldId) await cloudinaryService.deleteAsset(oldId, { tenantId }).catch(() => {});
   }
 
   req.hrmsUser.avatar = result.secure_url;
@@ -36,7 +37,7 @@ export const uploadMyAvatar = asyncHandler(async (req, res) => {
 export const deleteMyAvatar = asyncHandler(async (req, res) => {
   if (req.hrmsUser.avatar) {
     const oldId = cloudinaryService.extractPublicId(req.hrmsUser.avatar);
-    if (oldId) await cloudinaryService.deleteAsset(oldId).catch(() => {});
+    if (oldId) await cloudinaryService.deleteAsset(oldId, { tenantId }).catch(() => {});
   }
   req.hrmsUser.avatar = '';
   await req.hrmsUser.save();
@@ -56,14 +57,15 @@ export const uploadEmployeeAvatar = asyncHandler(async (req, res) => {
   if (!employee) return fail(res, 'Employee not found', 404);
 
   const result = await cloudinaryService.uploadBuffer(req.file.buffer, {
-    folder: 'hrms/employee-avatars',
+      tenantId,
+      folder: 'hrms/employee-avatars',
     publicId: `emp_${employee._id}_${Date.now()}`,
     transformation: AVATAR_TRANSFORM,
   });
 
   if (employee.profileImage) {
     const oldId = cloudinaryService.extractPublicId(employee.profileImage);
-    if (oldId) await cloudinaryService.deleteAsset(oldId).catch(() => {});
+    if (oldId) await cloudinaryService.deleteAsset(oldId, { tenantId }).catch(() => {});
   }
 
   employee.profileImage = result.secure_url;
@@ -90,7 +92,8 @@ export const uploadEmployeeDoc = asyncHandler(async (req, res) => {
   if (!employee) return fail(res, 'Employee not found', 404);
 
   const result = await cloudinaryService.uploadBuffer(req.file.buffer, {
-    folder: `hrms/documents/${employee._id}`,
+      tenantId,
+      folder: `hrms/documents/${employee._id}`,
     publicId: `${docType}_${Date.now()}`,
   });
 
@@ -123,7 +126,7 @@ export const deleteEmployeeDoc = asyncHandler(async (req, res) => {
   if (!doc) return fail(res, 'Document not found', 404);
 
   if (doc.publicId) {
-    await cloudinaryService.deleteAsset(doc.publicId).catch(() => {});
+    await cloudinaryService.deleteAsset(doc.publicId, { tenantId }).catch(() => {});
   }
 
   employee.documents = employee.documents.filter((d) => String(d._id) !== docId);

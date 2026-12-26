@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { User } from '../../../models/core/User.js';
 import { Tenant } from '../../../models/core/Tenant.js';
+import { TenantAppConfig } from '../../../models/core/TenantAppConfig.js';
 import { Invitation } from '../../../models/core/Invitation.js';
 import { HrmsUser as BaseHrmsUser } from '../../../models/apps/ascentiq-hrms/HrmsUser.js';
 import { log as auditLog } from '../../../services/audit/index.js';
@@ -12,8 +13,18 @@ import { resolveModel } from '../../../services/tenant/resolveModel.js';
 import { provisionTenantDb } from '../../../services/tenant/tenantProvision.js';
 import { getTenantConnection } from '../../../services/tenant/tenantDb.js';
 import { sendInviteEmail, sendResetEmail } from "../../../services/mailer.js";
+import { sendTenantMail } from "../../../services/email/emailService.js";
 
 const INVITE_TTL_DAYS = 7;
+
+const APP_SLUG_MAP = {
+  hrms: 'ascentiq-hrms',
+  jira: 'ascentiq-jira',
+  follow: 'ascentiq-follow',
+  builder: 'builder',
+};
+const getFullAppSlug = (path) => APP_SLUG_MAP[path] || path;
+
 const FRONTEND_URL = process.env.FRONTEND_URL;
 
 // ─── POST /api/tenants/current/members ──────────────────────
@@ -29,19 +40,54 @@ export const inviteStaff = asyncHandler(async (req, res) => {
   if (!email) return fail(res, 'Email required', 400);
   const cleanEmail = email.toLowerCase().trim();
 
-  // Block if already a member of this tenant
-  const existingUser = await User.findOne({ email: cleanEmail });
-  if (existingUser?.memberships?.some(
-    (m) => m.tenantId.toString() === req.tenant._id.toString()
-  )) {
-    return fail(res, 'User is already a member of this tenant', 409);
+  const requestedAppsForPublish = (appSlugs || []).filter(Boolean);
+  if (requestedAppsForPublish.length === 0) {
+    return fail(res, 'Select at least one app to grant access', 400);
   }
 
-  // Revoke any prior pending invites for same tenant+email
-  await Invitation.updateMany(
-    { tenantId: req.tenant._id, email: cleanEmail, status: 'pending' },
-    { $set: { status: 'revoked' } }
+  // Require each requested app to be published for this tenant
+  const publishedConfigs = await TenantAppConfig.find({
+    tenantId: req.tenant._id,
+    appSlug: { $in: requestedAppsForPublish },
+  }).lean();
+
+  const publishedSlugs = new Set(
+    publishedConfigs
+      .filter(c => c?.publishConfig?.publishedAt && c?.isActive !== false)
+      .map(c => c.appSlug)
   );
+  const unpublished = requestedAppsForPublish.filter(slug => !publishedSlugs.has(slug));
+  if (unpublished.length > 0) {
+    return fail(
+      res,
+      `These app(s) are not published yet: ${unpublished.join(', ')}. Publish the app first from My Apps → Publish before inviting users.`,
+      400,
+      { code: 'APP_NOT_PUBLISHED', unpublishedApps: unpublished }
+    );
+  }
+
+  // Per-app: block only if user already has membership for the requested app(s)
+  const existingUser = await User.findOne({ email: cleanEmail });
+  const requestedAppsCheck = (appSlugs || []).filter(Boolean);
+  const existingMembership = existingUser?.memberships?.find(
+    (m) => m.tenantId.toString() === req.tenant._id.toString()
+  );
+  if (existingMembership) {
+    const existingApps = (existingMembership.apps || []).map(a => a.appSlug);
+    const allRequestedAlreadyMember = requestedAppsCheck.length > 0 && requestedAppsCheck.every(a => existingApps.includes(a));
+    if (allRequestedAlreadyMember || requestedAppsCheck.length === 0) {
+      return fail(res, 'User is already a member of this tenant for the selected app(s)', 409);
+    }
+  }
+
+  // Per-app: only revoke pending invites for the same app slugs
+  const requestedApps = (appSlugs || []).filter(Boolean);
+  if (requestedApps.length) {
+    await Invitation.updateMany(
+      { tenantId: req.tenant._id, email: cleanEmail, status: 'pending', appSlugs: { $in: requestedApps } },
+      { $set: { status: 'revoked' } }
+    );
+  }
 
   const token = crypto.randomBytes(32).toString('base64url');
   const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
@@ -66,9 +112,12 @@ export const inviteStaff = asyncHandler(async (req, res) => {
   };
   const firstApp = (appSlugs || []).filter(Boolean)[0];
   const appPath = firstApp ? (APP_ROUTES[firstApp] || firstApp.replace("ascentiq-", "")) : "";
-  const inviteUrl = appPath
-    ? `${FRONTEND_URL}/apps/${appPath}/invite/${token}`
-    : `${FRONTEND_URL}/invite/${token}`;
+  const tenantSlug = req.tenant?.slug || '';
+  const inviteUrl = appPath && tenantSlug
+    ? `${FRONTEND_URL}/apps/${tenantSlug}/${getFullAppSlug(appPath)}/invite/${token}`
+    : appPath
+      ? `${FRONTEND_URL}/apps/${getFullAppSlug(appPath)}/invite/${token}`
+      : `${FRONTEND_URL}/invite/${token}`;
   await auditLog({
     action: AUDIT_ACTIONS.TENANT_STAFF_INVITED,
     actorId: req.user._id,
@@ -80,15 +129,25 @@ export const inviteStaff = asyncHandler(async (req, res) => {
   });
 
   try {
-    await sendInviteEmail({
+    const brandName = req.tenant?.name || 'Workspace';
+    const appList = (inv.appSlugs || []).join(', ');
+    const inviteHtml = `<div style="font-family:Inter,Arial,sans-serif;color:#111">
+      <h2 style="margin:0 0 12px">You're invited</h2>
+      <p style="margin:0 0 12px">${req.user?.name || 'A workspace admin'} invited you to join <b>${brandName}</b>${appList ? ` for <b>${appList}</b>` : ''}.</p>
+      <p style="margin:0 0 16px">Accept the invitation below to set up your account. This link expires in 7 days.</p>
+      <p style="margin:0 0 16px"><a href="${inviteUrl}" style="display:inline-block;background:#22C79A;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Accept invitation</a></p>
+      <p style="color:#666;font-size:12px;margin:0 0 8px">Or paste this link: ${inviteUrl}</p>
+      <p style="color:#666;font-size:12px;margin:0">If you weren't expecting this invitation, you can safely ignore this email.</p>
+    </div>`;
+
+    await sendTenantMail(req.tenant._id, {
       to: inv.email,
-      inviterName: req.user?.name,
-      tenantName: req.tenant?.name,
-      role: inv.role,
-      inviteUrl,
+      subject: `You're invited to join ${brandName}`,
+      html: inviteHtml,
     });
+    console.log('[inviteController] invite email sent to', inv.email);
   } catch (e) {
-    console.warn('[inviteController] invite email failed:', e?.message || e);
+    console.error('[inviteController] invite email failed:', e?.code, e?.message, e?.stack);
   }
 
   return ok(
@@ -220,16 +279,30 @@ export const acceptInvite = asyncHandler(async (req, res) => {
     await user.save();
   }
 
-  // 2) Membership
-  const already = user.memberships?.some(
+  // 2) Membership (per-app aware)
+  const requestedApps = (inv.appSlugs || []).filter(Boolean).map(slug => ({
+    appSlug: slug,
+    role: 'app_admin',
+  }));
+
+  const existingMembership = user.memberships?.find(
     (m) => m.tenantId.toString() === inv.tenantId.toString()
   );
-  if (!already) {
+
+  if (!existingMembership) {
     user.memberships.push({
       tenantId: inv.tenantId,
       role: inv.role || TENANT_ROLES.STAFF,
+      apps: requestedApps,
       invitedBy: inv.invitedBy,
     });
+  } else {
+    // Append any new apps the user wasn't already granted
+    const existingSlugs = (existingMembership.apps || []).map(a => a.appSlug);
+    const newApps = requestedApps.filter(a => !existingSlugs.includes(a.appSlug));
+    if (newApps.length) {
+      existingMembership.apps = [...(existingMembership.apps || []), ...newApps];
+    }
   }
   user.activeTenantId = inv.tenantId;
   await user.save();
@@ -341,11 +414,32 @@ export const resetMemberPassword = asyncHandler(async (req, res) => {
     return fail(res, 'Member has no HRMS account — cannot generate reset link', 404);
   }
 
-  const resetUrl = `${process.env.FRONTEND_URL}/apps/hrms/reset-password/${rawToken}`;
+  const appSlug = 'ascentiq-hrms';
+  const resetUrl = `${process.env.FRONTEND_URL}/apps/${tenant.slug}/${appSlug}/reset-password/${rawToken}`;
 
   try {
-    await sendResetEmail({ to: user.email, name: user.name, resetUrl });
+    const brand = {
+      name: tenant?.name || 'Workspace',
+      logoUrl: tenant?.branding?.logoUrl || '',
+      color: tenant?.branding?.primaryColor || '#22C79A',
+    };
+    const html = `<div style="font-family:Inter,Arial,sans-serif;color:#111">
+      <h2 style="margin:0 0 12px">Reset your password</h2>
+      <p style="margin:0 0 12px">Hi ${user.name || 'there'},</p>
+      <p style="margin:0 0 16px">We received a request to reset your password for <b>${brand.name}</b>.</p>
+      <p style="margin:0 0 16px"><a href="${resetUrl}" style="display:inline-block;background:${brand.color};color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Reset password</a></p>
+      <p style="color:#666;font-size:12px;margin:0 0 8px">Or paste this link: ${resetUrl}</p>
+      <p style="color:#666;font-size:12px;margin:0">This link expires in 30 minutes. If you didn't request it, ignore this email.</p>
+    </div>`;
+    await sendTenantMail(tenant._id, {
+      to: user.email,
+      subject: `Reset your ${brand.name} password`,
+      html,
+    });
   } catch (e) {
+    if (e.code === 'SMTP_NOT_CONFIGURED') {
+      return fail(res, 'Email is not configured for this workspace. Ask your workspace admin to set up SMTP in Settings.', 409, { code: 'SMTP_NOT_CONFIGURED' });
+    }
     console.warn("[inviteController] reset email failed:", e?.message || e);
   }
 
@@ -413,9 +507,13 @@ export const listPendingInvitations = asyncHandler(async (req, res) => {
   const enriched = invitations.map(inv => {
     const firstApp = (inv.appSlugs || [])[0];
     const appPath = firstApp ? (APP_ROUTES[firstApp] || firstApp.replace('ascentiq-', '')) : '';
-    const inviteUrl = appPath
-      ? `${FRONTEND_URL}/apps/${appPath}/invite/${inv.token}`
-      : `${FRONTEND_URL}/invite/${inv.token}`;
+    const fullSlug = appPath ? getFullAppSlug(appPath) : '';
+    const tenantSlug = req.tenant?.slug || '';
+    const inviteUrl = fullSlug && tenantSlug
+      ? `${FRONTEND_URL}/apps/${tenantSlug}/${fullSlug}/invite/${inv.token}`
+      : fullSlug
+        ? `${FRONTEND_URL}/apps/${fullSlug}/invite/${inv.token}`
+        : `${FRONTEND_URL}/invite/${inv.token}`;
     return {
       _id: inv._id,
       email: inv.email,

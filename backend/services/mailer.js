@@ -40,7 +40,7 @@ export function createTransport() {
 /**
  * Branded HTML wrapper matching the AscentIQ / BankHRMS dark UI.
  */
-function renderBrandEmail({ preheader, heading, intro, bodyHtml, ctaLabel, ctaUrl, footerNote }) {
+function renderBrandEmail({  preheader, heading, intro, bodyHtml, ctaLabel, ctaUrl, footerNote, logoUrl, brandName } ) {
   const cta = ctaUrl
     ? `
       <table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0">
@@ -85,7 +85,7 @@ function renderBrandEmail({ preheader, heading, intro, bodyHtml, ctaLabel, ctaUr
                     </td>
                     <td style="vertical-align:middle;padding-left:12px;">
                       <div style="font-size:15px;font-weight:700;color:${BRAND.text};letter-spacing:-0.2px;">
-                        ${BRAND.name}
+                        ${(brandName || BRAND.name)}
                       </div>
                       <div style="font-size:11px;color:${BRAND.accent};">
                         ${BRAND.product} · ${BRAND.tagline}
@@ -128,7 +128,7 @@ function renderBrandEmail({ preheader, heading, intro, bodyHtml, ctaLabel, ctaUr
                   <a href="mailto:${BRAND.supportEmail}" style="color:${BRAND.accent};text-decoration:none;">${BRAND.supportEmail}</a>
                 </p>
                 <p style="margin:12px 0 0;font-size:11px;color:${BRAND.faint};">
-                  © ${new Date().getFullYear()} ${BRAND.name} · ${BRAND.product}
+                  © ${new Date().getFullYear()} ${(brandName || BRAND.name)} · ${BRAND.product}
                 </p>
               </td>
             </tr>
@@ -156,7 +156,7 @@ export async function sendMail({ to, subject, html, text, from }) {
   await transporter.sendMail({
     from: from || process.env.SMTP_FROM || process.env.SMTP_USER,
     to,
-    subject: subject || `${BRAND.name} Notification`,
+    subject: subject || `${(brandName || BRAND.name)} Notification`,
     html: html || (text ? undefined : '<p></p>'),
     text,
   });
@@ -169,6 +169,7 @@ export async function sendMail({ to, subject, html, text, from }) {
 export async function sendResetEmail({ to, name, resetUrl }) {
   const html = renderBrandEmail({
     preheader: 'Reset your AscentIQ password',
+    logoUrl: 'https://res.cloudinary.com/dpakax09d/image/upload/v1791054365/ascentiq/tenant-logos/tenant_6abcbc8ac5be20151e1b72e2_1791054363521.jpg',
     heading: 'Reset your password',
     intro: `Hi ${name || 'there'}, we received a request to reset your ${BRAND.product} password.`,
     bodyHtml: `<p style="margin:0 0 8px;">Click the button below to choose a new password. This link is valid for <strong style="color:${BRAND.text};">30 minutes</strong> and can only be used once.</p>`,
@@ -187,7 +188,7 @@ export async function sendResetEmail({ to, name, resetUrl }) {
 /**
  * Tenant / team invitation email.
  */
-export async function sendInviteEmail({ to, inviterName, tenantName, role, inviteUrl }) {
+export async function sendInviteEmail({  to, inviterName, tenantName, role, inviteUrl, logoUrl, brandName }) {
   const html = renderBrandEmail({
     preheader: `You're invited to join ${tenantName || BRAND.product}`,
     heading: 'You’re invited',

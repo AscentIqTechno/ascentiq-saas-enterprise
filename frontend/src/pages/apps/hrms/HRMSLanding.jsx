@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import hrmsI18n from "./i18n";
 import {
   Users, Building2, Calendar, FileText, Wallet, Receipt,
   CheckCircle2, ArrowRight, Sparkles,
@@ -9,7 +10,9 @@ import HRMSAuthLayout from '../../../layouts/HRMSAuthLayout.jsx';
 const FEATURE_ICONS = [Users, Building2, Calendar, FileText, Wallet, Receipt];
 
 export default function HRMSLanding() {
-  const { t } = useTranslation();
+  const { tenantSlug, appSlug = "ascentiq-hrms" } = useParams();
+  const loginPath =`/apps/${tenantSlug}/${appSlug}/login`;
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const features = t('landing.features', { returnObjects: true });
   const benefits = t('landing.benefits', { returnObjects: true });
 
@@ -36,14 +39,14 @@ export default function HRMSLanding() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              to="/apps/hrms/register"
+              to={`/apps/${tenantSlug}/${appSlug}/register`}
               className="inline-flex items-center gap-2 px-7 py-3.5 bg-blue-500 hover:bg-blue-600 text-white text-[15px] font-semibold rounded-full transition-all shadow-lg shadow-blue-500/20"
             >
               {t('landing.startTrial')}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/apps/hrms/login"
+              to={loginPath}
               className="inline-flex items-center gap-2 px-7 py-3.5 text-theme-text hover:text-blue-600 text-[15px] font-semibold transition"
             >
               {t('landing.haveAccount')}
@@ -110,7 +113,7 @@ export default function HRMSLanding() {
               {t('landing.ctaDesc')}
             </p>
             <Link
-              to="/apps/hrms/register"
+              to={`/apps/${tenantSlug}/${appSlug}/register`}
               className="inline-flex items-center gap-2 px-7 py-3.5 bg-white text-blue-600 font-semibold rounded-full hover:bg-blue-50 transition"
             >
               {t('landing.ctaButton')}

@@ -39,7 +39,7 @@ export default function HRMSEmployeeView() {
       <div className="max-w-2xl mx-auto bg-background rounded-2xl border border-theme-border p-8 text-center">
         <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
         <p className="text-sm text-theme-muted mb-4">{error || 'Employee not found'}</p>
-        <button onClick={() => navigate('/apps/hrms/dashboard/employees')} className="text-sm font-semibold text-blue-600">Back to employees</button>
+        <button onClick={() => navigate`/apps/${tenantSlug}/${appSlug}/dashboard/employees`} className="text-sm font-semibold text-blue-600">Back to employees</button>
       </div>
     );
   }
@@ -51,7 +51,7 @@ export default function HRMSEmployeeView() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-5">
-      <button onClick={() => navigate('/apps/hrms/dashboard/employees')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-theme-muted hover:text-theme-text">
+      <button onClick={() => navigate`/apps/${tenantSlug}/${appSlug}/dashboard/employees`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-theme-muted hover:text-theme-text">
         <ArrowLeft className="w-3.5 h-3.5" /> Back to employees
       </button>
 

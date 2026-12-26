@@ -11,6 +11,10 @@ export const api = axios.create({
 
 // ── Request: attach JWT + tenant ──
 api.interceptors.request.use((config) => {
+  if (config.data instanceof FormData) {
+    delete config.headers["Content-Type"];
+  }
+
   const token = localStorage.getItem('ascentiq_access_token');
   const tenantId = localStorage.getItem('ascentiq_active_tenant');
   if (token) config.headers.Authorization = `Bearer ${token}`;

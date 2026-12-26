@@ -3,7 +3,7 @@ import api from '../api/client.js';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  LayoutGrid, Package, CreditCard, Users, Settings,
+  LayoutGrid, Package, Send, CreditCard, Users, Settings,
   Bell, LogOut, ChevronDown, Menu, X,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
@@ -15,6 +15,7 @@ import LanguageSwitcher from '../components/LanguageSwitcher.jsx';
 const NAV_ITEMS = [
   { to: '/dashboard', labelKey: 'user.overview', icon: LayoutGrid, end: true },
   { to: '/dashboard/apps', labelKey: 'user.myApps', icon: Package },
+  { to: '/dashboard/publish', labelKey: 'user.publish', icon: Send },
   { to: '/dashboard/billing', labelKey: 'user.billing', icon: CreditCard },
   { to: '/dashboard/team', labelKey: 'user.team', icon: Users },
   { to: '/dashboard/settings', labelKey: 'user.settings', icon: Settings },
@@ -34,7 +35,7 @@ export default function UserLayout() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const { name: platformName, logo: platformLogo, logoEmoji: platformEmoji } = usePlatform();
-  const { currentTenant } = useTenant();
+  const { tenant: currentTenant } = useTenant();
   const navigate = useNavigate();
   const location = useLocation();
 

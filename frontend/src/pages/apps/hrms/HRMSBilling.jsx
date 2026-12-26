@@ -185,7 +185,7 @@ export default function HRMSBilling() {
             </p>
             <div className="flex flex-wrap gap-2">
               <a
-                href="/apps/hrms/billing/upgrade"
+                href={`/apps/${tenantSlug}/${appSlug}/billing/upgrade`}
                 onClick={(e) => e.preventDefault()}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg transition"
               >
@@ -193,7 +193,7 @@ export default function HRMSBilling() {
                 <ChevronRight className="w-4 h-4" />
               </a>
               <a
-                href="/apps/hrms/billing/contact"
+                href={`/apps/${tenantSlug}/${appSlug}/billing/contact`}
                 onClick={(e) => e.preventDefault()}
                 className="inline-flex items-center gap-2 px-4 py-2 border border-theme-border text-theme-text hover:bg-background-alt text-sm font-semibold rounded-lg transition"
               >

@@ -50,7 +50,7 @@ export default function MySlips() {
         setTotal(count);
       })
       .catch((err) => {
-        setError(err?.response?.data?.message || t('slips.failedLoad'));
+        setError(err?.response?.data?.message || t('slips.FailedLoad'));
         setItems([]);
         setTotal(0);
       })
@@ -62,11 +62,11 @@ export default function MySlips() {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
+    <div className="max-w-4xl mx-auto p-6 space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-theme-text">{t('slips.title')}</h1>
+        <h1 className="text-xl font-bold text-theme-text">{t('slips.Title')}</h1>
         <p className="text-xs text-theme-muted mt-0.5">
-          {total === 0 ? t('slips.noSlipsYet') : t('slips.slips', { count: total })}
+          {total === 0 ? t('slips.noSlipsYet') : t('slips.Slips', { count: total })}
         </p>
       </div>
 
@@ -82,19 +82,19 @@ export default function MySlips() {
         ) : items.length === 0 ? (
           <div className="py-16 text-center">
             <Receipt className="w-12 h-12 text-theme-muted mx-auto mb-3 opacity-50" />
-            <p className="text-sm font-semibold text-theme-text">{t('slips.noSlips')}</p>
-            <p className="text-xs text-theme-muted mt-1">{t('slips.hint')}</p>
+            <p className="text-sm font-semibold text-theme-text">{t('slips.NoSlips')}</p>
+            <p className="text-xs text-theme-muted mt-1">{t('slips.Hint')}</p>
           </div>
         ) : (
           <>
             <table className="w-full text-sm">
               <thead className="bg-background-alt text-xs uppercase tracking-wider text-theme-muted">
                 <tr>
-                  <th className="text-left px-5 py-3 font-semibold">{t('slips.colMonth')}</th>
-                  <th className="text-left px-5 py-3 font-semibold">{t('slips.colSlipNo')}</th>
-                  <th className="text-right px-5 py-3 font-semibold">{t('slips.colNetPay')}</th>
-                  <th className="text-left px-5 py-3 font-semibold">{t('slips.colStatus')}</th>
-                  <th className="text-right px-5 py-3 font-semibold">{t('slips.colActions')}</th>
+                  <th className="text-left px-5 py-3 font-semibold">{t('slips.ColMonth')}</th>
+                  <th className="text-left px-5 py-3 font-semibold">{t('slips.ColSlipNo')}</th>
+                  <th className="text-right px-5 py-3 font-semibold">{t('slips.ColNetPay')}</th>
+                  <th className="text-left px-5 py-3 font-semibold">{t('slips.ColStatus')}</th>
+                  <th className="text-right px-5 py-3 font-semibold">{t('slips.ColActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-theme-border">
@@ -128,7 +128,7 @@ export default function MySlips() {
 
             {totalPages > 1 && (
               <div className="px-5 py-3 border-t border-theme-border flex items-center justify-between">
-                <span className="text-xs text-theme-muted">{t('slips.pageOf', { page, total: totalPages })}</span>
+                <span className="text-xs text-theme-muted">{t('slips.PageOf', { page, total: totalPages })}</span>
                 <div className="flex items-center gap-1">
                   <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="p-1.5 rounded-md text-theme-muted hover:text-theme-text hover:bg-background-alt disabled:opacity-30">
                     <ChevronLeft className="w-4 h-4" />
@@ -154,26 +154,26 @@ function SlipDetailModal({ slip, onClose }) {
   const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const earnSrc = slip.earnings || {};
   const earnings = [
-    [t('slips.basic'), earnSrc.basic],
-    [t('slips.hra'), earnSrc.hra],
-    [t('slips.conveyance'), earnSrc.conveyance],
-    [t('slips.medical'), earnSrc.medicalAllowance],
-    [t('slips.special'), earnSrc.specialAllowance],
-    [t('slips.otherAllowances'), earnSrc.otherAllowances],
-    [t('slips.bonus'), earnSrc.bonus],
-    [t('slips.incentive'), earnSrc.incentive],
+    [t('slips.Basic'), earnSrc.basic],
+    [t('slips.Hra'), earnSrc.hra],
+    [t('slips.Conveyance'), earnSrc.conveyance],
+    [t('slips.Medical'), earnSrc.medicalAllowance],
+    [t('slips.Special'), earnSrc.specialAllowance],
+    [t('slips.OtherAllowances'), earnSrc.otherAllowances],
+    [t('slips.Bonus'), earnSrc.bonus],
+    [t('slips.Incentive'), earnSrc.incentive],
   ].filter(([, v]) => v);
 
   const dedSrc = slip.deductions || {};
   const deductions = [
-    [t('slips.pf'), dedSrc.pf],
-    [t('slips.esi'), dedSrc.esi],
-    [t('slips.professionalTax'), dedSrc.professionalTax],
-    [t('slips.incomeTax'), dedSrc.incomeTax],
-    [t('slips.absentDeduction'), dedSrc.absentDeduction],
-    [t('slips.loan'), dedSrc.loanDeduction],
-    [t('slips.advance'), dedSrc.advanceDeduction],
-    [t('slips.other'), dedSrc.otherDeductions],
+    [t('slips.Pf'), dedSrc.pf],
+    [t('slips.Esi'), dedSrc.esi],
+    [t('slips.ProfessionalTax'), dedSrc.professionalTax],
+    [t('slips.IncomeTax'), dedSrc.incomeTax],
+    [t('slips.AbsentDeduction'), dedSrc.absentDeduction],
+    [t('slips.Loan'), dedSrc.loanDeduction],
+    [t('slips.Advance'), dedSrc.advanceDeduction],
+    [t('slips.Other'), dedSrc.otherDeductions],
   ].filter(([, v]) => v);
 
   return (
@@ -244,7 +244,7 @@ function SlipDetailModal({ slip, onClose }) {
 
           <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 flex items-center justify-between">
             <div>
-              <div className="text-xs uppercase tracking-wide font-semibold text-blue-700">{t('slips.colNetPay')}</div>
+              <div className="text-xs uppercase tracking-wide font-semibold text-blue-700">{t('slips.ColNetPay')}</div>
               <div className="text-xs text-blue-700/70">
                 {slip.paymentStatus === 'paid' && slip.paidAt
                   ? t('slips.paidOn', { date: new Date(slip.paidAt).toLocaleDateString('en-IN') })

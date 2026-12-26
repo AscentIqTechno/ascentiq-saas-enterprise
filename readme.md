@@ -34,3 +34,13 @@ npm install
 npm run dev
 
 npx netlify-cli deploy --build --prod
+
+
+
+Profile Tester's Workspace — HRMS logins
+Email	Role	Password
+kumarashutoshlkct@gmail.com	hrms_admin	ProfilePass123
+one@gmail.com	hrms_employee	Test12345
+Oracleeeee — HRMS login
+Email	Role	Password
+kumarashutoshlkct@gmail.com	hrms_admin	OraclePass123

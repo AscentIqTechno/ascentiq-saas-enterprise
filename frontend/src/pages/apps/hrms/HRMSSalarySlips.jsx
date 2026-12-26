@@ -117,7 +117,7 @@ export default function HRMSSalarySlips() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 px-6 py-5">
+    <div className="max-w-6xl mx-auto p-6 space-y-5 px-6 py-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-theme-text">{t("pages.salarySlips")}</h1>

@@ -1,83 +1,90 @@
-import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { useTenantPath } from "../../../../utils/tenantPaths";
+import { useParams, NavLink, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import hrmsI18n from "../i18n";
 import {
   LayoutDashboard, Users, Building2, Calendar, FileText,
   Wallet, Receipt, Settings, Menu, X,
-  CreditCard, LogOut,
+  CreditCard, LogOut, User,
 } from 'lucide-react';
 import { useHrmsAuth } from '../../../../context/HrmsAuthContext.jsx';
 
-const ADMIN_NAV = [
+const ADMIN_NAV = (base) => [
   { sectionKey: 'nav.main' },
-  { to: '/apps/hrms/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
-  { to: '/apps/hrms/dashboard/employees', labelKey: 'nav.employees', icon: Users },
-  { to: '/apps/hrms/dashboard/departments', labelKey: 'nav.departments', icon: Building2 },
-  { to: '/apps/hrms/dashboard/attendance', labelKey: 'nav.attendance', icon: Calendar },
-  { to: '/apps/hrms/dashboard/leaves', labelKey: 'nav.leaves', icon: FileText },
-  { to: '/apps/hrms/dashboard/payroll', labelKey: 'nav.payroll', icon: Wallet },
-  { to: '/apps/hrms/dashboard/salary-slips', labelKey: 'nav.salarySlips', icon: Receipt },
-  { to: '/apps/hrms/dashboard/settings', labelKey: 'nav.settings', icon: Settings },
+  { to: `${base}/dashboard`, labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+  { to: `${base}/dashboard/employees`, labelKey: 'nav.employees', icon: Users },
+  { to: `${base}/dashboard/departments`, labelKey: 'nav.departments', icon: Building2 },
+  { to: `${base}/dashboard/attendance`, labelKey: 'nav.attendance', icon: Calendar },
+  { to: `${base}/dashboard/leaves`, labelKey: 'nav.leaves', icon: FileText },
+  { to: `${base}/dashboard/payroll`, labelKey: 'nav.payroll', icon: Wallet },
+  { to: `${base}/dashboard/salary-slips`, labelKey: 'nav.salarySlips', icon: Receipt },
+  { to: `${base}/dashboard/settings`, labelKey: 'nav.settings', icon: Settings },
+  { to: `${base}/dashboard/profile`, labelKey: 'nav.profile', icon: User },
 ];
 
-const MANAGER_NAV = [
+const MANAGER_NAV = (base) => [
   { sectionKey: 'nav.team' },
-  { to: '/apps/hrms/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
-  { to: '/apps/hrms/dashboard/employees', labelKey: 'nav.employees', icon: Users },
-  { to: '/apps/hrms/dashboard/attendance', labelKey: 'nav.attendance', icon: Calendar },
-  { to: '/apps/hrms/dashboard/leaves', labelKey: 'nav.leaves', icon: FileText },
-  { to: '/apps/hrms/dashboard/salary-slips', labelKey: 'nav.salarySlips', icon: Receipt },
+  { to: `${base}/dashboard`, labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+  { to: `${base}/dashboard/employees`, labelKey: 'nav.employees', icon: Users },
+  { to: `${base}/dashboard/attendance`, labelKey: 'nav.attendance', icon: Calendar },
+  { to: `${base}/dashboard/leaves`, labelKey: 'nav.leaves', icon: FileText },
+  { to: `${base}/dashboard/salary-slips`, labelKey: 'nav.salarySlips', icon: Receipt },
 ];
 
-const ACCOUNTANT_NAV = [
+const ACCOUNTANT_NAV = (base) => [
   { sectionKey: 'nav.finance' },
-  { to: '/apps/hrms/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
-  { to: '/apps/hrms/dashboard/payroll', labelKey: 'nav.payroll', icon: Wallet },
-  { to: '/apps/hrms/dashboard/salary-slips', labelKey: 'nav.salarySlips', icon: Receipt },
-  { to: '/apps/hrms/dashboard/payouts', labelKey: 'nav.payouts', icon: CreditCard },
-  { to: '/apps/hrms/dashboard/reports', labelKey: 'nav.reports', icon: FileText },
+  { to: `${base}/dashboard`, labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+  { to: `${base}/dashboard/payroll`, labelKey: 'nav.payroll', icon: Wallet },
+  { to: `${base}/dashboard/salary-slips`, labelKey: 'nav.salarySlips', icon: Receipt },
+  { to: `${base}/dashboard/payouts`, labelKey: 'nav.payouts', icon: CreditCard },
+  { to: `${base}/dashboard/reports`, labelKey: 'nav.reports', icon: FileText },
   { sectionKey: 'nav.viewOnly' },
-  { to: '/apps/hrms/dashboard/employees', labelKey: 'nav.employees', icon: Users },
-  { to: '/apps/hrms/dashboard/attendance', labelKey: 'nav.attendance', icon: Calendar },
-  { to: '/apps/hrms/dashboard/leaves', labelKey: 'nav.leaves', icon: FileText },
+  { to: `${base}/dashboard/employees`, labelKey: 'nav.employees', icon: Users },
+  { to: `${base}/dashboard/attendance`, labelKey: 'nav.attendance', icon: Calendar },
+  { to: `${base}/dashboard/leaves`, labelKey: 'nav.leaves', icon: FileText },
 ];
 
-const EMPLOYEE_NAV = [
+const EMPLOYEE_NAV = (base) => [
   { sectionKey: 'nav.selfService' },
-  { to: '/apps/hrms/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
-  { to: '/apps/hrms/dashboard/my-attendance', labelKey: 'nav.myAttendance', icon: Calendar },
-  { to: '/apps/hrms/dashboard/my-leaves', labelKey: 'nav.myLeaves', icon: FileText },
-  { to: '/apps/hrms/dashboard/my-slips', labelKey: 'nav.mySlips', icon: Receipt },
-  { to: '/apps/hrms/dashboard/my-profile', labelKey: 'nav.myProfile', icon: Settings },
+  { to: `${base}/dashboard`, labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+  { to: `${base}/dashboard/me/attendance`, labelKey: 'nav.myAttendance', icon: Calendar },
+  { to: `${base}/dashboard/me/leaves`, labelKey: 'nav.myLeaves', icon: FileText },
+  { to: `${base}/dashboard/me/slips`, labelKey: 'nav.mySlips', icon: Receipt },
+  { to: `${base}/dashboard/me/profile`, labelKey: 'nav.myProfile', icon: Settings },
 ];
 
-const MY_WORK_SECTION = [
+const MY_WORK_SECTION = (base) => [
   { sectionKey: 'nav.myWork' },
-  { to: '/apps/hrms/dashboard/my-attendance', labelKey: 'nav.myAttendance', icon: Calendar },
-  { to: '/apps/hrms/dashboard/my-leaves', labelKey: 'nav.myLeaves', icon: FileText },
-  { to: '/apps/hrms/dashboard/my-slips', labelKey: 'nav.mySlips', icon: Receipt },
-  { to: '/apps/hrms/dashboard/my-profile', labelKey: 'nav.myProfile', icon: Settings },
+  { to: `${base}/dashboard/me/attendance`, labelKey: 'nav.myAttendance', icon: Calendar },
+  { to: `${base}/dashboard/me/leaves`, labelKey: 'nav.myLeaves', icon: FileText },
+  { to: `${base}/dashboard/me/slips`, labelKey: 'nav.mySlips', icon: Receipt },
+  { to: `${base}/dashboard/me/profile`, labelKey: 'nav.myProfile', icon: Settings },
 ];
 
-const getNavForRole = (role) => {
-  if (role === 'hrms_employee') return EMPLOYEE_NAV;
-  let base = ADMIN_NAV;
-  if (role === 'hrms_manager') base = MANAGER_NAV;
-  if (role === 'hrms_accountant') base = ACCOUNTANT_NAV;
-  if (role === 'hrms_admin') return base;
-  return [...base, ...MY_WORK_SECTION];
+const getNavForRole = (role, base) => {
+  if (role === 'hrms_employee') return EMPLOYEE_NAV(base);
+  let nav = ADMIN_NAV(base);
+  if (role === "hrms_manager") nav = MANAGER_NAV(base);
+  if (role === "hrms_accountant") nav = ACCOUNTANT_NAV(base);
+  if (role === "hrms_admin") return nav;
+  return [...nav, ...MY_WORK_SECTION(base)];
 };
 
 export default function HRMSSidebar({ user, tenant, open, onClose }) {
-  const { t } = useTranslation();
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const { logout } = useHrmsAuth();
   const nav = useNavigate();
+  const { tenantSlug, appSlug } = useParams();
+  const { base } = useTenantPath();
 
   const handleLogout = async () => {
     if (!confirm(t('auth.logoutConfirm', 'Log out of HRMS?'))) return;
     await logout();
-    nav('/apps/hrms/login', { replace: true });
+    const slug = tenantSlug || tenant?.slug || (window.location.pathname.match(/^\/apps\/([^/]+)\/([^/]+)/) || [])[1];
+    const app = appSlug || (window.location.pathname.match(/^\/apps\/([^/]+)\/([^/]+)/) || [])[2] || 'ascentiq-hrms';
+    nav(`/apps/${slug}/${app}/login`, { replace: true });
   };
-  const NAV = getNavForRole(user?.role);
+  const NAV = getNavForRole(user?.role, base);
 
   return (
     <>
@@ -98,18 +105,28 @@ export default function HRMSSidebar({ user, tenant, open, onClose }) {
       >
         <div className="h-16 px-4 flex items-center justify-between border-b border-theme-border flex-shrink-0">
           <Link
-            to="/apps/hrms/dashboard"
+            to={`${base}/dashboard`}
             className="flex items-center gap-2.5 min-w-0"
             onClick={onClose}
           >
-            <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center flex-shrink-0">
-              <span className="text-white font-bold text-sm">HR</span>
-            </div>
+            {tenant?.logoUrl || tenant?.branding?.logoUrl ? (
+              <img
+                src={tenant.logoUrl || tenant.branding.logoUrl}
+                alt={tenant?.name || 'Workspace'}
+                className="w-8 h-8 rounded-lg object-cover flex-shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center flex-shrink-0">
+                <span className="text-white font-bold text-sm">
+                  {(tenant?.name || 'HR').slice(0, 2).toUpperCase()}
+                </span>
+              </div>
+            )}
             <div className="min-w-0">
               <div className="font-bold text-sm text-theme-text truncate">
                 {tenant?.name || 'HRMS'}
               </div>
-              <div className="text-[10px] text-theme-muted truncate">HRMS</div>
+              <div className="text-[10px] text-theme-muted truncate">{tenant?.slug || "HRMS"}</div>
             </div>
           </Link>
           <button

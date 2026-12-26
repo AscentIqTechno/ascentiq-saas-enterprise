@@ -21,7 +21,8 @@
     "mySlips": "मेरी वेतन पर्ची",
     "myProfile": "मेरी प्रोफ़ाइल",
     "logout": "लॉगआउट",
-    "back": "वापस"
+    "back": "वापस",
+    "profile": "प्रोफ़ाइल"
   },
   "common": {
     "save": "सहेजें",
@@ -85,7 +86,7 @@
     "failedLoad": "लोड विफल"
   },
   "auth": {
-    "hrManagement": "HR प्रबंधन",
+    "hrManagement": "एचआर प्रबंधन",
     "login": "लॉगिन",
     "startFreeTrial": "मुफ़्त ट्रायल शुरू करें",
     "allRightsReserved": "सर्वाधिकार सुरक्षित।",
@@ -109,7 +110,30 @@
     "landingTitle": "HRMS हुआ आसान",
     "landingSubtitle": "एक डैशबोर्ड से लोग, उपस्थिति, छुट्टियाँ और पेरोल प्रबंधित करें।",
     "logout": "लॉग आउट",
-    "logoutConfirm": "HRMS से लॉग आउट करें?"
+    "logoutConfirm": "HRMS से लॉग आउट करें?",
+    "workspace": "कार्यक्षेत्र",
+    "managedBy": "{{ws}} द्वारा प्रबंधित। पहुँच के लिए अपने कार्यक्षेत्र व्यवस्थापक से संपर्क करें।",
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "emailLabel": "ईमेल",
+    "emailPlaceholder": "you@company.com",
+    "forgotPasswordTitle": "पासवर्ड भूल गए",
+    "forgotPasswordSubtitle": "अपना ईमेल दर्ज करें और हम रीसेट लिंक भेजेंगे।",
+    "sendResetLink": "रीसेट लिंक भेजें",
+    "sendingResetLink": "भेज रहे हैं…",
+    "resetLinkSent": "यदि यह ईमेल मौजूद है, तो रीसेट लिंक भेजा गया है",
+    "resetLinkFailed": "रीसेट लिंक भेजने में विफल",
+    "resetPasswordTitle": "पासवर्ड रीसेट करें",
+    "resetPasswordSubtitle": "अपना नया पासवर्ड दर्ज करें",
+    "resetPasswordSubmit": "पासवर्ड रीसेट करें",
+    "resetting": "रीसेट कर रहे हैं…",
+    "newPassword": "नया पासवर्ड",
+    "confirmPassword": "पासवर्ड की पुष्टि करें",
+    "passwordTooShort": "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए",
+    "passwordsDoNotMatch": "पासवर्ड मेल नहीं खाते",
+    "passwordResetSuccess": "पासवर्ड सफलतापूर्वक रीसेट हुआ",
+    "passwordResetFailed": "पासवर्ड रीसेट नहीं हो सका",
+    "backToLogin": "लॉगिन पर वापस जाएं",
+    "contactAdmin": "पहुँच के लिए अपने व्यवस्थापक से संपर्क करें।"
   },
   "landing": {
     "badgeNew": "नया:",
@@ -439,7 +463,7 @@
     "ErrMatch": "पासवर्ड मेल नहीं खाते",
     "ErrChangeFailed": "पासवर्ड बदलने में विफल",
     "title": "मेरी प्रोफ़ाइल",
-    "subtitle": "अपने खाते का विवरण प्रबंधित करें",
+    "subtitle": "अपनी व्यक्तिगत जानकारी और पासवर्ड प्रबंधित करें",
     "updated": "प्रोफ़ाइल अपडेट हुई",
     "fullName": "पूरा नाम",
     "passwordChanged": "पासवर्ड सफलतापूर्वक बदला गया",
@@ -452,14 +476,20 @@
     "changing": "बदल रहे हैं…",
     "email": "ईमेल",
     "phone": "फ़ोन",
-    "designation": "पदनाम",
+    "designation": "पद",
     "passwordHint": "यदि HR ने आपको अस्थायी पासवर्ड दिया है, तो यहां अपना पासवर्ड सेट करें।",
     "errRequired": "वर्तमान और नया पासवर्ड दोनों आवश्यक हैं",
     "errMin": "नया पासवर्ड कम से कम 8 वर्णों का होना चाहिए",
     "errMatch": "पासवर्ड मेल नहीं खाते",
     "errChangeFailed": "पासवर्ड बदलने में विफल",
     "failedLoad": "प्रोफ़ाइल लोड करने में विफल",
-    "failedUpdate": "प्रोफ़ाइल अपडेट करने में विफल"
+    "failedUpdate": "प्रोफ़ाइल अपडेट करने में विफल",
+    "name": "नाम",
+    "language": "भाषा",
+    "saved": "प्रोफ़ाइल अपडेट हुई",
+    "pwMismatch": "पासवर्ड मेल नहीं खाते",
+    "pwChanged": "पासवर्ड बदल गया",
+    "updatePassword": "पासवर्ड अपडेट करें"
   },
   "employees": {
     "title": "कर्मचारी",

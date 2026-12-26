@@ -1,74 +1,58 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { Mail, ArrowLeft } from 'lucide-react';
-import api from '../../../api/client.js';
 import HRMSAuthLayout from '../../../layouts/HRMSAuthLayout.jsx';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import hrmsI18n from "./i18n";
+import { Mail } from 'lucide-react';
+import hrmsClient from '../../../api/apps/hrmsClient.js';
 
 export default function HRMSForgotPassword() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
+  const { tenantSlug, appSlug = 'ascentiq-hrms' } = useParams();
   const [email, setEmail] = useState('');
   const [msg, setMsg] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const submit = async (e) => {
-    e.preventDefault();
-    setMsg(null);
-    setLoading(true);
+    e.preventDefault(); setMsg(null); setBusy(true);
     try {
-      const { data } = await api.post('/apps/hrms/auth/forgot-password', { email });
-      setMsg({ err: false, text: data?.message || t('auth.resetLinkSent') });
+      await hrmsClient.post('/apps/hrms/auth/forgot-password', { email, slug: tenantSlug });
+      setMsg({ err: false, text: t('auth.resetLinkSent', 'If this email exists, a reset link was sent') });
     } catch (err) {
-      setMsg({ err: true, text: err?.response?.data?.message || t('auth.resetLinkFailed') });
-    } finally {
-      setLoading(false);
-    }
+      setMsg({ err: true, text: err?.response?.data?.message || t('auth.resetLinkFailed', 'Could not send reset link') });
+    } finally { setBusy(false); }
   };
+
+  const loginPath =`/apps/${tenantSlug}/${appSlug}/login`;
 
   return (
     <HRMSAuthLayout>
-      <div className="w-full max-w-[440px] bg-[#121212] border border-white/10 rounded-2xl text-white p-8 shadow-2xl">
-        <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center mb-3">
-            <Mail className="w-6 h-6 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-white mb-1">{t('auth.forgotPasswordTitle')}</h1>
-          <p className="text-sm text-zinc-400">{t('auth.forgotPasswordSubtitle')}</p>
-        </div>
-
-        {msg && (
-          <div className={`mb-4 px-3.5 py-2.5 rounded-lg text-sm border ${msg.err ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-emerald-500/10 border-emerald-500/30 text-[#4ade80]'}`}>
-            {msg.text}
-          </div>
-        )}
-
+    <div className="flex items-center justify-center px-4 py-16">
+      <div className="w-full max-w-[440px] bg-[#111513] border border-white/10 rounded-2xl p-8 shadow-2xl">
+        <h1 className="text-2xl font-bold text-white mb-1">{t('auth.forgotPasswordTitle', 'Forgot password')}</h1>
+        <p className="text-sm text-zinc-400 mb-6">{t('auth.forgotPasswordSubtitle', 'Enter your email to receive a reset link')}</p>
+        {msg && <div className={`mb-4 px-3.5 py-2.5 rounded-lg text-sm border ${msg.err ? 'bg-red-50 border-red-100 text-red-400' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'}`}>{msg.text}</div>}
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-zinc-400 mb-1.5">{t('auth.emailLabel')}</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t('auth.emailPlaceholder')}
-              className="w-full px-3.5 py-3 rounded-lg bg-white text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-            />
+            <label className="block text-xs font-semibold text-zinc-400 mb-1.5">{t('auth.emailLabel', 'Email')}</label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
+                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white/5 border border-white/10 text-white placeholder-zinc-500 rounded-lg outline-none focus:border-white/30" />
+            </div>
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-lg bg-[#4ade80] hover:bg-[#38c172] text-zinc-950 text-sm font-semibold rounded-lg transition disabled:opacity-50"
-          >
-            {loading ? t('auth.sendingResetLink') : t('auth.sendResetLink')}
+          <button type="submit" disabled={busy}
+            className="w-full py-2.5 text-white text-sm font-semibold rounded-lg transition disabled:opacity-50"
+            style={{ backgroundImage: 'linear-gradient(135deg, #22C79A, #16a37a)' }}>
+            {busy ? t('auth.sendingResetLink', 'Sending…') : t('auth.sendResetLink', 'Send reset link')}
           </button>
         </form>
-
-        <div className="text-center mt-4">
-          <Link to="/apps/hrms/login" className="inline-flex items-center gap-1 text-sm text-[#4ade80] hover:underline">
-            <ArrowLeft className="w-4 h-4" /> {t('auth.backToLogin')}
-          </Link>
-        </div>
+        <p className="text-center text-sm text-zinc-400 mt-6">
+          <Link to={loginPath} className="hover:underline font-medium" style={{ color: '#22C79A' }}>{t('auth.backToLogin', 'Back to login')}</Link>
+        </p>
       </div>
+    </div>
     </HRMSAuthLayout>
   );
 }

@@ -4,6 +4,9 @@ import { ExternalLink, Lock, Clock } from 'lucide-react';
 import { useSubscription } from '../../hooks/useSubscription.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import Spinner from '../../components/shared/Spinner.jsx';
+import PublishAppModal from './PublishAppModal.jsx';
+import { useState, useEffect } from 'react';
+import api from '../../api/client.js';
 
 const toRupees = (paise) => Math.round((paise || 0) / 100);
 
@@ -23,6 +26,39 @@ export default function UserApps() {
   const { t } = useTranslation();
   const { locale } = useLanguage();
   const { apps, subscriptions, loading, error } = useSubscription();
+  const [publishApp, setPublishApp] = useState(null);
+
+  const [toggling, setToggling] = useState(null);
+  const toggleActive = async (appSlug) => {
+    setToggling(appSlug);
+    try {
+      await api.post("/tenants/current/apps/" + appSlug + "/toggle-active");
+      if (typeof reload === "function") reload();
+    } catch (e) {
+      console.error("toggle failed:", e.message);
+    } finally { setToggling(null); }
+  };
+
+  const [tenantSlug, setTenantSlug] = useState(null);
+
+  useEffect(() => {
+    api.get('/tenants/current')
+      .then(r => {
+        const t = r.data?.data?.tenant || r.data?.tenant;
+        if (t?.slug) setTenantSlug(t.slug);
+      })
+      .catch(() => {});
+  }, []);
+
+  const openAppPath = (appSlug) => {
+    if (appSlug === 'ascentiq-hrms' && tenantSlug) return "/apps/" + tenantSlug + "/ascentiq-hrms/dashboard";
+    if (appSlug === 'ascentiq-hrms') {
+      const slug = (window.location.pathname.match(/^\/apps\/([^/]+)\//) || [])[1];
+      return slug ? `/apps/${slug}/ascentiq-hrms/dashboard` : '/apps';
+    }
+    if (appSlug === 'builder') return '/dashboard/builder';
+    return '/dashboard/apps';
+  };
 
   if (loading) return <div className="py-20 flex justify-center"><Spinner size="lg" /></div>;
 
@@ -47,15 +83,7 @@ export default function UserApps() {
       isExpired: status === 'expired',
       daysLeft,
       price: toRupees(sub?.priceSnapshot?.price || 0),
-      openPath: (() => {
-        const MAP = {
-          'ascentiq-hrms':   '/apps/hrms/dashboard',
-          'builder':         '/dashboard/builder',
-          'ascentiq-jira':   '/dashboard/apps',
-          'ascentiq-follow': '/dashboard/apps',
-        };
-        return MAP[a.appSlug] || '/dashboard/apps';
-      })(),
+      openPath: openAppPath(a.appSlug),
     };
   });
 
@@ -190,13 +218,14 @@ export default function UserApps() {
                       {t('apps.subscribe')}
                     </Link>
                   ) : (
-                    <Link
-                      to={a.openPath}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-theme-text hover:text-blue-600 transition"
-                    >
-                      {t('apps.openApp')}
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </Link>
+                    <>
+                      <button
+                        onClick={() => setPublishApp(a)}
+                        className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition"
+                      >
+                        Publish
+                      </button>
+                    </>
                   )}
 
                   {a.isTrialing && (
@@ -213,6 +242,16 @@ export default function UserApps() {
           })}
         </div>
       )}
+      {publishApp && (
+        <PublishAppModal
+          app={publishApp}
+          tenantSlug={tenantSlug}
+          onClose={() => setPublishApp(null)}
+          onPublished={() => { setPublishApp(null); if (typeof reload === 'function') reload(); }}
+        />
+      )}
+
     </div>
+
   );
 }

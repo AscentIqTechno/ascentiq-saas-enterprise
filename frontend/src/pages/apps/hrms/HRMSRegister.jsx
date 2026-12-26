@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import hrmsI18n from "./i18n";
 import { Users, Mail, Lock, User, Building2, Phone, AlertCircle } from 'lucide-react';
 import HRMSAuthLayout from '../../../layouts/HRMSAuthLayout.jsx';
 import { useHrmsAuth } from '../../../context/HrmsAuthContext.jsx';
 
 export default function HRMSRegister() {
-  const { t } = useTranslation();
+  const { tenantSlug, appSlug = "ascentiq-hrms" } = useParams();
+  const loginPath =`/apps/${tenantSlug}/${appSlug}/login`;
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const navigate = useNavigate();
   const { register } = useHrmsAuth();
 
@@ -38,7 +41,7 @@ export default function HRMSRegister() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/apps/hrms/dashboard');
+      navigate`/apps/${tenantSlug}/${appSlug}/dashboard`;
     } catch (err) {
       setError(err?.response?.data?.message || err.message || t('register.failed'));
     } finally {
@@ -154,7 +157,7 @@ export default function HRMSRegister() {
 
           <p className="text-xs text-theme-muted text-center mt-6">
             {t('register.haveAccount')}{' '}
-            <Link to="/apps/hrms/login" className="font-semibold text-blue-500 hover:text-blue-600">
+            <Link to={loginPath} className="font-semibold text-blue-500 hover:text-blue-600">
               {t('register.signIn')}
             </Link>
           </p>

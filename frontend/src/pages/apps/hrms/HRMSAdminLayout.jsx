@@ -1,22 +1,26 @@
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate, useParams } from 'react-router-dom';
 import NotificationBell from "../../../components/shared/NotificationBell.jsx";
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LogOut, Menu, ChevronDown } from 'lucide-react';
+import hrmsI18n from "./i18n";
+import { LogOut, Menu, ChevronDown, User } from 'lucide-react';
 import { useHrmsAuth } from '../../../context/HrmsAuthContext.jsx';
 import HRMSSwitcher from './components/HRMSSwitcher.jsx';
 import HRMSSidebar from './components/HRMSSidebar.jsx';
 
 export default function HRMSAdminLayout() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const { user, tenant, logout } = useHrmsAuth();
   const navigate = useNavigate();
+  const { tenantSlug, appSlug } = useParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
-    navigate('/apps/hrms');
+    const slug = tenantSlug || tenant?.slug || (window.location.pathname.match(/^\/apps\/([^/]+)\/([^/]+)/) || [])[1];
+    const app = appSlug || (window.location.pathname.match(/^\/apps\/([^/]+)\/([^/]+)/) || [])[2] || 'ascentiq-hrms';
+    navigate(`/apps/${slug}/${app}/login`, { replace: true });
   };
 
   const initials = (user?.name || '')
@@ -70,8 +74,15 @@ export default function HRMSAdminLayout() {
                   <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
                   <div className="absolute right-0 mt-2 w-48 bg-background border border-theme-border rounded-xl shadow-lg z-50 overflow-hidden">
                     <button
+                      onClick={() => { setUserMenuOpen(false); navigate(`/apps/${tenantSlug || tenant?.slug}/ascentiq-hrms/dashboard/profile`); }}
+                      className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-theme-text hover:bg-background-alt transition"
+                    >
+                      <User className="w-4 h-4" />
+                      {t('nav.profile', 'Profile')}
+                    </button>
+                    <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition"
+                      className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition border-t border-theme-border"
                     >
                       <LogOut className="w-4 h-4" />
                       {t('nav.logout')}

@@ -1,0 +1,147 @@
+{
+  "brand": {
+    "name": "AscentIQ",
+    "tagline": "Elevating Remote Workforce Intelligence & Tech Execution"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#0D9488",
+      "background": "#F8FAFC",
+      "text": "#0F172A",
+      "textMuted": "#64748B",
+      "border": "#E2E8F0"
+    },
+    "fonts": {
+      "heading": "Poppins",
+      "body": "Inter"
+    },
+    "radius": "12px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Scale Your Tech Vision with Optimized Remote Intelligence",
+        "subtitle": "AscentIQ combines industry-focused expertise with remote workforce optimization to deliver high-quality software solutions across Gaming, Healthcare, Finance, and Education.",
+        "ctaLabel": "Schedule Strategy Session",
+        "ctaHref": "#contact"
+      }
+    },
+    {
+      "key": "about",
+      "data": {
+        "tagline": "STRATEGIC EXCELLENCE",
+        "title": "Transforming Remote Tech Delivery into Market Leadership",
+        "paragraphs": [
+          "At AscentIQ, we bridge the gap between ambitious business strategy and high-performing remote tech execution. We analyze competitive landscapes and target market dynamics to craft unique value propositions that make our clients stand out.",
+          "Our specialized approach focuses on managing and optimizing remote workforce workflows, ensuring rigorous quality assurance, compliance, and guaranteed project timelines."
+        ],
+        "highlights": [
+          "Remote Workforce Optimization",
+          "Target Market Strategy",
+          "Industry-Specific Tech Pods",
+          "Accelerated Time-to-Market"
+        ]
+      }
+    },
+    {
+      "key": "services",
+      "data": {
+        "title": "Specialized Solutions for Target Industries",
+        "subtitle": "Tailored technological architectures and dedicated workforce execution designed for complex domain demands.",
+        "items": [
+          {
+            "icon": "🎮",
+            "title": "Gaming & Interactive Tech",
+            "description": "High-concurrency multiplayer backend systems, graphics optimization, and immersive player engagement platforms."
+          },
+          {
+            "icon": "🏥",
+            "title": "Healthcare & MedTech Solutions",
+            "description": "HIPAA-compliant software infrastructure, secure EHR integration, and advanced patient care platforms."
+          },
+          {
+            "icon": "🏦",
+            "title": "FinTech & Secure Banking",
+            "description": "Ultra-secure transaction pipelines, regulatory compliance frameworks, and real-time financial analytics engines."
+          },
+          {
+            "icon": "🎓",
+            "title": "EdTech & Learning Ecosystems",
+            "description": "Scalable learning management systems, video stream architecture, and AI-driven personalized learning paths."
+          }
+        ]
+      }
+    },
+    {
+      "key": "features",
+      "data": {
+        "title": "Our Strategic Pillars",
+        "subtitle": "Built to solve modern remote work challenges while maximizing value propositions.",
+        "items": [
+          {
+            "icon": "⚡",
+            "title": "Workforce Optimization",
+            "description": "Streamlined remote pod workflows, continuous velocity tracking, and SLA-backed output guarantees."
+          },
+          {
+            "icon": "🎯",
+            "title": "Unique Value Positioning",
+            "description": "Aligning your software roadmap with distinct competitive advantages that win target markets."
+          },
+          {
+            "icon": "🚀",
+            "title": "Agile Delivery Pods",
+            "description": "Fully managed remote development and engineering talent tailored to your company's exact size and scale."
+          },
+          {
+            "icon": "🛡️",
+            "title": "Enterprise Governance",
+            "description": "Comprehensive data security, intellectual property protection, and stringent quality control protocols."
+          }
+        ]
+      }
+    },
+    {
+      "key": "testimonials",
+      "data": {
+        "title": "What Leaders Say About AscentIQ",
+        "items": [
+          {
+            "text": "AscentIQ transformed our remote engineering pipeline. Their workforce optimization cut our feature delivery cycle by nearly 40%.",
+            "author": "Elena Rostova",
+            "role": "CTO, FinPulse Technologies",
+            "initials": "ER"
+          },
+          {
+            "text": "Their deep understanding of healthcare compliance and strategic market execution made our digital patient portal launch an overwhelming success.",
+            "author": "Dr. Marcus Vance",
+            "role": "VP of Product, HealthCore",
+            "initials": "MV"
+          },
+          {
+            "text": "Finding top-tier gaming engineers used to take months. AscentIQ deployed a high-performing remote team in under two weeks.",
+            "author": "Sarah Jenkins",
+            "role": "Head of Studio, Nexus Games",
+            "initials": "SJ"
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Ready to Elevate Your Tech Execution?",
+        "ctaText": "Connect with AscentIQ's strategy advisors to discuss remote team optimization and competitive positioning for your business.",
+        "details": {
+          "email": "contact@ascentiq.com",
+          "phone": "+1 (800) 555-0199",
+          "address": "500 Technology Parkway, Suite 400, San Francisco, CA 94105"
+        }
+      }
+    }
+  ]
+}

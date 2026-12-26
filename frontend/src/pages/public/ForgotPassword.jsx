@@ -41,17 +41,17 @@ export default function ForgotPassword() {
             <input
               type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
               placeholder={t('auth.emailPlaceholder')}
-              className="w-full px-3.5 py-3 rounded-lg bg-white text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              className="w-full px-3.5 py-3 rounded-lg bg-white text-zinc-900 placeholder-zinc-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#22C79A]"
             />
           </div>
           <button type="submit" disabled={busy}
-            className="w-full py-3 rounded-lg bg-[#4ade80] hover:bg-[#38c172] text-zinc-950 font-semibold text-sm transition-colors disabled:opacity-50">
+            className="w-full py-3 rounded-lg bg-gradient-to-r from-[#22C79A] to-[#16a37a] hover:from-[#16a37a] hover:to-[#128a68] text-zinc-950 font-semibold text-sm transition-colors disabled:opacity-50">
             {busy ? t('auth.sendingResetLink') : t('auth.sendResetLink')}
           </button>
         </form>
 
         <p className="text-center text-sm text-zinc-400 mt-6">
-          <Link to="/login" className="text-[#4ade80] hover:underline font-medium">{t('auth.backToLogin')}</Link>
+          <Link to="/login" className="text-[#22C79A] hover:underline font-medium">{t('auth.backToLogin')}</Link>
         </p>
       </div>
     </div>

@@ -5,6 +5,8 @@ import { HrmsSetting as BaseHrmsSetting } from '../../../models/apps/ascentiq-hr
 import { cloudinaryService } from '../../../services/upload/cloudinaryService.js';
 import { encryptSecret, decryptSecret, maskSecret } from '../../../utils/crypto.js';
 import { env } from '../../../config/env.js';
+import { TenantAppConfig } from '../../../models/core/TenantAppConfig.js';
+import { Tenant } from '../../../models/core/Tenant.js';
 
 const getTenantId = (req) => req.hrmsUser?.tenantId || req.hrmsTenantId;
 
@@ -171,11 +173,12 @@ export const uploadCompanyLogo = asyncHandler(async (req, res) => {
 
   // Delete previous logo from Cloudinary
   if (settings.companyLogoPublicId) {
-    await cloudinaryService.deleteAsset(settings.companyLogoPublicId).catch(() => {});
+    await cloudinaryService.deleteAsset(settings.companyLogoPublicId, { tenantId }).catch(() => {});
   }
 
   const result = await cloudinaryService.uploadBuffer(req.file.buffer, {
-    folder: 'hrms/company-logos',
+      tenantId,
+      folder: 'hrms/company-logos',
     publicId: `logo_${tenantId}_${Date.now()}`,
     transformation: [{ width: 400, height: 400, crop: 'fit' }],
   });
@@ -184,6 +187,17 @@ export const uploadCompanyLogo = asyncHandler(async (req, res) => {
   settings.companyLogoPublicId = result.public_id;
   settings.updatedBy = req.hrmsUser._id;
   await settings.save();
+
+  try {
+    await Tenant.updateOne({ _id: tenantId }, { $set: { 'branding.logoUrl': result.secure_url } });
+    await TenantAppConfig.updateOne(
+      { tenantId, appSlug: 'ascentiq-hrms' },
+      { $set: { 'theme.logoUrl': result.secure_url, 'publishConfig.logoUrl': result.secure_url } },
+      { upsert: true }
+    );
+  } catch (e) {
+    console.warn('[uploadCompanyLogo] branding sync failed:', e.message);
+  }
 
   return ok(res, { logoUrl: result.secure_url, settings }, 'Logo uploaded');
 });
@@ -199,7 +213,7 @@ export const deleteCompanyLogo = asyncHandler(async (req, res) => {
   const settings = await HrmsSetting.getForTenant(tenantId);
 
   if (settings.companyLogoPublicId) {
-    await cloudinaryService.deleteAsset(settings.companyLogoPublicId).catch(() => {});
+    await cloudinaryService.deleteAsset(settings.companyLogoPublicId, { tenantId }).catch(() => {});
   }
 
   settings.companyLogo = '';

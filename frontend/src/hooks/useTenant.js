@@ -8,7 +8,11 @@ import { useAuth } from './useAuth.js';
 
 export function useTenant() {
   const dispatch = useDispatch();
-  const tenant = useSelector((s) => s.tenant);
+  const tenantSlice = useSelector((s) => s.tenant);
+  const tenant =
+    tenantSlice.tenants.find((t) => t._id === tenantSlice.activeTenantId) ||
+    tenantSlice.activeTenant ||
+    null;
   const { isAuthenticated } = useAuth();
 
   const loadTenants = useCallback(async () => {
@@ -38,6 +42,12 @@ export function useTenant() {
 
   return {
     ...tenant,
+    tenant,   // alias so destructuring { tenant } works
+    tenants: tenantSlice.tenants,
+    activeTenant: tenantSlice.activeTenant,
+    activeTenantId: tenantSlice.activeTenantId,
+    loading: tenantSlice.loading,
+    error: tenantSlice.error,
     loadTenants,
     switchTenant,
     clear,

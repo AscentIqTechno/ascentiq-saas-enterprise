@@ -85,3 +85,78 @@ export async function verifyEmailTransport() {
     return false;
   }
 }
+
+
+
+export async function sendTenantMail(tenantId, { to, subject, html, text = '', replyTo, includeBranding = true }) {
+  const { Tenant } = await import('../../models/core/Tenant.js');
+  const { TenantAppConfig } = await import('../../models/core/TenantAppConfig.js');
+  const tenant = await Tenant.findById(tenantId).lean();
+  if (!tenant) throw new Error('Tenant not found');
+
+  let cfg = null;
+  try {
+    cfg = await TenantAppConfig.findOne({ tenantId: tenant._id, appSlug: 'ascentiq-hrms' }).lean();
+  } catch { /* ignore */ }
+
+  const workspaceName = cfg?.publishConfig?.workspaceName || tenant.name || 'Workspace';
+  const logoUrl = cfg?.publishConfig?.logoUrl || cfg?.theme?.logoUrl || tenant.branding?.logoUrl || 'https://res.cloudinary.com/dpakax09d/image/upload/v1791054365/ascentiq/tenant-logos/tenant_6abcbc8ac5be20151e1b72e2_1791054363521.jpg';
+  const primaryColor = cfg?.theme?.primaryColor || tenant.branding?.primaryColor || '#22C79A';
+
+  let finalHtml = html;
+  if (includeBranding && html) {
+    const header = `
+      <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto">
+        <div style="padding:18px 24px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:10px">
+          ${logoUrl
+            ? `<img src="${logoUrl}" alt="${workspaceName}" style="height:32px;width:32px;border-radius:8px;object-fit:cover" />`
+            : `<div style="height:32px;width:32px;border-radius:8px;background:${primaryColor};color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px">${(workspaceName || 'W').slice(0,2).toUpperCase()}</div>`
+          }
+          <div>
+            <div style="font-size:14px;font-weight:700;color:#111">${workspaceName}</div>
+            <div style="font-size:11px;color:#6b7280">AscentIQ HRMS</div>
+          </div>
+        </div>
+    `;
+    const footer = `
+        <div style="padding:16px 24px;border-top:1px solid #e5e7eb;font-size:11px;color:#6b7280;text-align:center">
+          Sent by ${workspaceName} · Managed via AscentIQ HRMS
+        </div>
+      </div>
+    `;
+    if (!html.includes('<!--TENANT_BRAND_HEADER-->')) {
+      finalHtml = header + `<div style="padding:24px">${html}</div>` + footer;
+    } else {
+      finalHtml = html.replace('<!--TENANT_BRAND_HEADER-->', header);
+    }
+  }
+
+  const cfgSmtp = tenant.integrations?.smtp || { mode: 'platform' };
+  if (cfgSmtp.mode === 'own') {
+    if (!cfgSmtp.url || !cfgSmtp.fromEmail) {
+      const err = new Error('Workspace SMTP is not fully configured');
+      err.code = 'SMTP_NOT_CONFIGURED';
+      throw err;
+    }
+    let transporter;
+    try {
+      transporter = nodemailer.createTransport(cfgSmtp.url);
+    } catch (e) {
+      const err = new Error('Workspace SMTP URL is invalid: ' + e.message);
+      err.code = 'SMTP_INVALID';
+      throw err;
+    }
+    const from = cfgSmtp.fromName ? `"${cfgSmtp.fromName}" <${cfgSmtp.fromEmail}>` : cfgSmtp.fromEmail;
+    const mail = {
+      from, to, subject,
+      text: text || finalHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+      html: finalHtml,
+      replyTo: replyTo || cfgSmtp.fromEmail,
+    };
+    const info = await transporter.sendMail(mail);
+    logger.info(`📧 [tenant ${tenant.slug}] Email sent -> ${to} (${info.messageId})`);
+    return info;
+  }
+
+  return sendMail({ to, subject, html: finalHtml, text, replyTo });
+}

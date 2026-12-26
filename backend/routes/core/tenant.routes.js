@@ -7,8 +7,46 @@ import { resolveTenant } from '../../middleware/tenantResolver.js';
 import { requireTenantRole } from '../../middleware/requireTenantRole.js';
 import { validateBody } from '../../middleware/validate.js';
 import { createTenantSchema, inviteStaffSchema, activateAppSchema } from '../../validators/core/tenant.validator.js';
+import { Tenant } from '../../models/core/Tenant.js';
+import { TenantAppConfig } from '../../models/core/TenantAppConfig.js';
+import { App } from '../../models/core/App.js';
+import { getAppMeta } from '../../config/appRegistry.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
 
 const router = Router();
+
+router.get('/:slug/apps/:appSlug/branding', asyncHandler(async (req, res) => {
+  const slug = String(req.params.slug).toLowerCase().trim();
+  const appSlug = String(req.params.appSlug).toLowerCase().trim();
+  let tenant = await Tenant.findOne({ slug });
+  let redirectedTo = null;
+  if (!tenant) {
+    tenant = await Tenant.findOne({ oldSlugs: slug });
+    if (tenant) redirectedTo = tenant.slug;
+  }
+  if (!tenant) return res.status(404).json({ allowed: false, reason: 'WORKSPACE_NOT_FOUND' });
+  if (!tenant.isActive) return res.status(403).json({ allowed: false, reason: 'WORKSPACE_DEACTIVATED', workspace: { name: tenant.name, slug: tenant.slug } });
+  const activeApp = (tenant.activeApps || []).find(a => a.appSlug === appSlug);
+  if (!activeApp) return res.status(403).json({ allowed: false, reason: 'APP_NOT_FOUND', workspace: { name: tenant.name, slug: tenant.slug } });
+  if (activeApp.status !== 'active') return res.status(403).json({ allowed: false, reason: 'APP_DISABLED', workspace: { name: tenant.name, slug: tenant.slug } });
+  if (activeApp.expiresAt && new Date(activeApp.expiresAt) < new Date()) return res.status(403).json({ allowed: false, reason: 'SUBSCRIPTION_EXPIRED', workspace: { name: tenant.name, slug: tenant.slug } });
+  const cfg = await TenantAppConfig.findOne({ tenantId: tenant._id, appSlug }).lean();
+  if (cfg && cfg.isActive === false) return res.status(403).json({ allowed: false, reason: 'APP_DISABLED', workspace: { name: tenant.name, slug: tenant.slug } });
+  const appDoc = await App.findOne({ slug: appSlug }).lean();
+  const meta = getAppMeta(appSlug) || {};
+  const cfgTheme = cfg?.theme || {};
+  return res.json({ allowed: true, redirectedTo, workspaceId: tenant._id, branding: {
+    workspaceName: cfg?.publishConfig?.workspaceName || tenant.name,
+    appName: cfg?.content?.appName || appDoc?.name || meta.name || appSlug,
+    shortName: appDoc?.shortName || meta.shortName || appSlug,
+    logoUrl: cfg?.publishConfig?.logoUrl || cfgTheme.logoUrl || tenant.branding?.logoUrl || null,
+    primaryColor: cfgTheme.primaryColor || tenant.branding?.primaryColor || appDoc?.color || meta.color || '#22C79A',
+    font: cfgTheme.font || tenant.branding?.font || 'Inter',
+    mode: cfgTheme.mode || 'auto',
+    isCustomBranding: Boolean(cfgTheme.primaryColor || cfgTheme.logoUrl),
+  }});
+}));
+
 router.use(verifyAuth);
 
 router.get('/apps/available',

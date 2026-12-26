@@ -1,0 +1,177 @@
+{
+  "brand": {
+    "name": "Bella Vista",
+    "tagline": "Ristorante Italiano & Enoteca"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#C85A32",
+      "secondary": "#8C3A2B",
+      "background": "#FAF6F0",
+      "text": "#2D2321",
+      "textMuted": "#766461",
+      "border": "#E8DDD3"
+    },
+    "fonts": {
+      "heading": "Playfair Display",
+      "body": "Lora"
+    },
+    "radius": "8px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Taste the Essence of Authentic Italy",
+        "subtitle": "Handcrafted pasta, rare vintage wines, and timeless Italian hospitality in an intimate, rustic-chic setting.",
+        "ctaLabel": "Reserve Your Table",
+        "ctaHref": "#contact"
+      }
+    },
+    {
+      "key": "about",
+      "data": {
+        "tagline": "Our Story",
+        "title": "A Culinary Journey to Northern Italy",
+        "paragraphs": [
+          "Founded with a passion for traditional regional recipes, Bella Vista brings the warm spirit of Tuscany and Emilia-Romagna straight to your table.",
+          "Every morning, our chefs roll fresh pasta using imported Italian semolina flour and organic eggs, pairing each shape with rich ragùs, fresh herbs, and artisanal cheeses.",
+          "Complemented by our sommelier's handpicked cellar of over 150 vintage Italian wines, dining at Bella Vista is an extraordinary celebration of life, family, and fine food."
+        ],
+        "highlights": [
+          "Handmade Daily Pasta",
+          "150+ Vintage Wine Cellar",
+          "Chef's Daily Specials",
+          "Intimate Dining Ambiance"
+        ]
+      }
+    },
+    {
+      "key": "menu",
+      "data": {
+        "title": "Signature Culinary Offerings",
+        "categories": [
+          {
+            "name": "Antipasti & Small Plates",
+            "items": [
+              {
+                "name": "Burrata Pugliese",
+                "price": "$22",
+                "description": "Creamy burrata, heirloom tomatoes, basil oil, aged balsamic, toasted sourdough"
+              },
+              {
+                "name": "Bruschetta al Tartufo",
+                "price": "$19",
+                "description": "Wild mushrooms, black truffle cream, whipped ricotta on grilled rustic bread"
+              },
+              {
+                "name": "Carpaccio di Manzo",
+                "price": "$24",
+                "description": "Thinly sliced prime beef filet, arugula, fried capers, shaved Parmigiano-Reggiano"
+              }
+            ]
+          },
+          {
+            "name": "Pasta Fatta in Casa",
+            "items": [
+              {
+                "name": "Tagliatelle al Ragù di Cinghiale",
+                "price": "$34",
+                "description": "Hand-cut ribbon pasta, slow-braised wild boar ragù, juniper, rosemary"
+              },
+              {
+                "name": "Ravioli al Tartufo e Ricotta",
+                "price": "$36",
+                "description": "House ricotta pillows, black summer truffle, brown butter sage emulsion"
+              },
+              {
+                "name": "Spaghetti alle Vongole",
+                "price": "$32",
+                "description": "Fresh Manila clams, white wine, garlic, Calabrian chili, parsley, extra virgin olive oil"
+              },
+              {
+                "name": "Pappardelle ai Funghi",
+                "price": "$30",
+                "description": "Wide ribbon pasta, chanterelle mushrooms, thyme, Parmigiano cream"
+              }
+            ]
+          },
+          {
+            "name": "Vini & Dolci",
+            "items": [
+              {
+                "name": "Chianti Classico Riserva 2018",
+                "price": "$18 / $72",
+                "description": "Notes of dried cherry, tobacco, and velvet spice (Glass / Bottle)"
+              },
+              {
+                "name": "Barolo DOCG 2016",
+                "price": "$125",
+                "description": "Full-bodied Nebbiolo with aromas of rose petals, truffle, and ripe plum"
+              },
+              {
+                "name": "Tiramisù Classico",
+                "price": "$14",
+                "description": "Savoiardi soaked in espresso & Marsala wine, layered with whipped mascarpone"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "gallery",
+      "data": {
+        "title": "A Glimpse of Bella Vista",
+        "items": [
+          {
+            "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+            "caption": "Handcrafted Tagliatelle Prepared Daily"
+          },
+          {
+            "image": "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=800&q=80",
+            "caption": "Curated Italian Wine Cellar"
+          },
+          {
+            "image": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+            "caption": "Warm Terracotta Dining Atmosphere"
+          }
+        ]
+      }
+    },
+    {
+      "key": "hours",
+      "data": {
+        "title": "Hours & Daily Specials",
+        "items": [
+          {
+            "day": "Monday – Thursday",
+            "hours": "5:00 PM – 10:00 PM"
+          },
+          {
+            "day": "Friday – Saturday",
+            "hours": "5:00 PM – 11:00 PM (Chef's Tasting Menu Available)"
+          },
+          {
+            "day": "Sunday",
+            "hours": "4:30 PM – 9:30 PM (Family-Style Sunday Feast)"
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Reservations & Location",
+        "ctaText": "For parties larger than 6 or private event inquiries, please call or email us directly.",
+        "details": {
+          "email": "reservations@bellavista-ristorante.com",
+          "phone": "(555) 234-5678",
+          "address": "742 Via Toscana Way, Suite 100, San Francisco, CA"
+        }
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { asyncHandler } from '../../../utils/asyncHandler.js';
 import { ok, created, fail } from '../../../utils/apiResponse.js';
 import { HrmsUser as BaseHrmsUser } from '../../../models/apps/ascentiq-hrms/HrmsUser.js';
+import { TenantAppConfig } from '../../../models/core/TenantAppConfig.js';
 import { Tenant } from '../../../models/core/Tenant.js';
 import { Plan } from '../../../models/core/Plan.js';
 import { Subscription } from '../../../models/core/Subscription.js';
@@ -13,6 +14,7 @@ import { provisionTenantDb } from '../../../services/tenant/tenantProvision.js';
 import { getTenantConnection } from '../../../services/tenant/tenantDb.js';
 import { logger } from '../../../config/logger.js';
 import { sendResetEmail } from '../../../services/mailer.js';
+import { sendTenantMail } from '../../../services/email/emailService.js';
 
 const COOKIE_OPTS = {
   httpOnly: true,
@@ -27,9 +29,20 @@ async function hrmsUserModel(tenantId) {
   return conn.models.HrmsUser || conn.model('HrmsUser', BaseHrmsUser.schema);
 }
 
+
+function tenantBrandingPayload(tenant, cfg) {
+  return {
+    id: tenant._id,
+    name: cfg?.publishConfig?.workspaceName || tenant.name,
+    slug: tenant.slug,
+    logoUrl: cfg?.publishConfig?.logoUrl || cfg?.theme?.logoUrl || tenant.branding?.logoUrl || '',
+    primaryColor: cfg?.theme?.primaryColor || tenant.branding?.primaryColor || '#22C79A',
+  };
+}
+
 // helper: find tenant from request (body.workspace / body.tenantSlug / header)
 async function resolveTenantFromReq(req) {
-  const slug = (req.body?.workspace || req.body?.tenantSlug || req.headers['x-tenant-slug'] || '').toString().trim().toLowerCase();
+  const slug = (req.body?.slug || req.body?.workspace || req.body?.tenantSlug || req.params?.tenantSlug || req.headers['x-tenant-slug'] || '').toString().trim().toLowerCase();
   if (!slug) return null;
   return Tenant.findOne({ slug });
 }
@@ -145,38 +158,45 @@ export const hrmsRegister = asyncHandler(async (req, res) => {
  * POST /api/apps/hrms/auth/login
  */
 export const hrmsLogin = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
+  const slug = (req.body?.slug || req.body?.tenantSlug || req.body?.workspace || req.params?.tenantSlug || req.headers['x-tenant-slug'] || '').toString().trim().toLowerCase();
 
   if (!email || !password) return fail(res, 'Email and password required', 400);
+  if (!slug) return fail(res, 'Workspace slug is required', 400);
 
-  const emailLower = email.toLowerCase();
+  const emailLower = email.toLowerCase().trim();
 
-  // 1. Try tenant from request (workspace slug or header)
-  let tenant = await resolveTenantFromReq(req);
+  const tenant = await Tenant.findOne({ slug, isActive: true }).lean();
+  if (!tenant) return fail(res, 'Workspace not found', 404, { code: 'WORKSPACE_NOT_FOUND' });
 
-  // 2. Fallback: scan tenants for a matching HrmsUser (dev convenience)
-  if (!tenant) {
-    const allTenants = await Tenant.find({ isActive: true }).lean();
-    for (const t of allTenants) {
-      try {
-        const M = await hrmsUserModel(t._id);
-        const found = await M.findOne({ email: emailLower }).select('_id').lean();
-        if (found) { tenant = t; break; }
-      } catch { /* skip unprovisioned/errored tenants */ }
-    }
-  }
+  const appSlug = 'ascentiq-hrms';
+  const activeApp = (tenant.activeApps || []).find((a) => a.appSlug === appSlug);
+  if (!activeApp) return fail(res, 'This app is not provisioned for your workspace.', 403, { code: 'APP_NOT_FOUND' });
+  if (activeApp.status !== 'active') return fail(res, 'This app has been disabled by your workspace admin.', 403, { code: 'APP_DISABLED' });
+  if (activeApp.expiresAt && new Date(activeApp.expiresAt) < new Date())
+    return fail(res, 'Your subscription has expired. Contact your workspace admin.', 402, { code: 'SUBSCRIPTION_EXPIRED' });
 
-  if (!tenant) return fail(res, 'Invalid credentials', 401);
+  const cfg = await TenantAppConfig.findOne({ tenantId: tenant._id, appSlug }).lean();
+  if (cfg && cfg.isActive === false)
+    return fail(res, 'This app has been disabled by your workspace admin.', 403, { code: 'APP_DISABLED' });
+
+  const integ = tenant.integrations || {};
+  const appConfig = {
+    workspaceName: cfg?.publishConfig?.workspaceName || tenant.name,
+    logoUrl: cfg?.publishConfig?.logoUrl || tenant.branding?.logoUrl || '',
+    primaryColor: tenant.branding?.primaryColor || '#22C79A',
+    smtp: { mode: integ.smtp?.mode || 'platform', url: integ.smtp?.url || '', fromEmail: integ.smtp?.fromEmail || '', fromName: integ.smtp?.fromName || '' },
+    storage: { mode: integ.storage?.mode || 'platform', provider: integ.storage?.provider || 'cloudinary', cloudName: integ.storage?.cloudName || '', folder: integ.storage?.folder || '' },
+    sftp: { mode: integ.sftp?.mode || 'platform' },
+  };
 
   const HrmsUser = await hrmsUserModel(tenant._id);
   const user = await HrmsUser.findOne({ email: emailLower })
     .select('+passwordHash +loginAttempts +lockedUntil');
 
-  if (!user) return fail(res, 'Invalid credentials', 401);
+  if (!user) return fail(res, 'This account does not belong to this workspace', 403, { code: 'NOT_A_MEMBER' });
 
-  if (user.isLocked) {
-    return fail(res, 'Account locked. Try again later.', 423);
-  }
+  if (user.isLocked) return fail(res, 'Account locked. Try again later.', 423);
 
   const valid = await user.comparePassword(password);
   if (!valid) {
@@ -192,7 +212,8 @@ export const hrmsLogin = asyncHandler(async (req, res) => {
   return ok(res, {
     user: user.toPublicJSON(),
     token,
-    tenant: { id: tenant._id, name: tenant.name, slug: tenant.slug },
+    tenant: tenantBrandingPayload(tenant, cfg),
+    appConfig,
   }, 'Login successful');
 });
 
@@ -214,7 +235,7 @@ export const hrmsMe = asyncHandler(async (req, res) => {
   const tenant = await Tenant.findById(tenantId);
   return ok(res, {
     user: user ? user.toPublicJSON() : req.hrmsUser.toPublicJSON(),
-    tenant: tenant ? { id: tenant._id, name: tenant.name, slug: tenant.slug } : null,
+    tenant: tenant ? tenantBrandingPayload(tenant, await TenantAppConfig.findOne({ tenantId: tenant._id, appSlug: 'ascentiq-hrms' }).lean()) : null,
   });
 });
 
@@ -302,53 +323,45 @@ export const updateUserRole = asyncHandler(async (req, res) => {
 const RESET_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 export const hrmsForgotPassword = asyncHandler(async (req, res) => {
-  const { email } = req.body || {};
+  const { email, slug, appSlug = 'ascentiq-hrms' } = req.body || {};
   if (!email) return fail(res, 'Email required', 400);
+  if (!slug) return fail(res, 'Workspace slug is required', 400);
+
   const emailLower = email.toLowerCase().trim();
+  const tenant = await Tenant.findOne({ slug: String(slug).trim().toLowerCase(), isActive: true }).lean();
+  if (!tenant) return fail(res, 'Workspace not found', 404, { code: 'WORKSPACE_NOT_FOUND' });
 
-  // Scan active tenants for a matching HrmsUser
-  let target = null;
-  try {
-    const tenants = await Tenant.find({ isActive: true }).lean();
-    for (const t of tenants) {
-      try {
-        const M = await hrmsUserModel(t._id);
-        const found = await M.findOne({ email: emailLower }).select('_id').lean();
-        if (found) { target = { tenant: t, userId: found._id }; break; }
-      } catch { /* skip unprovisioned tenant */ }
-    }
-  } catch (e) {
-    logger.warn('[hrmsForgotPassword] tenant scan error: ' + e.message);
-  }
-
-  // Always respond OK so we don't leak account existence
-  if (!target) {
-    return ok(res, { sent: true }, 'If this email exists, a reset link was sent');
-  }
+  const M = await hrmsUserModel(tenant._id);
+  const user = await M.findOne({ email: emailLower }).select('_id name email').lean();
+  if (!user) return ok(res, { sent: true }, 'If this email exists, a reset link was sent');
 
   const rawToken = crypto.randomBytes(32).toString('hex');
   const hashed = crypto.createHash('sha256').update(rawToken).digest('hex');
 
-  try {
-    const M = await hrmsUserModel(target.tenant._id);
-    await M.updateOne(
-      { _id: target.userId },
-      { $set: { passwordResetToken: hashed, passwordResetExpires: new Date(Date.now() + RESET_TTL_MS) } }
-    );
-  } catch (e) {
-    logger.error('[hrmsForgotPassword] save token failed: ' + e.message);
-    return fail(res, 'Could not process reset request', 500);
-  }
+  await M.updateOne(
+    { _id: user._id },
+    { $set: { passwordResetToken: hashed, passwordResetExpires: new Date(Date.now() + RESET_TTL_MS) } }
+  );
 
-  const resetUrl = `${process.env.FRONTEND_URL}/apps/hrms/reset-password/${rawToken}`;
+  const resetUrl = `${process.env.FRONTEND_URL}/apps/${tenant.slug}/${appSlug}/reset-password/${rawToken}`;
   logger.info(`[hrmsForgotPassword] RESET URL: ${resetUrl}`);
 
   try {
-    await sendResetEmail({ to: user?.email || email, name: user?.name || '', resetUrl });
-    logger.info(`[hrmsForgotPassword] reset link sent to ${emailLower}`);
+    const html = `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px">
+      <h2 style="color:#111">Reset your password</h2>
+      <p>Hi ${user.name || 'there'},</p>
+      <p>We received a request to reset your password for <b>${tenant.name}</b> (${tenant.slug}).</p>
+      <p><a href="${resetUrl}" style="display:inline-block;background:#22C79A;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Reset password</a></p>
+      <p style="color:#666;font-size:12px">Or paste this link: ${resetUrl}</p>
+      <p style="color:#666;font-size:12px">This link expires in 30 minutes. If you didn't request it, ignore this email.</p>
+    </div>`;
+    await sendTenantMail(tenant._id, { to: user.email, subject: `Reset your ${tenant.name} HRMS password`, html });
   } catch (e) {
+    if (e.code === 'SMTP_NOT_CONFIGURED') {
+      return fail(res, 'Email is not configured for this workspace. Ask your workspace admin to set up SMTP in Settings.', 409, { code: 'SMTP_NOT_CONFIGURED' });
+    }
     logger.error('[hrmsForgotPassword] email failed: ' + e.message);
-    // Don't leak failure — still return OK
+    return fail(res, 'Could not send reset email. Try again later.', 500);
   }
 
   return ok(res, { sent: true }, 'If this email exists, a reset link was sent');
@@ -359,41 +372,29 @@ export const hrmsForgotPassword = asyncHandler(async (req, res) => {
 // ════════════════════════════════════════════════════════════════════
 export const hrmsResetPassword = asyncHandler(async (req, res) => {
   const { token } = req.params;
-  const { password } = req.body || {};
+  const { password, slug } = req.body || {};
 
   if (!token) return fail(res, 'Invalid reset link', 400);
   if (!password || password.length < 8) return fail(res, 'Password must be at least 8 characters', 400);
+  if (!slug) return fail(res, 'Workspace slug is required', 400);
 
+  const tenant = await Tenant.findOne({ slug: String(slug).trim().toLowerCase(), isActive: true }).lean();
+  if (!tenant) return fail(res, 'Workspace not found', 404);
+
+  const M = await hrmsUserModel(tenant._id);
   const hashed = crypto.createHash('sha256').update(token).digest('hex');
 
-  let found = null;
-  try {
-    const tenants = await Tenant.find({ isActive: true }).lean();
-    for (const t of tenants) {
-      try {
-        const M = await hrmsUserModel(t._id);
-        const u = await M.findOne({
-          passwordResetToken: hashed,
-          passwordResetExpires: { $gt: new Date() },
-        }).select('+passwordHash');
-        if (u) { found = { Model: M, user: u }; break; }
-      } catch { /* skip */ }
-    }
-  } catch (e) {
-    logger.error('[hrmsResetPassword] tenant scan error: ' + e.message);
-  }
+  const u = await M.findOne({
+    passwordResetToken: hashed,
+    passwordResetExpires: { $gt: new Date() },
+  }).select('+passwordHash');
 
-  if (!found) return fail(res, 'Invalid or expired reset link', 400);
+  if (!u) return fail(res, 'Invalid or expired reset link', 400);
 
-  try {
-    found.user.passwordHash = await found.Model.hashPassword(password);
-    found.user.passwordResetToken = null;
-    found.user.passwordResetExpires = null;
-    await found.user.save();
-  } catch (e) {
-    logger.error('[hrmsResetPassword] update failed: ' + e.message);
-    return fail(res, 'Could not reset password', 500);
-  }
+  u.passwordHash = await M.hashPassword(password);
+  u.passwordResetToken = null;
+  u.passwordResetExpires = null;
+  await u.save();
 
   return ok(res, null, 'Password reset successfully');
 });

@@ -22,6 +22,32 @@ const tenantAppConfigSchema = new mongoose.Schema(
     },
 
     isActive: { type: Boolean, default: true },
+
+    publishConfig: {
+      workspaceName: { type: String, default: null },
+      sftp: {
+        host: { type: String, default: null },
+        port: { type: Number, default: null },
+        username: { type: String, default: null },
+        passwordOrKey: { type: String, default: null },
+      },
+      smtp: {
+        url: { type: String, default: null },
+        fromEmail: { type: String, default: null },
+        fromName: { type: String, default: null },
+      },
+      storage: {
+        provider: { type: String, enum: ["cloudinary", "s3", "local"], default: "cloudinary" },
+        cloudName: { type: String, default: null },
+        apiKey: { type: String, default: null },
+        apiSecret: { type: String, default: null },
+        folder: { type: String, default: null },
+      },
+      logoUrl: { type: String, default: null },
+      publishedAt: { type: Date, default: null },
+      publishedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+
+    },
   },
   { timestamps: true }
 );

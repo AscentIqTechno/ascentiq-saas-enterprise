@@ -107,7 +107,7 @@ export default function MyProfile() {
   if (loading) return <div className="py-20 flex justify-center"><Spinner size="lg" /></div>;
   if (error) {
     return (
-      <div className="max-w-2xl mx-auto bg-background rounded-2xl border border-theme-border p-8 text-center">
+      <div className="max-w-2xl mx-auto p-6 bg-background rounded-2xl border border-theme-border p-8 text-center">
         <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
         <p className="text-sm text-theme-muted">{error}</p>
       </div>

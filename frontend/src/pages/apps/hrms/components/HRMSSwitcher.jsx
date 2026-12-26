@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import hrmsI18n from '../i18n';
+import i18n from 'i18next';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -19,6 +20,7 @@ export default function HRMSSwitcher() {
 
   const change = (code) => {
     hrmsI18n.changeLanguage(code);
+    i18n.changeLanguage(code);
     localStorage.setItem('locale', code);
     setLocale(code);
   };
@@ -27,7 +29,7 @@ export default function HRMSSwitcher() {
     <select
       value={locale}
       onChange={(e) => change(e.target.value)}
-      className="bg-transparent border border-theme-border text-theme-text rounded px-2 py-1 text-sm"
+      className="bg-background border border-theme-border text-theme-text rounded-md px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500/40 cursor-pointer"
     >
       {LANGUAGES.map((l) => (
         <option key={l.code} value={l.code}>

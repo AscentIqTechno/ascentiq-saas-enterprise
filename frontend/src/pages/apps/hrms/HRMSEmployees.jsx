@@ -1,3 +1,4 @@
+import { useTenantPath } from "../../../utils/tenantPaths";
 import { useTranslation } from "react-i18next";
 import hrmsI18n from "./i18n";
 import { useEffect, useState, useCallback, useMemo } from 'react';
@@ -70,6 +71,7 @@ const fmtINR = (paise) =>
 //  Page
 // ════════════════════════════════════════════════════════════════════
 export default function HRMSEmployees() {
+  const { base } = useTenantPath();
   const { t } = useTranslation(undefined, { i18n: hrmsI18n });
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
@@ -223,7 +225,7 @@ export default function HRMSEmployees() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <Link to={`/apps/hrms/dashboard/employees/${emp._id}`} className="font-semibold text-theme-text truncate hover:text-blue-600">
+                            <Link to={`${base}/employees/${emp._id}`} className="font-semibold text-theme-text truncate hover:text-blue-600">
                               {emp.firstName} {emp.lastName}
                             </Link>
                             {emp.email && (
@@ -1048,7 +1050,7 @@ function EmployeeFormModal({ employee, departments, onClose, onSaved }) {
               )}
 
               <Field label={t("employees.role")}>
-                <select value={loginRole} onChange={(e) => setLoginRole(e.target.value)} className={INPUT}>
+                <select value={loginRole} onChange={(e) => setLoginRole(e.target.value)} className={INPUT} style={{ colorScheme: "light" }}>
                   {ROLE_OPTIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </select>
               </Field>
@@ -1212,10 +1214,9 @@ function Field({ label, children, full }) {
 
 function Modal({ children, onClose, title, maxWidth = 'max-w-2xl' }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className={`relative w-full ${maxWidth} bg-background rounded-2xl shadow-2xl border border-theme-border overflow-hidden`}>
-        <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+      <div className={`relative w-full ${maxWidth} bg-background rounded-2xl shadow-2xl border border-theme-border overflow-hidden pointer-events-auto`}>
+        <div className="px-6 py-4 border-b border-theme-border/50 flex items-center justify-between">
           <h3 className="text-base font-semibold text-theme-text">{title}</h3>
           <button onClick={onClose} className="text-theme-muted hover:text-theme-text p-1 rounded-md hover:bg-background-alt">
             <X className="w-4 h-4" />

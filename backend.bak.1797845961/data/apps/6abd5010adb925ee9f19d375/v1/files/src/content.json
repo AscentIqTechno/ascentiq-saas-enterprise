@@ -1,0 +1,147 @@
+{
+  "brand": {
+    "name": "AscentIQ",
+    "tagline": "Elite Remote Engineering & Digital Transformation"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#2563EB",
+      "secondary": "#0F172A",
+      "background": "#F8FAFC",
+      "text": "#0F172A",
+      "textMuted": "#64748B",
+      "border": "#E2E8F0"
+    },
+    "fonts": {
+      "heading": "Poppins",
+      "body": "Inter"
+    },
+    "radius": "12px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Scale Faster with Top 1% Dedicated Remote Engineering Teams",
+        "subtitle": "AscentIQ connects category leaders in FinTech, Healthcare, Gaming, and EdTech with battle-tested remote software developers, architects, and product strategists.",
+        "ctaLabel": "Schedule Strategy Call",
+        "ctaHref": "#contact"
+      }
+    },
+    {
+      "key": "about",
+      "data": {
+        "tagline": "Optimized Remote Engineering",
+        "title": "Precision Execution Meets Global Tech Talent",
+        "paragraphs": [
+          "At AscentIQ, we bridge the gap between ambitious business goals and elite technical execution. By optimizing remote workforce performance and agile workflows, we guarantee high-quality software delivery with zero operational friction.",
+          "Whether you need custom software engineering, cloud architecture modernization, or domain-specific innovation in healthcare and gaming, our talent strategy is designed for maximum speed and ROI."
+        ],
+        "highlights": [
+          "Vetted Top 1% Global Engineers",
+          "Seamless Time-Zone Alignment",
+          "SOC2 & HIPAA Compliant Processes",
+          "Rapid 14-Day Team Onboarding"
+        ]
+      }
+    },
+    {
+      "key": "services",
+      "data": {
+        "title": "Tailored Solutions for Industry Leaders",
+        "subtitle": "Specialized remote software teams built around your sector's unique regulatory and technical demands.",
+        "items": [
+          {
+            "icon": "🎮",
+            "title": "Gaming & Interactive Tech",
+            "description": "High-throughput game backends, real-time multiplayer networking, 3D graphics rendering, and engine optimization."
+          },
+          {
+            "icon": "🩺",
+            "title": "Healthcare & MedTech",
+            "description": "HIPAA-compliant EHR systems, telemedicine platforms, AI diagnostic tools, and secure medical data integrations."
+          },
+          {
+            "icon": "💳",
+            "title": "FinTech & Blockchain",
+            "description": "Ultra-low-latency trading platforms, payment gateway integrations, fraud detection ML models, and DeFi protocols."
+          },
+          {
+            "icon": "🎓",
+            "title": "EdTech & E-Learning",
+            "description": "Scalable LMS platforms, interactive virtual classrooms, gamified learning modules, and AI tutoring agents."
+          }
+        ]
+      }
+    },
+    {
+      "key": "features",
+      "data": {
+        "title": "The AscentIQ Advantage",
+        "subtitle": "How we guarantee exceptional quality, security, and velocity for remote teams.",
+        "items": [
+          {
+            "icon": "⚡",
+            "title": "Optimized Remote Workflows",
+            "description": "Standardized async communication, automated CI/CD pipelines, and rigorous code review processes."
+          },
+          {
+            "icon": "🛡️",
+            "title": "Enterprise Security & IP Protection",
+            "description": "Strict NDAs, SOC2 compliant infrastructure, background-vetted personnel, and total client IP ownership."
+          },
+          {
+            "icon": "📊",
+            "title": "Transparent Productivity Metrics",
+            "description": "Real-time sprint tracking, velocity analytics, and weekly executive alignment dashboards."
+          },
+          {
+            "icon": "🔄",
+            "title": "Flexible Talent Scaling",
+            "description": "Easily scale your engineering capacity up or down based on product roadmap demands without overhead."
+          }
+        ]
+      }
+    },
+    {
+      "key": "testimonials",
+      "data": {
+        "title": "Trusted by Visionary Engineering Leaders",
+        "items": [
+          {
+            "text": "AscentIQ assembled a 6-person full-stack engineering squad in under two weeks. Their game backend performance surpassed our internal targets by 40%.",
+            "author": "Elena Rostova",
+            "role": "CTO, NextGen Interactive Games",
+            "initials": "ER"
+          },
+          {
+            "text": "Finding HIPAA-compliant remote engineers was a major blocker until we partnered with AscentIQ. They delivered our patient portal 3 months ahead of schedule.",
+            "author": "Dr. Marcus Vance",
+            "role": "VP of Technology, HealthPulse",
+            "initials": "MV"
+          },
+          {
+            "text": "The level of rigor in code reviews and time-zone alignment makes working with AscentIQ feel like having senior engineers right in our office.",
+            "author": "Sarah Jenkins",
+            "role": "Head of Product, Apex Financial",
+            "initials": "SJ"
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Ready to Build Your Elite Remote Tech Team?",
+        "ctaText": "Let's discuss your target markets, technical requirements, and custom workforce strategies.",
+        "details": {
+          "email": "contact@ascentiq.io",
+          "phone": "+1 (800) 555-0199",
+          "address": "100 Tech Ridge Parkway, Suite 400, Austin, TX 78701"
+        }
+      }
+    }
+  ]
+}

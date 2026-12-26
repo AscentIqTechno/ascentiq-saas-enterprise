@@ -24,7 +24,7 @@ const toRupees = (paise) => Math.round((paise || 0) / 100);
 export default function UserDashboard() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { currentTenant } = useTenant();
+  const { tenant: currentTenant } = useTenant();
   const { products: allCategories } = usePublicConfig();
   const [apps, setApps] = useState([]);
   const [loading, setLoading] = useState(true);

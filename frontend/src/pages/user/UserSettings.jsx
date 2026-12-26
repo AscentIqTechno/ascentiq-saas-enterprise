@@ -8,6 +8,12 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useTenant } from '../../hooks/useTenant.js';
 import { authApi } from '../../api/authApi.js';
 import AvatarUpload from '../../components/shared/AvatarUpload.jsx';
+import DatabaseCard from './DatabaseCard.jsx';
+import WorkspaceDetailsCard from './settings/WorkspaceDetailsCard.jsx';
+import SftpCard from './settings/SftpCard.jsx';
+import StorageCard from './settings/StorageCard.jsx';
+import SmtpCard from './settings/SmtpCard.jsx';
+
 
 
 function WorkspaceNotificationSection() {
@@ -18,6 +24,7 @@ function WorkspaceNotificationSection() {
   const [targetApps, setTargetApps] = useState(["all"]);
   const [sending, setSending] = useState(false);
   const [msg, setMsg] = useState(null);
+
   useEffect(() => { (async () => { try { const res = await tenantApi.listActiveApps();
         const d = res?.data?.data || res?.data || res || [];
         const list = Array.isArray(d) ? d : (Array.isArray(d.apps) ? d.apps : (Array.isArray(d.items) ? d.items : []));
@@ -25,6 +32,7 @@ function WorkspaceNotificationSection() {
       } catch (e) {}
     })();
   }, []);
+  
   const toggleApp = (slug) => { if (slug === "all") return setTargetApps(["all"]); const next = targetApps.includes("all") ? [slug] : targetApps.includes(slug) ? targetApps.filter((s) => s !== slug) : [...targetApps, slug]; setTargetApps(next.length ? next : ["all"]); };
   const send = async () => { setSending(true); setMsg(null); try { await api.post("/notifications/send", { title, body, targetApps }); setMsg({ ok: true, text: t("workspaceNotify.sent") }); setTitle(""); setBody(""); setTargetApps(["all"]); } catch(e) { setMsg({ ok: false, text: e?.response?.data?.message || t("workspaceNotify.failed") }); } finally { setSending(false); } };
   return (<div className="bg-background rounded-2xl border border-theme-border p-6 space-y-4 mt-6">
@@ -40,7 +48,7 @@ function WorkspaceNotificationSection() {
 export default function UserSettings() {
   const { t } = useTranslation();
   const { user, updateUser, logout } = useAuth();
-  const { currentTenant } = useTenant();
+  const { tenant: currentTenant } = useTenant();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('profile');
@@ -264,10 +272,11 @@ export default function UserSettings() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-theme-border">
-              <p className="text-sm text-theme-muted">
-                {t('settings.workspaceSettingsSoon')}
-              </p>
+            <div className="pt-4 border-t border-theme-border space-y-4">
+              <WorkspaceDetailsCard />
+              <DatabaseCard />
+              <StorageCard />
+              <SmtpCard />
             </div>
           </div>
             <div className="px-6 pb-6">

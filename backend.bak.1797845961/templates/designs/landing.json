@@ -1,0 +1,38 @@
+{
+  "slug": "landing",
+  "name": "SaaS Landing",
+  "description": "For products, startups, and SaaS launches.",
+  "icon": "🚀",
+  "color": "#22C79A",
+  "sections": ["hero", "services", "cta", "contact"],
+  "theme": {
+    "colors": {
+      "primary": "#22C79A",
+      "secondary": "#0F172A",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "textMuted": "#64748B",
+      "border": "#E2E8F0"
+    },
+    "fonts": {
+      "heading": "Inter, sans-serif",
+      "body": "Inter, sans-serif"
+    },
+    "radius": "10px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "defaultContent": {
+    "brand": { "name": "Your Product", "tagline": "Ship faster, scale smarter", "primaryColor": "#22C79A" },
+    "sections": [
+      { "key": "hero", "data": { "title": "The platform for modern teams", "subtitle": "Everything you need, nothing you don't.", "ctaLabel": "Start Free", "ctaHref": "#", "secondaryCtaLabel": "Book Demo", "secondaryCtaHref": "#contact" } },
+      { "key": "services", "data": { "title": "Built for what matters", "subtitle": "Everything your team needs", "items": [
+        { "icon": "⚡", "title": "Lightning Fast", "description": "Milliseconds matter." },
+        { "icon": "🔒", "title": "Secure by Default", "description": "Enterprise-grade security." },
+        { "icon": "🌍", "title": "Global Scale", "description": "Built for growth." }
+      ] } },
+      { "key": "cta", "data": { "title": "Ready to get started?", "subtitle": "Join thousands of teams already using it.", "ctaLabel": "Start Free Trial", "ctaHref": "#" } },
+      { "key": "contact", "data": { "title": "Talk to Sales", "ctaText": "We'll get back to you within 24 hours." } }
+    ]
+  }
+}

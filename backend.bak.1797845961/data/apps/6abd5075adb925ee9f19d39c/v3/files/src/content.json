@@ -1,0 +1,141 @@
+{
+  "brand": {
+    "name": "AscentIQ",
+    "tagline": "Optimizing Remote Excellence & Market Strategy"
+  },
+  "theme": {
+    "colors": {
+      "primary": "#DC2626",
+      "secondary": "#991B1B",
+      "background": "#FFFFFF",
+      "text": "#111827",
+      "textMuted": "#4B5563",
+      "border": "#E5E7EB"
+    },
+    "fonts": {
+      "heading": "Inter",
+      "body": "Inter"
+    },
+    "radius": "12px",
+    "spacing": "normal",
+    "mode": "light"
+  },
+  "sections": [
+    {
+      "key": "hero",
+      "data": {
+        "title": "Optimize Your Remote Workforce. Elevate Your Market Strategy.",
+        "subtitle": "AscentIQ empowers growth-focused organizations with tailored business strategies, remote team optimization, and high-impact go-to-market solutions.",
+        "ctaLabel": "Schedule Strategic Consultation",
+        "ctaHref": "#contact"
+      }
+    },
+    {
+      "key": "about",
+      "data": {
+        "tagline": "OUR STRATEGIC APPROACH",
+        "title": "Building Sustainable Competitive Advantage in a Global Market",
+        "paragraphs": [
+          "At AscentIQ, we help organizations navigate complex competitive landscapes by defining crystal-clear unique value propositions and building high-output remote teams.",
+          "Whether targeting specialized verticals like Gaming, Healthcare, Finance, or Education, our tailored frameworks ensure timely delivery, operational quality, and accelerated growth across all sales channels."
+        ],
+        "highlights": [
+          "Remote Workforce Optimization",
+          "Target Market Identification",
+          "Unique Value Differentiation",
+          "Multi-Channel Sales Strategy"
+        ]
+      }
+    },
+    {
+      "key": "services",
+      "data": {
+        "title": "Our Core Strategic Capabilities",
+        "subtitle": "Data-driven strategy and execution frameworks tailored to your specific industry goals.",
+        "items": [
+          {
+            "icon": "⚡",
+            "title": "Remote Workforce Optimization",
+            "description": "Implement communication systems, KPI tracking, and agile workflows to guarantee high-quality output and on-time project delivery."
+          },
+          {
+            "icon": "🎯",
+            "title": "Target Market & Vertical Analysis",
+            "description": "Identify and penetrate niche sectors including Gaming, Healthcare, FinTech, and EdTech tailored by market size and geographic location."
+          },
+          {
+            "icon": "💎",
+            "title": "Value Proposition Differentiation",
+            "description": "Define and articulate what truly sets your brand apart from competitors to win market share and build strong client positioning."
+          },
+          {
+            "icon": "🚀",
+            "title": "Go-to-Market & Channel Strategy",
+            "description": "Establish effective sales pipelines, digital marketing channels, and reputation-building campaigns to attract enterprise clients."
+          }
+        ]
+      }
+    },
+    {
+      "key": "features",
+      "data": {
+        "title": "Why Partner With AscentIQ?",
+        "subtitle": "Key differentiators that set our strategic consulting practice apart.",
+        "items": [
+          {
+            "icon": "📊",
+            "title": "Data-Driven Execution",
+            "description": "Every recommendation is backed by industry benchmarks, market analysis, and actionable implementation roadmaps."
+          },
+          {
+            "icon": "🌐",
+            "title": "Global Talent Integration",
+            "description": "Maximize productivity and cost-efficiency with distributed remote teams built for 24/7 delivery."
+          },
+          {
+            "icon": "🛡️",
+            "title": "Quality & SLA Alignment",
+            "description": "Enforce rigorous standards and quality assurance metrics tailored for regulated industries like Healthcare and Finance."
+          },
+          {
+            "icon": "📈",
+            "title": "Scalable Sales Systems",
+            "description": "Convert market insights into repeatable, high-converting outbound and inbound channel strategies."
+          }
+        ]
+      }
+    },
+    {
+      "key": "testimonials",
+      "data": {
+        "title": "What Strategy Leaders Say",
+        "items": [
+          {
+            "text": "AscentIQ helped us restructure our remote engineering division. Productivity jumped by 35%, and project delivery timelines are now consistently met.",
+            "author": "Elena Rostova",
+            "role": "Chief Operating Officer, HealthTech Solutions",
+            "initials": "ER"
+          },
+          {
+            "text": "Their industry analysis allowed us to pinpoint our niche in gaming infrastructure. We launched our GTM campaign with clarity and hit our Q3 revenue goals early.",
+            "author": "Marcus Vance",
+            "role": "VP of Growth, Nexus Interactive",
+            "initials": "MV"
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact",
+      "data": {
+        "title": "Accelerate Your Business Strategy",
+        "ctaText": "Ready to optimize your remote workforce and define your competitive edge? Let's start the conversation today.",
+        "details": {
+          "email": "contact@ascentiq.com",
+          "phone": "+1 (800) 555-0198",
+          "address": "500 Howard Street, Suite 300, San Francisco, CA 94105"
+        }
+      }
+    }
+  ]
+}

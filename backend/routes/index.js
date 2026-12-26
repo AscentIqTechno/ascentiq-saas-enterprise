@@ -3,6 +3,9 @@ import notificationsRoutes from './core/notifications.routes.js';
 
 import authRoutes from './core/auth.routes.js';
 import tenantRoutes from './core/tenant.routes.js';
+import tenantDbRoutes from './core/tenantDb.routes.js';
+import tenantIntegrationsRoutes from './core/tenantIntegrations.routes.js';
+import appPublishRoutes from './core/appPublish.routes.js';
 import cmsRoutes from './core/cms.routes.js';
 import productRoutes from './core/products.routes.js';
 import planRoutes from './core/plans.routes.js';
@@ -33,6 +36,9 @@ router.get('/',
 
 router.use('/auth', authRoutes);
 router.use('/notifications', notificationsRoutes);
+router.use(tenantDbRoutes);
+router.use(tenantIntegrationsRoutes);
+router.use(appPublishRoutes);
 router.use('/tenants', tenantRoutes);
 router.use('/cms', cmsRoutes);
 router.use('/products', productRoutes);
